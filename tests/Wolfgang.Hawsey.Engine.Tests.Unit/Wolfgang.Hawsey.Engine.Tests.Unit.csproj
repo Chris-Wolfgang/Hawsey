@@ -11,7 +11,6 @@
   <ItemGroup>
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="FsCheck.Xunit" Version="3.6.0" />
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.13.0" />
     <PackageReference Include="coverlet.collector" Version="10.1.1">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -23,11 +22,20 @@
   </ItemGroup>
 
   <ItemGroup Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net8.0'))">
-    <!-- Runner 3.x runs xunit v2 tests and supports net8.0+ only. -->
+    <!-- Runner 3.x runs xunit v2 tests and supports net8.0+ only. Test.Sdk 18.x
+         likewise refuses anything older than net8.0. -->
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.0.1">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup Condition="!$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net8.0'))">
+    <!-- net462-net481 and netcoreapp3.1-net7.0: Microsoft.NET.Test.Sdk 18.x fails the build
+         with "doesn't support netcoreapp3.1" (and net5.0-net7.0). 17.x is the last line that
+         builds these slots; the cap keeps Dependabot on it. -->
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.13.0" allowedVersions="(,18.0.0)" />
   </ItemGroup>
 
   <ItemGroup Condition="!$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net8.0')) And '$(TargetFramework)' != 'netcoreapp3.1' And '$(TargetFramework)' != 'net5.0'">
