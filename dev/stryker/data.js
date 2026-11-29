@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795356225176,
+  "lastUpdate": 1795933328604,
   "repoUrl": "https://github.com/Chris-Wolfgang/Hawsey",
   "entries": {
     "Mutation score": [
@@ -215,6 +215,33 @@ window.BENCHMARK_DATA = {
           {
             "name": "Mutation score (tests/Wolfgang.Hawsey.Engine.Tests.Unit)",
             "value": 91.81,
+            "unit": "%"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang",
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "94ee6e79337f7d8b449fe1baa4ad444a5739bc42",
+          "message": "chore(deps): Microsoft.NET.Test.Sdk 18.12.0 on the net8.0+ slot only (#1155)\n\nTest.Sdk 18.x fails the build on netcoreapp3.1 and net5.0-net7.0 (\"doesn't\nsupport netcoreapp3.1\"), which broke Dependabot's #1154. The net10.0-only\ntest projects take 18.12.0. Engine.Tests.Unit keeps 17.13.0, capped\n\"(,18.0.0)\", on the slots older than net8.0, the way it already splits\nxunit.runner.visualstudio.\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-11-29T03:51:46Z",
+          "url": "https://github.com/Chris-Wolfgang/Hawsey/commit/94ee6e79337f7d8b449fe1baa4ad444a5739bc42"
+        },
+        "date": 1795933324047,
+        "tool": "customBiggerIsBetter",
+        "benches": [
+          {
+            "name": "Mutation score (tests/Wolfgang.Hawsey.Engine.Tests.Unit)",
+            "value": 91.67,
             "unit": "%"
           }
         ]
