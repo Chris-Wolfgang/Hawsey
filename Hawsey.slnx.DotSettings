@@ -34,13 +34,16 @@
 	     public auto-properties, so it reports them as unused (.Global variant). -->
 	<s:String x:Key="/Default/CodeInspection/Highlighting/InspectionSeverities/=UnusedAutoPropertyAccessor_002EGlobal/@EntryIndexedValue">DO_NOT_SHOW</s:String>
 
-	<!-- Roslyn / Sonar analyzer diagnostics re-run by InspectCode. These are already
-	     enforced (or intentionally dormant, e.g. PublicApiAnalyzers RS0016/RS0037)
-	     by the in-build analyzer stack; suppress the InspectCode double-report. -->
-	<s:String x:Key="/Default/CodeInspection/Highlighting/InspectionSeverities/=MA0009/@EntryIndexedValue">DO_NOT_SHOW</s:String>
+	<!-- PublicApiAnalyzers diagnostics re-run by InspectCode. .editorconfig raises
+	     RS0016 and RS0037 to warning, so the Release build (warnings as errors) already
+	     gates them; InspectCode cannot see the PublicAPI.*.txt files and reports them
+	     on every public member. Suppress only the InspectCode double-report.
+
+	     Not suppressed: MA0009, S3267, S3220 and S2068. They stay at the `suggestion`
+	     severity that .editorconfig gives every analyzer, so the build does not gate
+	     them and InspectCode is the only check that reports them (S2068 is the
+	     hard-coded credential check). Add them here only after .editorconfig raises
+	     them to warning. -->
 	<s:String x:Key="/Default/CodeInspection/Highlighting/InspectionSeverities/=RS0016/@EntryIndexedValue">DO_NOT_SHOW</s:String>
 	<s:String x:Key="/Default/CodeInspection/Highlighting/InspectionSeverities/=RS0037/@EntryIndexedValue">DO_NOT_SHOW</s:String>
-	<s:String x:Key="/Default/CodeInspection/Highlighting/InspectionSeverities/=S3267/@EntryIndexedValue">DO_NOT_SHOW</s:String>
-	<s:String x:Key="/Default/CodeInspection/Highlighting/InspectionSeverities/=S3220/@EntryIndexedValue">DO_NOT_SHOW</s:String>
-	<s:String x:Key="/Default/CodeInspection/Highlighting/InspectionSeverities/=S2068/@EntryIndexedValue">DO_NOT_SHOW</s:String>
 </wpf:ResourceDictionary>
