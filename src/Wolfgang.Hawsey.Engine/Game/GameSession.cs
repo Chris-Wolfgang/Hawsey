@@ -762,15 +762,7 @@ public sealed class GameSession
     {
         var remaining = hand.ToList();
 
-        foreach (var card in cards)
-        {
-            if (!remaining.Remove(card))
-            {
-                return false;
-            }
-        }
-
-        return true;
+        return cards.All(card => remaining.Remove(card));
     }
 
 
