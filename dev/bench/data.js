@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795197634801,
+  "lastUpdate": 1796410789532,
   "repoUrl": "https://github.com/Chris-Wolfgang/Hawsey",
   "entries": {
     "BenchmarkDotNet": [
@@ -1492,6 +1492,60 @@ window.BENCHMARK_DATA = {
             "value": 351659.80745442706,
             "unit": "ns",
             "range": "± 6169.395161258779"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "f0af93e23dac9c14ed16c2b8ef8e9a5a04d49ab9",
+          "message": "chore(engine): mark the equivalent Stryker mutants with disable-once comments (#875) (#1167)\n\n* chore(engine): mark the equivalent Stryker mutants with disable-once comments\n\nEvery survivor left in #875 after the killing tests below this PR is an\nequivalent mutant already classified in docs/MUTATION-TESTING.md\n(ConfigureAwait, the pause guards, the generation counter, null guards\nanother call repeats, the AI's rank ties, CountInHand, the one-legal-card\nand empty-hand shortcuts, bestScore, GameState.Winner's final ternary).\nEach now carries a `// Stryker disable once <Mutator> : <reason>`.\n\nThree expressions held a killed mutant beside the equivalent one, so the\nequivalent comparison or subtraction moves into its own local first\n(LowestCardThatBeats, GetLowestCard, IsSureWinnerWhenLed, OutcomeOf);\nbehaviour is unchanged.\n\nRefs #875\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* docs: record the 2026-12-04 survivor pass in MUTATION-TESTING.md\n\nRefs #875\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-04T13:58:16-05:00",
+          "tree_id": "3cfcb576da4fa38ea7e10555ec0109a37b0089dd",
+          "url": "https://github.com/Chris-Wolfgang/Hawsey/commit/f0af93e23dac9c14ed16c2b8ef8e9a5a04d49ab9"
+        },
+        "date": 1796410788059,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Hawsey.Engine.Benchmarks.EngineBenchmarks.Shuffle",
+            "value": 430.2471675872803,
+            "unit": "ns",
+            "range": "± 3.5633537438787775"
+          },
+          {
+            "name": "Wolfgang.Hawsey.Engine.Benchmarks.EngineBenchmarks.GetLegalPlays",
+            "value": 60.82250032822291,
+            "unit": "ns",
+            "range": "± 0.18372822903252975"
+          },
+          {
+            "name": "Wolfgang.Hawsey.Engine.Benchmarks.EngineBenchmarks.SortHandByStrength",
+            "value": 210.85222260157266,
+            "unit": "ns",
+            "range": "± 0.6383174416782977"
+          },
+          {
+            "name": "Wolfgang.Hawsey.Engine.Benchmarks.EngineBenchmarks.PlayFullGame",
+            "value": 264030.2158203125,
+            "unit": "ns",
+            "range": "± 2744.044194542148"
+          },
+          {
+            "name": "Wolfgang.Hawsey.Engine.Benchmarks.EngineBenchmarks.PlayFullGameWithSimpleAi",
+            "value": 375374.3192545573,
+            "unit": "ns",
+            "range": "± 3188.2432969551005"
           }
         ]
       }
