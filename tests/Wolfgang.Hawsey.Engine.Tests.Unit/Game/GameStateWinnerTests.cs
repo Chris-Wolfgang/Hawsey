@@ -120,6 +120,27 @@ public class GameStateWinnerTests
 
 
     [Fact]
+    public void PlayCard_when_North_South_finishes_exactly_on_the_target_ends_the_game()
+    {
+        // Find a first round North/South wins outright, then replay it with the target set
+        // to exactly North/South's score: reaching the target, not passing it, ends the game.
+        var (seed, northSouth) = Enumerable
+            .Range(0, 500)
+            .Select(s => (Seed: s, State: PlayFirstRound(s, pointsToWin: 1000)))
+            .Where(x => x.State.NorthSouthScore >= 1 && x.State.EastWestScore < x.State.NorthSouthScore)
+            .Select(x => (x.Seed, x.State.NorthSouthScore))
+            .First();
+
+        var state = PlayFirstRound(seed, pointsToWin: northSouth);
+
+        Assert.Equal(northSouth, state.NorthSouthScore);
+        Assert.Equal(GamePhase.GameOver, state.Phase);
+        Assert.Equal(Team.NorthSouth, state.Winner);
+    }
+
+
+
+    [Fact]
     public void Winner_when_past_the_target_before_game_over_is_null()
     {
         Assert.Null(Scored(GamePhase.RoundScoring, northSouth: HouseRules.Default.PointsToWin + 5, eastWest: 0).Winner);
