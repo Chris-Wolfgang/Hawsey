@@ -88,6 +88,7 @@ public sealed class SimpleAiStrategy : IPlayerStrategy
 
         var legalPlays = state.GetLegalPlays();
 
+        // Stryker disable once Block : equivalent, the rest of the method picks the only legal card anyway
         if (legalPlays.Count == 1)
         {
             return legalPlays[0];
@@ -119,6 +120,7 @@ public sealed class SimpleAiStrategy : IPlayerStrategy
 
         for (var i = 0; i < legalPlays.Count; i++)
         {
+            // Stryker disable once Equality : equivalent, the only equal ranks are the two copies of one card
             if (IsSureWinnerWhenLed(legalPlays[i], hand, played, state.TrumpSuit)
                 && (!sureWinner.HasValue
                     || CardRanking.GetEffectiveRank(legalPlays[i], state.TrumpSuit) > CardRanking.GetEffectiveRank(sureWinner.Value, state.TrumpSuit)))
@@ -138,8 +140,13 @@ public sealed class SimpleAiStrategy : IPlayerStrategy
 
         for (var i = 0; i < legalPlays.Count; i++)
         {
-            if (comparer.Compare(legalPlays[i], winner) > 0
-                && (!lowestWinner.HasValue || comparer.Compare(legalPlays[i], lowestWinner.Value) < 0))
+            if (comparer.Compare(legalPlays[i], winner) <= 0)
+            {
+                continue;
+            }
+
+            // Stryker disable once Equality : equivalent, the only equal ranks are the two copies of one card
+            if (!lowestWinner.HasValue || comparer.Compare(legalPlays[i], lowestWinner.Value) < 0)
             {
                 lowestWinner = legalPlays[i];
             }
@@ -214,6 +221,7 @@ public sealed class SimpleAiStrategy : IPlayerStrategy
         }
 
         bestSuit = Suit.Hearts;
+        // Stryker disable once Unary : equivalent, a dealt 12-card hand always has a suit that scores above 1
         var bestScore = -1;
 
         for (var s = 0; s < 4; s++)
@@ -287,7 +295,12 @@ public sealed class SimpleAiStrategy : IPlayerStrategy
 
                 played.TryGetValue(candidate, out var playedCopies);
 
-                if (CopiesPerCard - playedCopies - CountInHand(hand, candidate) > 0)
+                var outsidePlay = CopiesPerCard - playedCopies;
+
+                // Stryker disable once Arithmetic : equivalent, the AI's own copy only decides a card when it holds the other copy of a higher card, which is then itself a sure winner that outranks this one and gets led instead
+                var stillOut = outsidePlay - CountInHand(hand, candidate);
+
+                if (stillOut > 0)
                 {
                     return false;
                 }
@@ -330,6 +343,7 @@ public sealed class SimpleAiStrategy : IPlayerStrategy
 
         for (var i = 0; i < hand.Count; i++)
         {
+            // Stryker disable once Update,Statement,Block : equivalent, see the Arithmetic note in IsSureWinnerWhenLed
             if (hand[i] == target)
             {
                 count++;
@@ -347,6 +361,7 @@ public sealed class SimpleAiStrategy : IPlayerStrategy
 
         for (var i = 1; i < cards.Count; i++)
         {
+            // Stryker disable once Equality : equivalent, the only equal ranks are the two copies of one card
             if (CardRanking.GetEffectiveRank(cards[i], trumpSuit) > CardRanking.GetEffectiveRank(highest, trumpSuit))
             {
                 highest = cards[i];
@@ -368,10 +383,12 @@ public sealed class SimpleAiStrategy : IPlayerStrategy
             var currentIsTrump = CardRanking.IsTrump(cards[i], trumpSuit);
             var lowestIsTrump = CardRanking.IsTrump(lowest, trumpSuit);
 
+            // Stryker disable once Equality : equivalent, the only equal ranks are the two copies of one card
+            var lowerRank = CardRanking.GetEffectiveRank(cards[i], trumpSuit) < CardRanking.GetEffectiveRank(lowest, trumpSuit);
+
             var preferAsLowest =
                 (!currentIsTrump && lowestIsTrump)
-                || (currentIsTrump == lowestIsTrump
-                    && CardRanking.GetEffectiveRank(cards[i], trumpSuit) < CardRanking.GetEffectiveRank(lowest, trumpSuit));
+                || (currentIsTrump == lowestIsTrump && lowerRank);
 
             if (preferAsLowest)
             {

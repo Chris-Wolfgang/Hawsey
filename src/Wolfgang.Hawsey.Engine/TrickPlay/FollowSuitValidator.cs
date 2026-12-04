@@ -45,6 +45,7 @@ public static class FollowSuitValidator
             throw new ArgumentNullException(nameof(rules));
         }
 
+        // Stryker disable once Block : equivalent, every later branch returns the same empty hand
         if (hand.Count == 0)
         {
             return Array.Empty<Card>();
