@@ -300,10 +300,9 @@ public sealed class SimpleAiStrategy : IPlayerStrategy
 
             foreach (var playedCard in played)
             {
-                if (CardRanking.GetEffectiveSuit(playedCard.Key, trumpSuit) == trump)
-                {
-                    trumpsOut -= playedCard.Value;
-                }
+                trumpsOut -= CardRanking.GetEffectiveSuit(playedCard.Key, trumpSuit) == trump
+                    ? playedCard.Value
+                    : 0;
             }
 
             for (var i = 0; i < hand.Count; i++)
