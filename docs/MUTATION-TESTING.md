@@ -149,3 +149,21 @@ Run 42480350616 on efa657e: **91.94%** against the floor of 90. The report holds
 | `_generation++` becomes `--`; `CompletedTricks.Count >= 0`; `GameState.Winner`'s final ternary; the one-legal-card shortcut; `bestScore` starting at +1; the `FollowSuitValidator` empty-hand return | 1 each |
 
 Each survivor was classified by mutator and source line from the run's `mutation-report.json`.
+
+## Survivors killed or marked in source (2026-12-04)
+
+The Stryker run on `main` of 2026-11-29 (run 46231840174) listed 50 survivors in #875. They are now
+all either killed or marked in the source, so a new survivor stands out:
+
+- **Killed (19):** the 18 exception-message string mutants, by `ExceptionMessageAssert`, which checks
+  that each message is the engine's own without pinning its wording (the Hawsey-exchange tests also
+  check the message names the hand missing the card); and `GameEngine.DeterminePostRoundPhase`'s
+  `nsScore >= pointsToWin`, by a round replayed with the target set to exactly North/South's score.
+- **Marked (31):** every equivalent mutant classified above carries a
+  `// Stryker disable once <Mutator> : <reason>` comment on its statement and is reported as
+  Ignored with that reason. Where a statement also held a killed mutant of the same mutator, the
+  equivalent comparison moved into its own local first.
+
+A local run on net10.0 after both changes: **99.38%**, 632 killed, 5 timeouts, 0 survived,
+4 without coverage (the unreachable `default:` throws in `GameEngine.PlaceBid` and
+`GameRunner.AdvanceState`, and the winner-card scan in `GameState.TableWinningCard`).
