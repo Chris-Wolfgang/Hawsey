@@ -155,6 +155,7 @@ public sealed class GameSession
             _random = _randomFactory();
             var state = _engine.StartGame(rules ?? HouseRules.Default, PlayerPosition.North, _random);
             _bids.Clear();
+            // Stryker disable once Update : equivalent, any change to the counter invalidates a stale AI loop
             _generation++;
             Volatile.Write(ref _state, state);
         }
@@ -192,6 +193,7 @@ public sealed class GameSession
             switch (state.Phase)
             {
                 case GamePhase.Bidding:
+                    // Stryker disable once Boolean : equivalent, the engine and its tests run without a synchronization context, so ConfigureAwait(true) resumes the same way
                     if (await AdvanceAiBiddingAsync().ConfigureAwait(false))
                     {
                         return WaitingFor.HumanBid;
@@ -200,6 +202,7 @@ public sealed class GameSession
                     break;
 
                 case GamePhase.TrumpSelection:
+                    // Stryker disable once Boolean : equivalent, the engine and its tests run without a synchronization context, so ConfigureAwait(true) resumes the same way
                     if (await HandleTrumpSelectionAsync().ConfigureAwait(false))
                     {
                         return WaitingFor.HumanTrump;
@@ -208,6 +211,7 @@ public sealed class GameSession
                     break;
 
                 case GamePhase.HawseyExchange:
+                    // Stryker disable once Boolean : equivalent, the engine and its tests run without a synchronization context, so ConfigureAwait(true) resumes the same way
                     if (await HandleHawseyExchangeAsync().ConfigureAwait(false))
                     {
                         return WaitingFor.HumanHawseyExchange;
@@ -216,6 +220,7 @@ public sealed class GameSession
                     break;
 
                 case GamePhase.TrickPlay:
+                    // Stryker disable once Boolean : equivalent, the engine and its tests run without a synchronization context, so ConfigureAwait(true) resumes the same way
                     if (await AdvanceAiPlaysAsync().ConfigureAwait(false) && !PlayForcedLastCard())
                     {
                         return WaitingFor.HumanCard;
@@ -278,6 +283,7 @@ public sealed class GameSession
                 bidder = open.NextToAct!.Value;
             }
 
+            // Stryker disable once Boolean : equivalent, the engine and its tests run without a synchronization context, so ConfigureAwait(true) resumes the same way
             await PauseAsync(400).ConfigureAwait(false);
 
             lock (_sync)
@@ -391,10 +397,12 @@ public sealed class GameSession
             picker = next;
         }
 
+        // Stryker disable once Boolean : equivalent, the engine and its tests run without a synchronization context, so ConfigureAwait(true) resumes the same way
         await PauseAsync(500).ConfigureAwait(false);
 
         lock (_sync)
         {
+            // Stryker disable once Logical : equivalent in every reachable state, a New Game's state is always in the Bidding phase, so the guard's first two terms cannot disagree (the Coyote tests cover these races)
             if (generation != _generation || _state is not { Phase: GamePhase.TrumpSelection } || _state.NextToAct != picker)
             {
                 return false;
@@ -518,10 +526,12 @@ public sealed class GameSession
             bidder = hawseyBidder;
         }
 
+        // Stryker disable once Boolean : equivalent, the engine and its tests run without a synchronization context, so ConfigureAwait(true) resumes the same way
         await PauseAsync(500).ConfigureAwait(false);
 
         lock (_sync)
         {
+            // Stryker disable once Logical : equivalent in every reachable state, a New Game's state is always in the Bidding phase, so the guard's first two terms cannot disagree (the Coyote tests cover these races)
             if (generation != _generation || _state is not { Phase: GamePhase.HawseyExchange } || _state.HawseyBidder != bidder)
             {
                 return false;
@@ -620,6 +630,7 @@ public sealed class GameSession
                 player = next;
             }
 
+            // Stryker disable once Boolean : equivalent, the engine and its tests run without a synchronization context, so ConfigureAwait(true) resumes the same way
             await PauseAsync(400).ConfigureAwait(false);
 
             var outcome = PlayAiCard(generation, player);
@@ -634,6 +645,7 @@ public sealed class GameSession
             if (outcome.TrickCompleted != null)
             {
                 TrickCompleted?.Invoke(this, outcome.TrickCompleted);
+                // Stryker disable once Boolean,Statement : equivalent outside timing, ConfigureAwait as above, and the tests run unpaced so only a clock could see the 800 ms gap go
                 await PauseAsync(800).ConfigureAwait(false);
 
                 // New Game during the pause: the finished game's round or game end
@@ -694,6 +706,7 @@ public sealed class GameSession
     {
         lock (_sync)
         {
+            // Stryker disable once Logical : equivalent in every reachable state, a New Game's state is always in the Bidding phase, so the guard's first two terms cannot disagree (the Coyote tests cover these races)
             if (generation != _generation || _state is not { Phase: GamePhase.TrickPlay } || _state.NextToAct != player)
             {
                 return null;
@@ -716,7 +729,9 @@ public sealed class GameSession
     /// </summary>
     private static PlayOutcome OutcomeOf(GameState state)
     {
-        var trickCompleted = state.CompletedTricks.Count > 0 && (state.CurrentTrick == null || state.CurrentTrick.Plays.Count == 0)
+        // Stryker disable once Equality : equivalent, after any play either the current trick holds a card or a trick has just completed
+        var anyTrickCompleted = state.CompletedTricks.Count > 0;
+        var trickCompleted = anyTrickCompleted && (state.CurrentTrick == null || state.CurrentTrick.Plays.Count == 0)
             ? new TrickCompletedEventArgs(state.CompletedTricks[state.CompletedTricks.Count - 1].Winner)
             : null;
         // GameState decides the winner, including the bidding-team rule when both

@@ -51,11 +51,13 @@ public sealed class GameEngine
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="rules"/> or <paramref name="random"/> is <c>null</c>.</exception>
     public GameState StartGame(HouseRules rules, PlayerPosition firstDealer, Random random)
     {
+        // Stryker disable once Statement,Block : equivalent, the GameState constructor below throws the same exception for the same parameter; kept for a clear stack trace
         if (rules == null)
         {
             throw new ArgumentNullException(nameof(rules));
         }
 
+        // Stryker disable once Statement,Block : equivalent, Deck.Shuffle throws the same exception for the same parameter on the next line; kept for a clear stack trace
         if (random == null)
         {
             throw new ArgumentNullException(nameof(random));
@@ -404,6 +406,7 @@ public sealed class GameEngine
     {
         ValidatePhase(state, GamePhase.RoundScoring);
 
+        // Stryker disable once Statement,Block : equivalent, Deck.Shuffle throws the same exception for the same parameter on the next line; kept for a clear stack trace
         if (random == null)
         {
             throw new ArgumentNullException(nameof(random));

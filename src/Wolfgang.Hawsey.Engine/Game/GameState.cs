@@ -199,6 +199,7 @@ public sealed class GameState
                 return Team.NorthSouth;
             }
 
+            // Stryker disable once Conditional : equivalent, at game over one team has always reached the target
             return eastWestReached ? Team.EastWest : null;
         }
     }
