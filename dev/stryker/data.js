@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795933328604,
+  "lastUpdate": 1796538027423,
   "repoUrl": "https://github.com/Chris-Wolfgang/Hawsey",
   "entries": {
     "Mutation score": [
@@ -242,6 +242,33 @@ window.BENCHMARK_DATA = {
           {
             "name": "Mutation score (tests/Wolfgang.Hawsey.Engine.Tests.Unit)",
             "value": 91.67,
+            "unit": "%"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang",
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "34f7f07b8ba8d0bcd693b2faa463a8f9182fa455",
+          "message": "test: drop the netcoreapp3.1-net7.0 test slots; one Test.Sdk 18.x reference (#1173)\n\nEngine.Tests.Unit ran the netstandard2.0 build on netcoreapp3.1, net5.0, net6.0 and net7.0,\nall out of support. Microsoft.NET.Test.Sdk 18.x refuses to build those four slots, which\nkept them on 17.13.0 behind an allowedVersions cap Dependabot ignores (#1169). With them\ngone every slot (net462-net481, net8.0-net11.0) takes one Test.Sdk 18.12.0 reference, and\nthe netcoreapp3.1/net5.0 runner 2.4.5 group goes too. README test matrix updated.\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-06T03:19:27Z",
+          "url": "https://github.com/Chris-Wolfgang/Hawsey/commit/34f7f07b8ba8d0bcd693b2faa463a8f9182fa455"
+        },
+        "date": 1796538023510,
+        "tool": "customBiggerIsBetter",
+        "benches": [
+          {
+            "name": "Mutation score (tests/Wolfgang.Hawsey.Engine.Tests.Unit)",
+            "value": 99.24,
             "unit": "%"
           }
         ]
