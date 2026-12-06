@@ -11,6 +11,13 @@ updates:
     ignore:
       - dependency-name: "Microsoft.AspNetCore.*"
         update-types: ["version-update:semver-major"]
+      # The engine test project references Microsoft.NET.Test.Sdk twice: 18.x for net8.0+ and
+      # 17.x for net462-net481 and netcoreapp3.1-net7.0, where 18.x fails the build ("doesn't
+      # support netcoreapp3.1"). Dependabot ignores the csproj's allowedVersions cap and lifted
+      # the 17.x reference to 18.x (#1169). This also stops it bumping the net8.0+ 18.x
+      # reference, so bump that one by hand.
+      - dependency-name: "Microsoft.NET.Test.Sdk"
+        versions: [">= 18.0.0"]
     labels:
       - "dependencies"
     groups:
