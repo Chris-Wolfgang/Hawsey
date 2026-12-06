@@ -157,14 +157,15 @@ supports there:
 
 | Leg | Runner | TFMs |
 |---|---|---|
-| Linux x64 | `ubuntu-24.04` | net5.0 to net11.0 |
-| Windows x64 | `windows-latest` | net5.0 to net11.0, .NET Framework 4.6.2 to 4.8.1 |
-| macOS ARM64 | `macos-latest` | net6.0 to net11.0 |
-| Linux ARM64 | `ubuntu-24.04-arm` | net6.0 to net11.0 |
-| Windows ARM64 | `windows-11-arm` | net6.0 to net11.0 |
+| Linux x64 | `ubuntu-24.04` | net8.0 to net11.0 |
+| Windows x64 | `windows-latest` | net8.0 to net11.0, .NET Framework 4.6.2 to 4.8.1 |
+| macOS ARM64 | `macos-latest` | net8.0 to net11.0 |
+| Linux ARM64 | `ubuntu-24.04-arm` | net8.0 to net11.0 |
+| Windows ARM64 | `windows-11-arm` | net8.0 to net11.0 |
 
-The ARM64 and macOS legs start at net6.0, the first .NET with ARM64 support on
-those systems. .NET Framework runs on Windows x64 only. The Native AOT smoke test
+The .NET legs start at net8.0, the oldest runtime the test SDK (Microsoft.NET.Test.Sdk 18.x)
+supports; the library's netstandard2.0 build is still what they exercise below net10.0.
+.NET Framework runs on Windows x64 only. The Native AOT smoke test
 publishes and runs on linux-x64 and linux-arm64.
 
 ---
