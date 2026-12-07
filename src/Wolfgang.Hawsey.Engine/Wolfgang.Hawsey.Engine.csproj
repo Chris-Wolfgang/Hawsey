@@ -3,7 +3,7 @@
   <PropertyGroup>
     <TargetFrameworks>netstandard2.0;net10.0;net11.0</TargetFrameworks>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <!-- AssemblyVersion is pinned at 1.0.0.0 (docs/adr/0006-pin-assemblyversion.md).
          The engine is not strong-named, so the pin has no binding effect today.
          FileVersion (derived below) and InformationalVersion (derived from
