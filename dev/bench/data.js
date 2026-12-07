@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796657600746,
+  "lastUpdate": 1796665485401,
   "repoUrl": "https://github.com/Chris-Wolfgang/Hawsey",
   "entries": {
     "BenchmarkDotNet": [
@@ -1600,6 +1600,60 @@ window.BENCHMARK_DATA = {
             "value": 621140.41015625,
             "unit": "ns",
             "range": "± 1146.0296618869518"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "a6c19afd3f950647a63dc718d93f7d947d1d2a2d",
+          "message": "Release v0.2.0 — top bid 11, sealed GameSession, keyboard play, net11.0 (#1176)\n\n* release: v0.2.0\n\nMINOR bump from v0.1.0 under the 0.x release policy. Includes breaking\nchanges: the top number bid is 11 (#1092) and GameSession /\nSimpleAiStrategy are sealed (#1063). Assembles the 25 changelog\nfragments into CHANGELOG.md and bumps <Version> to 0.2.0 in the engine,\nUI.Blazor and UI.Shared csprojs (AssemblyVersion stays pinned at 1.0.0.0\nper ADR 0006).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* ci: re-run checks with the no-changelog label\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-07T12:43:15-05:00",
+          "tree_id": "c4cdc1d33a83814ee7fdc2895906ddb085939338",
+          "url": "https://github.com/Chris-Wolfgang/Hawsey/commit/a6c19afd3f950647a63dc718d93f7d947d1d2a2d"
+        },
+        "date": 1796665484209,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Hawsey.Engine.Benchmarks.EngineBenchmarks.Shuffle",
+            "value": 375.64300775527954,
+            "unit": "ns",
+            "range": "± 3.920029318468743"
+          },
+          {
+            "name": "Wolfgang.Hawsey.Engine.Benchmarks.EngineBenchmarks.GetLegalPlays",
+            "value": 42.69320613145828,
+            "unit": "ns",
+            "range": "± 0.601596032369119"
+          },
+          {
+            "name": "Wolfgang.Hawsey.Engine.Benchmarks.EngineBenchmarks.SortHandByStrength",
+            "value": 173.59234054883322,
+            "unit": "ns",
+            "range": "± 12.535916213921402"
+          },
+          {
+            "name": "Wolfgang.Hawsey.Engine.Benchmarks.EngineBenchmarks.PlayFullGame",
+            "value": 197606.43969726562,
+            "unit": "ns",
+            "range": "± 6807.697194897074"
+          },
+          {
+            "name": "Wolfgang.Hawsey.Engine.Benchmarks.EngineBenchmarks.PlayFullGameWithSimpleAi",
+            "value": 255991.37060546875,
+            "unit": "ns",
+            "range": "± 4778.521965392063"
           }
         ]
       }
