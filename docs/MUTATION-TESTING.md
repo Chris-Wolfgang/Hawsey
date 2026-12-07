@@ -93,7 +93,7 @@ The 10 that remain are equivalent, and accepted:
 | `SimpleAiStrategy`: the rank comparisons that pick the highest, lowest or cheapest winning card | `>` / `<` become `>=` / `<=` | The only equal ranks are the two copies of one card. |
 | `SimpleAiStrategy.DecidePlay`: the one-legal-card shortcut | Block removed | The rest of the method picks that card anyway. |
 | `SimpleAiStrategy` trump choice: `bestScore` starts at -1 | Becomes +1 | A dealt 12-card hand always has a suit that scores above 1. |
-| `SimpleAiStrategy.CountInHand` (the count, and its use in the sure-winner check) | `count--`, the increment removed, `+ CountInHand` | The count only decides a card when the AI holds the other copy of a higher card, and that card is then itself a sure winner that outranks it and gets led instead. |
+| `SimpleAiStrategy.CountInHand` (the count, and its use in the sure-winner check) | `count--`, the increment removed, the loop bound `<` becoming `>`, `+ CountInHand` | The count only decides a card when the AI holds the other copy of a higher card, and that card is then itself a sure winner that outranks it and gets led instead. |
 
 ## After the 2026-09-27 PRs merged (2026-09-28)
 
@@ -167,3 +167,10 @@ all either killed or marked in the source, so a new survivor stands out:
 A local run on net10.0 after both changes: **99.38%**, 632 killed, 5 timeouts, 0 survived,
 4 without coverage (the unreachable `default:` throws in `GameEngine.PlaceBid` and
 `GameRunner.AdvanceState`, and the winner-card scan in `GameState.TableWinningCard`).
+
+## Weekly run on `main` (2026-12-06)
+
+Run 47616091108 on 34f7f07: **99.24%**, with one survivor: `SimpleAiStrategy.CountInHand`'s loop bound
+`i < hand.Count` becoming `i > hand.Count`. The loop then never runs and the count stays 0, which is the
+accepted removed-increment case above, so the `for` statement now carries a
+`// Stryker disable once Equality` comment too.

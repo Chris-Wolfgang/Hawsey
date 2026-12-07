@@ -341,6 +341,7 @@ public sealed class SimpleAiStrategy : IPlayerStrategy
     {
         var count = 0;
 
+        // Stryker disable once Equality : equivalent, a loop that never runs leaves the count at 0, the same as the removed increment; see the Arithmetic note in IsSureWinnerWhenLed
         for (var i = 0; i < hand.Count; i++)
         {
             // Stryker disable once Update,Statement,Block : equivalent, see the Arithmetic note in IsSureWinnerWhenLed
