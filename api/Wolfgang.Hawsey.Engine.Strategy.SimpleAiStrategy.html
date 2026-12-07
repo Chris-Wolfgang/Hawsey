@@ -16,17 +16,23 @@
       <meta name="docfx:rel" content="../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/Chris-Wolfgang/Hawsey/new/v0.1.0/apiSpec/new?filename=Wolfgang_Hawsey_Engine_Strategy_SimpleAiStrategy.md&amp;value=---%0Auid%3A%20Wolfgang.Hawsey.Engine.Strategy.SimpleAiStrategy%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">
+      <meta name="docfx:docurl" content="https://github.com/Chris-Wolfgang/Hawsey/new/v0.2.0/apiSpec/new?filename=Wolfgang_Hawsey_Engine_Strategy_SimpleAiStrategy.md&amp;value=---%0Auid%3A%20Wolfgang.Hawsey.Engine.Strategy.SimpleAiStrategy%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
       <meta name="loc:tocFilter" content="Filter by title">
       <meta name="loc:nextArticle" content="Next">
       <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
       <meta name="loc:themeLight" content="Light">
       <meta name="loc:themeDark" content="Dark">
       <meta name="loc:themeAuto" content="Auto">
       <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
       <meta name="loc:copy" content="Copy">
       <meta name="loc:downloadPdf" content="Download PDF">
 
@@ -75,7 +81,8 @@
 
 
   <h1 id="Wolfgang_Hawsey_Engine_Strategy_SimpleAiStrategy" data-uid="Wolfgang.Hawsey.Engine.Strategy.SimpleAiStrategy" class="text-break">
-Class SimpleAiStrategy  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Strategy/SimpleAiStrategy.cs/#L16"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">Class SimpleAiStrategy</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Strategy/SimpleAiStrategy.cs/#L19"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -92,7 +99,7 @@ wins as cheaply as it can or throws its lowest card.</p>
   <div class="markdown conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public class SimpleAiStrategy : IPlayerStrategy</code></pre>
+    <pre><code class="lang-csharp hljs">public sealed class SimpleAiStrategy : IPlayerStrategy</code></pre>
   </div>
 
 
@@ -130,9 +137,6 @@ wins as cheaply as it can or throws its lowest card.</p>
       <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gettype">object.GetType()</a>
     </div>
     <div>
-      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.memberwiseclone">object.MemberwiseClone()</a>
-    </div>
-    <div>
       <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.referenceequals">object.ReferenceEquals(object, object)</a>
     </div>
     <div>
@@ -149,11 +153,11 @@ wins as cheaply as it can or throws its lowest card.</p>
 </h2>
 
 
-  <a id="Wolfgang_Hawsey_Engine_Strategy_SimpleAiStrategy_DecideBid_" data-uid="Wolfgang.Hawsey.Engine.Strategy.SimpleAiStrategy.DecideBid*"></a>
+  <a id="Wolfgang_Hawsey_Engine_Strategy_SimpleAiStrategy_DecideBid_" data-uid="Wolfgang.Hawsey.Engine.Strategy.SimpleAiStrategy.DecideBid*" data-overload></a>
 
   <h3 id="Wolfgang_Hawsey_Engine_Strategy_SimpleAiStrategy_DecideBid_Wolfgang_Hawsey_Engine_Game_GameState_Wolfgang_Hawsey_Engine_Players_PlayerPosition_" data-uid="Wolfgang.Hawsey.Engine.Strategy.SimpleAiStrategy.DecideBid(Wolfgang.Hawsey.Engine.Game.GameState,Wolfgang.Hawsey.Engine.Players.PlayerPosition)">
-  DecideBid(GameState, PlayerPosition)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Strategy/SimpleAiStrategy.cs/#L32"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">DecideBid(GameState, PlayerPosition)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Strategy/SimpleAiStrategy.cs/#L37"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Decides what bid to place.</p>
@@ -196,11 +200,11 @@ every other player passed, it bids just the minimum: there is nothing to outbid.
 
 
 
-  <a id="Wolfgang_Hawsey_Engine_Strategy_SimpleAiStrategy_DecideHawseyExchange_" data-uid="Wolfgang.Hawsey.Engine.Strategy.SimpleAiStrategy.DecideHawseyExchange*"></a>
+  <a id="Wolfgang_Hawsey_Engine_Strategy_SimpleAiStrategy_DecideHawseyExchange_" data-uid="Wolfgang.Hawsey.Engine.Strategy.SimpleAiStrategy.DecideHawseyExchange*" data-overload></a>
 
   <h3 id="Wolfgang_Hawsey_Engine_Strategy_SimpleAiStrategy_DecideHawseyExchange_Wolfgang_Hawsey_Engine_Game_GameState_Wolfgang_Hawsey_Engine_Players_PlayerPosition_Wolfgang_Hawsey_Engine_Cards_Card____Wolfgang_Hawsey_Engine_Cards_Card____" data-uid="Wolfgang.Hawsey.Engine.Strategy.SimpleAiStrategy.DecideHawseyExchange(Wolfgang.Hawsey.Engine.Game.GameState,Wolfgang.Hawsey.Engine.Players.PlayerPosition,Wolfgang.Hawsey.Engine.Cards.Card[]@,Wolfgang.Hawsey.Engine.Cards.Card[]@)">
-  DecideHawseyExchange(GameState, PlayerPosition, out Card[], out Card[])
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Strategy/SimpleAiStrategy.cs/#L149"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">DecideHawseyExchange(GameState, PlayerPosition, out Card[], out Card[])</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Strategy/SimpleAiStrategy.cs/#L161"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Decides which cards to discard and which cards the partner gives
@@ -239,11 +243,11 @@ during a Hawsey exchange.</p>
 
 
 
-  <a id="Wolfgang_Hawsey_Engine_Strategy_SimpleAiStrategy_DecidePlay_" data-uid="Wolfgang.Hawsey.Engine.Strategy.SimpleAiStrategy.DecidePlay*"></a>
+  <a id="Wolfgang_Hawsey_Engine_Strategy_SimpleAiStrategy_DecidePlay_" data-uid="Wolfgang.Hawsey.Engine.Strategy.SimpleAiStrategy.DecidePlay*" data-overload></a>
 
   <h3 id="Wolfgang_Hawsey_Engine_Strategy_SimpleAiStrategy_DecidePlay_Wolfgang_Hawsey_Engine_Game_GameState_Wolfgang_Hawsey_Engine_Players_PlayerPosition_" data-uid="Wolfgang.Hawsey.Engine.Strategy.SimpleAiStrategy.DecidePlay(Wolfgang.Hawsey.Engine.Game.GameState,Wolfgang.Hawsey.Engine.Players.PlayerPosition)">
-  DecidePlay(GameState, PlayerPosition)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Strategy/SimpleAiStrategy.cs/#L77"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">DecidePlay(GameState, PlayerPosition)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Strategy/SimpleAiStrategy.cs/#L82"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Decides which card to play.</p>
@@ -281,11 +285,11 @@ during a Hawsey exchange.</p>
 
 
 
-  <a id="Wolfgang_Hawsey_Engine_Strategy_SimpleAiStrategy_DecideTrump_" data-uid="Wolfgang.Hawsey.Engine.Strategy.SimpleAiStrategy.DecideTrump*"></a>
+  <a id="Wolfgang_Hawsey_Engine_Strategy_SimpleAiStrategy_DecideTrump_" data-uid="Wolfgang.Hawsey.Engine.Strategy.SimpleAiStrategy.DecideTrump*" data-overload></a>
 
   <h3 id="Wolfgang_Hawsey_Engine_Strategy_SimpleAiStrategy_DecideTrump_Wolfgang_Hawsey_Engine_Game_GameState_Wolfgang_Hawsey_Engine_Players_PlayerPosition_" data-uid="Wolfgang.Hawsey.Engine.Strategy.SimpleAiStrategy.DecideTrump(Wolfgang.Hawsey.Engine.Game.GameState,Wolfgang.Hawsey.Engine.Players.PlayerPosition)">
-  DecideTrump(GameState, PlayerPosition)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Strategy/SimpleAiStrategy.cs/#L62"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">DecideTrump(GameState, PlayerPosition)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Strategy/SimpleAiStrategy.cs/#L67"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Decides which trump suit to pick, or <code>null</code> for Ace high.</p>
@@ -327,7 +331,7 @@ during a Hawsey exchange.</p>
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Strategy/SimpleAiStrategy.cs/#L16" class="edit-link">Edit this page</a>
+          <a href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Strategy/SimpleAiStrategy.cs/#L19" class="edit-link">Edit this page</a>
         </div>
 
 

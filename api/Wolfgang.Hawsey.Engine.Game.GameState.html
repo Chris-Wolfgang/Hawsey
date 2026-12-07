@@ -6,7 +6,7 @@
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
       <meta name="title" content="Class GameState | Wolfgang.Hawsey.Engine Documentation ">
       
-      <meta name="description" content="A snapshot of the entire game state at a point in time. Each method on  returns a freshly-constructed instance rather than mutating the previous state, so callers should treat the exposed  and  collections as read-only — mutating them is unsupported and can corrupt subsequent engine transitions.">
+      <meta name="description" content="A snapshot of the entire game state at a point in time. Each method on  returns a freshly-constructed instance rather than mutating the previous state, so callers should treat the exposed  and  collections, and the , as read-only — mutating them (for example calling  on ) is unsupported and can corrupt subsequent engine transitions.">
       <link rel="icon" href="../favicon.svg">
       <link rel="stylesheet" href="../public/docfx.min.css">
       <link rel="stylesheet" href="../public/main.css">
@@ -16,17 +16,23 @@
       <meta name="docfx:rel" content="../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/Chris-Wolfgang/Hawsey/new/v0.1.0/apiSpec/new?filename=Wolfgang_Hawsey_Engine_Game_GameState.md&amp;value=---%0Auid%3A%20Wolfgang.Hawsey.Engine.Game.GameState%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">
+      <meta name="docfx:docurl" content="https://github.com/Chris-Wolfgang/Hawsey/new/v0.2.0/apiSpec/new?filename=Wolfgang_Hawsey_Engine_Game_GameState.md&amp;value=---%0Auid%3A%20Wolfgang.Hawsey.Engine.Game.GameState%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
       <meta name="loc:tocFilter" content="Filter by title">
       <meta name="loc:nextArticle" content="Next">
       <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
       <meta name="loc:themeLight" content="Light">
       <meta name="loc:themeDark" content="Dark">
       <meta name="loc:themeAuto" content="Auto">
       <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
       <meta name="loc:copy" content="Copy">
       <meta name="loc:downloadPdf" content="Download PDF">
 
@@ -75,7 +81,8 @@
 
 
   <h1 id="Wolfgang_Hawsey_Engine_Game_GameState" data-uid="Wolfgang.Hawsey.Engine.Game.GameState" class="text-break">
-Class GameState  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L23"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">Class GameState</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L27"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -86,8 +93,9 @@ Class GameState  <a class="header-action link-secondary" title="View source" hre
   <div class="markdown summary"><p>A snapshot of the entire game state at a point in time. Each method on
 <a class="xref" href="Wolfgang.Hawsey.Engine.Game.GameEngine.html">GameEngine</a> returns a freshly-constructed instance rather than mutating
 the previous state, so callers should treat the exposed <a class="xref" href="Wolfgang.Hawsey.Engine.Game.GameState.html#Wolfgang_Hawsey_Engine_Game_GameState_Hands">Hands</a> and
-<a class="xref" href="Wolfgang.Hawsey.Engine.Game.GameState.html#Wolfgang_Hawsey_Engine_Game_GameState_CompletedTricks">CompletedTricks</a> collections as read-only — mutating them is unsupported
-and can corrupt subsequent engine transitions.</p>
+<a class="xref" href="Wolfgang.Hawsey.Engine.Game.GameState.html#Wolfgang_Hawsey_Engine_Game_GameState_CompletedTricks">CompletedTricks</a> collections, and the <a class="xref" href="Wolfgang.Hawsey.Engine.Game.GameState.html#Wolfgang_Hawsey_Engine_Game_GameState_CurrentTrick">CurrentTrick</a>, as
+read-only — mutating them (for example calling <a class="xref" href="Wolfgang.Hawsey.Engine.TrickPlay.Trick.html#Wolfgang_Hawsey_Engine_TrickPlay_Trick_Play_Wolfgang_Hawsey_Engine_Players_PlayerPosition_Wolfgang_Hawsey_Engine_Cards_Card_">Play(PlayerPosition, Card)</a> on
+<a class="xref" href="Wolfgang.Hawsey.Engine.Game.GameState.html#Wolfgang_Hawsey_Engine_Game_GameState_CurrentTrick">CurrentTrick</a>) is unsupported and can corrupt subsequent engine transitions.</p>
 </div>
   <div class="markdown conceptual"></div>
 
@@ -141,14 +149,15 @@ public sealed class GameState</code></pre>
 </h2>
 
 
-  <a id="Wolfgang_Hawsey_Engine_Game_GameState__ctor_" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.#ctor*"></a>
+  <a id="Wolfgang_Hawsey_Engine_Game_GameState__ctor_" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.#ctor*" data-overload></a>
 
   <h3 id="Wolfgang_Hawsey_Engine_Game_GameState__ctor_Wolfgang_Hawsey_Engine_Game_GamePhase_Wolfgang_Hawsey_Engine_Players_PlayerPosition_System_Collections_Generic_Dictionary_Wolfgang_Hawsey_Engine_Players_PlayerPosition_System_Collections_Generic_List_Wolfgang_Hawsey_Engine_Cards_Card___System_Nullable_Wolfgang_Hawsey_Engine_Cards_Suit__Wolfgang_Hawsey_Engine_Rules_TrumpMode_Wolfgang_Hawsey_Engine_Bidding_BiddingResult_System_Collections_Generic_List_Wolfgang_Hawsey_Engine_TrickPlay_TrickResult__Wolfgang_Hawsey_Engine_TrickPlay_Trick_System_Int32_System_Int32_Wolfgang_Hawsey_Engine_Rules_HouseRules_System_Nullable_Wolfgang_Hawsey_Engine_Players_PlayerPosition__System_Int32_System_Boolean_System_Nullable_Wolfgang_Hawsey_Engine_Players_PlayerPosition__System_Int32_System_Nullable_Wolfgang_Hawsey_Engine_Players_PlayerPosition__Wolfgang_Hawsey_Engine_Scoring_RoundScore_" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.#ctor(Wolfgang.Hawsey.Engine.Game.GamePhase,Wolfgang.Hawsey.Engine.Players.PlayerPosition,System.Collections.Generic.Dictionary{Wolfgang.Hawsey.Engine.Players.PlayerPosition,System.Collections.Generic.List{Wolfgang.Hawsey.Engine.Cards.Card}},System.Nullable{Wolfgang.Hawsey.Engine.Cards.Suit},Wolfgang.Hawsey.Engine.Rules.TrumpMode,Wolfgang.Hawsey.Engine.Bidding.BiddingResult,System.Collections.Generic.List{Wolfgang.Hawsey.Engine.TrickPlay.TrickResult},Wolfgang.Hawsey.Engine.TrickPlay.Trick,System.Int32,System.Int32,Wolfgang.Hawsey.Engine.Rules.HouseRules,System.Nullable{Wolfgang.Hawsey.Engine.Players.PlayerPosition},System.Int32,System.Boolean,System.Nullable{Wolfgang.Hawsey.Engine.Players.PlayerPosition},System.Int32,System.Nullable{Wolfgang.Hawsey.Engine.Players.PlayerPosition},Wolfgang.Hawsey.Engine.Scoring.RoundScore)">
-  GameState(GamePhase, PlayerPosition, Dictionary&lt;PlayerPosition, List&lt;Card&gt;&gt;, Suit?, TrumpMode, BiddingResult?, List&lt;TrickResult&gt;, Trick?, int, int, HouseRules, PlayerPosition?, int, bool, PlayerPosition?, int, PlayerPosition?, RoundScore?)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L31"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">GameState(GamePhase, PlayerPosition, Dictionary&lt;PlayerPosition, List&lt;Card&gt;&gt;, Suit?, TrumpMode, BiddingResult?, List&lt;TrickResult&gt;, Trick?, int, int, HouseRules, PlayerPosition?, int, bool, PlayerPosition?, int, PlayerPosition?, RoundScore?)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L60"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Initializes a new instance of the <a class="xref" href="Wolfgang.Hawsey.Engine.Game.GameState.html">GameState</a> class.</p>
+  <div class="markdown level1 summary"><p>Initializes a new instance of the <a class="xref" href="Wolfgang.Hawsey.Engine.Game.GameState.html">GameState</a> class. Each parameter
+sets the property of the same name.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -159,40 +168,103 @@ public sealed class GameState</code></pre>
   <h4 class="section">Parameters</h4>
   <dl class="parameters">
     <dt><code>phase</code> <a class="xref" href="Wolfgang.Hawsey.Engine.Game.GamePhase.html">GamePhase</a></dt>
-    <dd></dd>
+    <dd><p>The current game phase (<a class="xref" href="Wolfgang.Hawsey.Engine.Game.GameState.html#Wolfgang_Hawsey_Engine_Game_GameState_Phase">Phase</a>).</p>
+</dd>
     <dt><code>dealer</code> <a class="xref" href="Wolfgang.Hawsey.Engine.Players.PlayerPosition.html">PlayerPosition</a></dt>
-    <dd></dd>
+    <dd><p>The current dealer's position (<a class="xref" href="Wolfgang.Hawsey.Engine.Game.GameState.html#Wolfgang_Hawsey_Engine_Game_GameState_Dealer">Dealer</a>).</p>
+</dd>
     <dt><code>hands</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.dictionary-2">Dictionary</a>&lt;<a class="xref" href="Wolfgang.Hawsey.Engine.Players.PlayerPosition.html">PlayerPosition</a>, <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.list-1">List</a>&lt;<a class="xref" href="Wolfgang.Hawsey.Engine.Cards.Card.html">Card</a>&gt;&gt;</dt>
-    <dd></dd>
+    <dd><p>The hands for each player (<a class="xref" href="Wolfgang.Hawsey.Engine.Game.GameState.html#Wolfgang_Hawsey_Engine_Game_GameState_Hands">Hands</a>).</p>
+</dd>
     <dt><code>trumpSuit</code> <a class="xref" href="Wolfgang.Hawsey.Engine.Cards.Suit.html">Suit</a>?</dt>
-    <dd></dd>
+    <dd><p>The trump suit, or <code>null</code> for Ace high mode (<a class="xref" href="Wolfgang.Hawsey.Engine.Game.GameState.html#Wolfgang_Hawsey_Engine_Game_GameState_TrumpSuit">TrumpSuit</a>).</p>
+</dd>
     <dt><code>trumpMode</code> <a class="xref" href="Wolfgang.Hawsey.Engine.Rules.TrumpMode.html">TrumpMode</a></dt>
-    <dd></dd>
+    <dd><p>The trump mode (<a class="xref" href="Wolfgang.Hawsey.Engine.Game.GameState.html#Wolfgang_Hawsey_Engine_Game_GameState_TrumpMode">TrumpMode</a>).</p>
+</dd>
     <dt><code>biddingResult</code> <a class="xref" href="Wolfgang.Hawsey.Engine.Bidding.BiddingResult.html">BiddingResult</a></dt>
-    <dd></dd>
+    <dd><p>The bidding result, or <code>null</code> if bidding has not completed (<a class="xref" href="Wolfgang.Hawsey.Engine.Game.GameState.html#Wolfgang_Hawsey_Engine_Game_GameState_BiddingResult">BiddingResult</a>).</p>
+</dd>
     <dt><code>completedTricks</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.list-1">List</a>&lt;<a class="xref" href="Wolfgang.Hawsey.Engine.TrickPlay.TrickResult.html">TrickResult</a>&gt;</dt>
-    <dd></dd>
+    <dd><p>The tricks completed in the current round (<a class="xref" href="Wolfgang.Hawsey.Engine.Game.GameState.html#Wolfgang_Hawsey_Engine_Game_GameState_CompletedTricks">CompletedTricks</a>).</p>
+</dd>
     <dt><code>currentTrick</code> <a class="xref" href="Wolfgang.Hawsey.Engine.TrickPlay.Trick.html">Trick</a></dt>
-    <dd></dd>
+    <dd><p>The current trick in progress, or <code>null</code> (<a class="xref" href="Wolfgang.Hawsey.Engine.Game.GameState.html#Wolfgang_Hawsey_Engine_Game_GameState_CurrentTrick">CurrentTrick</a>).</p>
+</dd>
     <dt><code>northSouthScore</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
-    <dd></dd>
+    <dd><p>The current North/South score (<a class="xref" href="Wolfgang.Hawsey.Engine.Game.GameState.html#Wolfgang_Hawsey_Engine_Game_GameState_NorthSouthScore">NorthSouthScore</a>).</p>
+</dd>
     <dt><code>eastWestScore</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
-    <dd></dd>
+    <dd><p>The current East/West score (<a class="xref" href="Wolfgang.Hawsey.Engine.Game.GameState.html#Wolfgang_Hawsey_Engine_Game_GameState_EastWestScore">EastWestScore</a>).</p>
+</dd>
     <dt><code>rules</code> <a class="xref" href="Wolfgang.Hawsey.Engine.Rules.HouseRules.html">HouseRules</a></dt>
-    <dd></dd>
+    <dd><p>The house rules in effect (<a class="xref" href="Wolfgang.Hawsey.Engine.Game.GameState.html#Wolfgang_Hawsey_Engine_Game_GameState_Rules">Rules</a>).</p>
+</dd>
     <dt><code>nextToAct</code> <a class="xref" href="Wolfgang.Hawsey.Engine.Players.PlayerPosition.html">PlayerPosition</a>?</dt>
-    <dd></dd>
+    <dd><p>The player who should act next, or <code>null</code> if no action is needed (<a class="xref" href="Wolfgang.Hawsey.Engine.Game.GameState.html#Wolfgang_Hawsey_Engine_Game_GameState_NextToAct">NextToAct</a>).</p>
+</dd>
     <dt><code>tricksPlayedInRound</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
-    <dd></dd>
+    <dd><p>The number of tricks played in the current round (<a class="xref" href="Wolfgang.Hawsey.Engine.Game.GameState.html#Wolfgang_Hawsey_Engine_Game_GameState_TricksPlayedInRound">TricksPlayedInRound</a>).</p>
+</dd>
     <dt><code>isHawseyRound</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
-    <dd></dd>
+    <dd><p>Whether this is a Hawsey round (<a class="xref" href="Wolfgang.Hawsey.Engine.Game.GameState.html#Wolfgang_Hawsey_Engine_Game_GameState_IsHawseyRound">IsHawseyRound</a>).</p>
+</dd>
     <dt><code>hawseyBidder</code> <a class="xref" href="Wolfgang.Hawsey.Engine.Players.PlayerPosition.html">PlayerPosition</a>?</dt>
-    <dd></dd>
+    <dd><p>The Hawsey bidder's position, or <code>null</code> if not a Hawsey round (<a class="xref" href="Wolfgang.Hawsey.Engine.Game.GameState.html#Wolfgang_Hawsey_Engine_Game_GameState_HawseyBidder">HawseyBidder</a>).</p>
+</dd>
     <dt><code>highBid</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
-    <dd></dd>
+    <dd><p>The highest number bid so far while bidding, or <code>0</code> when nobody has bid (<a class="xref" href="Wolfgang.Hawsey.Engine.Game.GameState.html#Wolfgang_Hawsey_Engine_Game_GameState_HighBid">HighBid</a>).</p>
+</dd>
     <dt><code>highBidder</code> <a class="xref" href="Wolfgang.Hawsey.Engine.Players.PlayerPosition.html">PlayerPosition</a>?</dt>
-    <dd></dd>
+    <dd><p>The player holding <code class="paramref">highBid</code>, or <code>null</code> when nobody has bid (<a class="xref" href="Wolfgang.Hawsey.Engine.Game.GameState.html#Wolfgang_Hawsey_Engine_Game_GameState_HighBidder">HighBidder</a>).</p>
+</dd>
     <dt><code>roundScore</code> <a class="xref" href="Wolfgang.Hawsey.Engine.Scoring.RoundScore.html">RoundScore</a></dt>
+    <dd><p>The round the engine has just scored, or <code>null</code> (<a class="xref" href="Wolfgang.Hawsey.Engine.Game.GameState.html#Wolfgang_Hawsey_Engine_Game_GameState_RoundScore">RoundScore</a>).</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">hands</code>, <code class="paramref">completedTricks</code> or <code class="paramref">rules</code> is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>.</p>
+</dd>
+  </dl>
+
+
+
+  <h2 class="section" id="fields">Fields
+</h2>
+
+
+
+  <h3 id="Wolfgang_Hawsey_Engine_Game_GameState_HawseyBidAmount" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.HawseyBidAmount">
+    <span dir="auto">HawseyBidAmount</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L280"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>The points a Hawsey bid is worth: the bidding team gains them by taking all
+<a class="xref" href="Wolfgang.Hawsey.Engine.Game.GameState.html#Wolfgang_Hawsey_Engine_Game_GameState_TricksPerRound">TricksPerRound</a> tricks, and loses them otherwise.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public const int HawseyBidAmount = 24</code></pre>
+  </div>
+
+
+
+
+  <h4 class="section">Field Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
     <dd></dd>
   </dl>
 
@@ -205,24 +277,81 @@ public sealed class GameState</code></pre>
 
 
 
-
-
-  <h2 class="section" id="fields">Fields
-</h2>
-
-
-
-  <h3 id="Wolfgang_Hawsey_Engine_Game_GameState_MaximumBid" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.MaximumBid">
-  MaximumBid
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L234"><i class="bi bi-code-slash"></i></a>
+  <h3 id="Wolfgang_Hawsey_Engine_Game_GameState_HawseyExchangeCardCount" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.HawseyExchangeCardCount">
+    <span dir="auto">HawseyExchangeCardCount</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L288"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>The highest number bid: all twelve tricks.</p>
+  <div class="markdown level1 summary"><p>The cards swapped in a Hawsey exchange: the bidder discards this many and takes
+as many from their partner.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public const int MaximumBid = 12</code></pre>
+    <pre><code class="lang-csharp hljs">public const int HawseyExchangeCardCount = 2</code></pre>
+  </div>
+
+
+
+
+  <h4 class="section">Field Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+  <h3 id="Wolfgang_Hawsey_Engine_Game_GameState_MaximumBid" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.MaximumBid">
+    <span dir="auto">MaximumBid</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L265"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>The highest number bid: eleven tricks. Bidding all twelve is the Hawsey bid
+(<a class="xref" href="Wolfgang.Hawsey.Engine.Game.GameState.html#Wolfgang_Hawsey_Engine_Game_GameState_HawseyBidAmount">HawseyBidAmount</a>), not a number bid.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public const int MaximumBid = 11</code></pre>
+  </div>
+
+
+
+
+  <h4 class="section">Field Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+  <h3 id="Wolfgang_Hawsey_Engine_Game_GameState_TricksPerRound" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.TricksPerRound">
+    <span dir="auto">TricksPerRound</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L272"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>The number of tricks in a round: each player's twelve cards.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public const int TricksPerRound = 12</code></pre>
   </div>
 
 
@@ -246,11 +375,11 @@ public sealed class GameState</code></pre>
 </h2>
 
 
-  <a id="Wolfgang_Hawsey_Engine_Game_GameState_BiddingResult_" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.BiddingResult*"></a>
+  <a id="Wolfgang_Hawsey_Engine_Game_GameState_BiddingResult_" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.BiddingResult*" data-overload></a>
 
   <h3 id="Wolfgang_Hawsey_Engine_Game_GameState_BiddingResult" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.BiddingResult">
-  BiddingResult
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L113"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">BiddingResult</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L142"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the bidding result, or <code>null</code> if bidding has not completed.</p>
@@ -278,11 +407,11 @@ public sealed class GameState</code></pre>
 
 
 
-  <a id="Wolfgang_Hawsey_Engine_Game_GameState_CompletedTricks_" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.CompletedTricks*"></a>
+  <a id="Wolfgang_Hawsey_Engine_Game_GameState_CompletedTricks_" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.CompletedTricks*" data-overload></a>
 
   <h3 id="Wolfgang_Hawsey_Engine_Game_GameState_CompletedTricks" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.CompletedTricks">
-  CompletedTricks
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L120"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">CompletedTricks</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L149"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the tricks completed in the current round.</p>
@@ -310,11 +439,11 @@ public sealed class GameState</code></pre>
 
 
 
-  <a id="Wolfgang_Hawsey_Engine_Game_GameState_CurrentTrick_" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.CurrentTrick*"></a>
+  <a id="Wolfgang_Hawsey_Engine_Game_GameState_CurrentTrick_" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.CurrentTrick*" data-overload></a>
 
   <h3 id="Wolfgang_Hawsey_Engine_Game_GameState_CurrentTrick" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.CurrentTrick">
-  CurrentTrick
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L127"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">CurrentTrick</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L156"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the current trick in progress, or <code>null</code>.</p>
@@ -342,11 +471,11 @@ public sealed class GameState</code></pre>
 
 
 
-  <a id="Wolfgang_Hawsey_Engine_Game_GameState_Dealer_" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.Dealer*"></a>
+  <a id="Wolfgang_Hawsey_Engine_Game_GameState_Dealer_" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.Dealer*" data-overload></a>
 
   <h3 id="Wolfgang_Hawsey_Engine_Game_GameState_Dealer" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.Dealer">
-  Dealer
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L85"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">Dealer</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L114"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the current dealer's position.</p>
@@ -374,11 +503,11 @@ public sealed class GameState</code></pre>
 
 
 
-  <a id="Wolfgang_Hawsey_Engine_Game_GameState_EastWestScore_" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.EastWestScore*"></a>
+  <a id="Wolfgang_Hawsey_Engine_Game_GameState_EastWestScore_" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.EastWestScore*" data-overload></a>
 
   <h3 id="Wolfgang_Hawsey_Engine_Game_GameState_EastWestScore" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.EastWestScore">
-  EastWestScore
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L141"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">EastWestScore</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L170"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the current East/West score.</p>
@@ -406,11 +535,11 @@ public sealed class GameState</code></pre>
 
 
 
-  <a id="Wolfgang_Hawsey_Engine_Game_GameState_Hands_" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.Hands*"></a>
+  <a id="Wolfgang_Hawsey_Engine_Game_GameState_Hands_" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.Hands*" data-overload></a>
 
   <h3 id="Wolfgang_Hawsey_Engine_Game_GameState_Hands" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.Hands">
-  Hands
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L92"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">Hands</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L121"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the hands for each player.</p>
@@ -438,11 +567,11 @@ public sealed class GameState</code></pre>
 
 
 
-  <a id="Wolfgang_Hawsey_Engine_Game_GameState_HawseyBidder_" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.HawseyBidder*"></a>
+  <a id="Wolfgang_Hawsey_Engine_Game_GameState_HawseyBidder_" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.HawseyBidder*" data-overload></a>
 
   <h3 id="Wolfgang_Hawsey_Engine_Game_GameState_HawseyBidder" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.HawseyBidder">
-  HawseyBidder
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L210"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">HawseyBidder</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L240"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the Hawsey bidder's position, or <code>null</code> if not a Hawsey round.</p>
@@ -470,11 +599,11 @@ public sealed class GameState</code></pre>
 
 
 
-  <a id="Wolfgang_Hawsey_Engine_Game_GameState_HighBid_" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.HighBid*"></a>
+  <a id="Wolfgang_Hawsey_Engine_Game_GameState_HighBid_" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.HighBid*" data-overload></a>
 
   <h3 id="Wolfgang_Hawsey_Engine_Game_GameState_HighBid" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.HighBid">
-  HighBid
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L219"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">HighBid</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L249"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the highest number bid so far while <a class="xref" href="Wolfgang.Hawsey.Engine.Game.GameState.html#Wolfgang_Hawsey_Engine_Game_GameState_Phase">Phase</a> is
@@ -504,11 +633,11 @@ beat it. Once bidding ends, <a class="xref" href="Wolfgang.Hawsey.Engine.Game.Ga
 
 
 
-  <a id="Wolfgang_Hawsey_Engine_Game_GameState_HighBidder_" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.HighBidder*"></a>
+  <a id="Wolfgang_Hawsey_Engine_Game_GameState_HighBidder_" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.HighBidder*" data-overload></a>
 
   <h3 id="Wolfgang_Hawsey_Engine_Game_GameState_HighBidder" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.HighBidder">
-  HighBidder
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L227"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">HighBidder</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L257"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the player holding <a class="xref" href="Wolfgang.Hawsey.Engine.Game.GameState.html#Wolfgang_Hawsey_Engine_Game_GameState_HighBid">HighBid</a> while bidding, or <code>null</code> when
@@ -537,11 +666,11 @@ nobody has bid yet.</p>
 
 
 
-  <a id="Wolfgang_Hawsey_Engine_Game_GameState_IsHawseyRound_" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.IsHawseyRound*"></a>
+  <a id="Wolfgang_Hawsey_Engine_Game_GameState_IsHawseyRound_" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.IsHawseyRound*" data-overload></a>
 
   <h3 id="Wolfgang_Hawsey_Engine_Game_GameState_IsHawseyRound" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.IsHawseyRound">
-  IsHawseyRound
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L203"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">IsHawseyRound</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L233"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets whether this is a Hawsey round.</p>
@@ -569,11 +698,11 @@ nobody has bid yet.</p>
 
 
 
-  <a id="Wolfgang_Hawsey_Engine_Game_GameState_IsNextBidderStuck_" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.IsNextBidderStuck*"></a>
+  <a id="Wolfgang_Hawsey_Engine_Game_GameState_IsNextBidderStuck_" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.IsNextBidderStuck*" data-overload></a>
 
   <h3 id="Wolfgang_Hawsey_Engine_Game_GameState_IsNextBidderStuck" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.IsNextBidderStuck">
-  IsNextBidderStuck
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L250"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">IsNextBidderStuck</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L304"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets a value indicating whether the next bidder is the stuck dealer: bidding is
@@ -602,11 +731,11 @@ open, the dealer is next (the dealer bids last), and nobody has bid.</p>
 
 
 
-  <a id="Wolfgang_Hawsey_Engine_Game_GameState_MinimumLegalBid_" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.MinimumLegalBid*"></a>
+  <a id="Wolfgang_Hawsey_Engine_Game_GameState_MinimumLegalBid_" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.MinimumLegalBid*" data-overload></a>
 
   <h3 id="Wolfgang_Hawsey_Engine_Game_GameState_MinimumLegalBid" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.MinimumLegalBid">
-  MinimumLegalBid
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L242"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">MinimumLegalBid</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L296"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the lowest number bid the next bidder may make: the house minimum, or one
@@ -635,11 +764,11 @@ more than <a class="xref" href="Wolfgang.Hawsey.Engine.Game.GameState.html#Wolfg
 
 
 
-  <a id="Wolfgang_Hawsey_Engine_Game_GameState_NextToAct_" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.NextToAct*"></a>
+  <a id="Wolfgang_Hawsey_Engine_Game_GameState_NextToAct_" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.NextToAct*" data-overload></a>
 
   <h3 id="Wolfgang_Hawsey_Engine_Game_GameState_NextToAct" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.NextToAct">
-  NextToAct
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L189"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">NextToAct</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L219"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the player who should act next, or <code>null</code> if no action is needed.</p>
@@ -667,11 +796,11 @@ more than <a class="xref" href="Wolfgang.Hawsey.Engine.Game.GameState.html#Wolfg
 
 
 
-  <a id="Wolfgang_Hawsey_Engine_Game_GameState_NorthSouthScore_" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.NorthSouthScore*"></a>
+  <a id="Wolfgang_Hawsey_Engine_Game_GameState_NorthSouthScore_" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.NorthSouthScore*" data-overload></a>
 
   <h3 id="Wolfgang_Hawsey_Engine_Game_GameState_NorthSouthScore" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.NorthSouthScore">
-  NorthSouthScore
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L134"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">NorthSouthScore</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L163"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the current North/South score.</p>
@@ -699,11 +828,11 @@ more than <a class="xref" href="Wolfgang.Hawsey.Engine.Game.GameState.html#Wolfg
 
 
 
-  <a id="Wolfgang_Hawsey_Engine_Game_GameState_Phase_" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.Phase*"></a>
+  <a id="Wolfgang_Hawsey_Engine_Game_GameState_Phase_" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.Phase*" data-overload></a>
 
   <h3 id="Wolfgang_Hawsey_Engine_Game_GameState_Phase" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.Phase">
-  Phase
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L78"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">Phase</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L107"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the current game phase.</p>
@@ -731,11 +860,11 @@ more than <a class="xref" href="Wolfgang.Hawsey.Engine.Game.GameState.html#Wolfg
 
 
 
-  <a id="Wolfgang_Hawsey_Engine_Game_GameState_RoundScore_" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.RoundScore*"></a>
+  <a id="Wolfgang_Hawsey_Engine_Game_GameState_RoundScore_" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.RoundScore*" data-overload></a>
 
   <h3 id="Wolfgang_Hawsey_Engine_Game_GameState_RoundScore" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.RoundScore">
-  RoundScore
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L260"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">RoundScore</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L314"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the round the engine has just scored: set once the last trick of a round is
@@ -766,11 +895,11 @@ instead of recounting the tricks.</p>
 
 
 
-  <a id="Wolfgang_Hawsey_Engine_Game_GameState_Rules_" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.Rules*"></a>
+  <a id="Wolfgang_Hawsey_Engine_Game_GameState_Rules_" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.Rules*" data-overload></a>
 
   <h3 id="Wolfgang_Hawsey_Engine_Game_GameState_Rules" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.Rules">
-  Rules
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L182"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">Rules</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L212"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the house rules in effect.</p>
@@ -798,11 +927,11 @@ instead of recounting the tricks.</p>
 
 
 
-  <a id="Wolfgang_Hawsey_Engine_Game_GameState_TableCards_" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.TableCards*"></a>
+  <a id="Wolfgang_Hawsey_Engine_Game_GameState_TableCards_" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.TableCards*" data-overload></a>
 
   <h3 id="Wolfgang_Hawsey_Engine_Game_GameState_TableCards" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.TableCards">
-  TableCards
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L270"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">TableCards</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L324"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the cards to show on the table, in the order they were played: the current
@@ -833,11 +962,11 @@ of a round.</p>
 
 
 
-  <a id="Wolfgang_Hawsey_Engine_Game_GameState_TableWinningCard_" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.TableWinningCard*"></a>
+  <a id="Wolfgang_Hawsey_Engine_Game_GameState_TableWinningCard_" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.TableWinningCard*" data-overload></a>
 
   <h3 id="Wolfgang_Hawsey_Engine_Game_GameState_TableWinningCard" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.TableWinningCard">
-  TableWinningCard
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L292"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">TableWinningCard</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L346"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the card winning the trick on the table (<a class="xref" href="Wolfgang.Hawsey.Engine.Game.GameState.html#Wolfgang_Hawsey_Engine_Game_GameState_TableCards">TableCards</a>): the
@@ -867,11 +996,11 @@ completed. <a href="https://learn.microsoft.com/dotnet/csharp/language-reference
 
 
 
-  <a id="Wolfgang_Hawsey_Engine_Game_GameState_TricksPlayedInRound_" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.TricksPlayedInRound*"></a>
+  <a id="Wolfgang_Hawsey_Engine_Game_GameState_TricksPlayedInRound_" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.TricksPlayedInRound*" data-overload></a>
 
   <h3 id="Wolfgang_Hawsey_Engine_Game_GameState_TricksPlayedInRound" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.TricksPlayedInRound">
-  TricksPlayedInRound
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L196"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">TricksPlayedInRound</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L226"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the number of tricks played in the current round.</p>
@@ -899,11 +1028,11 @@ completed. <a href="https://learn.microsoft.com/dotnet/csharp/language-reference
 
 
 
-  <a id="Wolfgang_Hawsey_Engine_Game_GameState_TrumpMode_" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.TrumpMode*"></a>
+  <a id="Wolfgang_Hawsey_Engine_Game_GameState_TrumpMode_" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.TrumpMode*" data-overload></a>
 
   <h3 id="Wolfgang_Hawsey_Engine_Game_GameState_TrumpMode" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.TrumpMode">
-  TrumpMode
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L106"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">TrumpMode</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L135"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the trump mode.</p>
@@ -931,11 +1060,11 @@ completed. <a href="https://learn.microsoft.com/dotnet/csharp/language-reference
 
 
 
-  <a id="Wolfgang_Hawsey_Engine_Game_GameState_TrumpSuit_" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.TrumpSuit*"></a>
+  <a id="Wolfgang_Hawsey_Engine_Game_GameState_TrumpSuit_" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.TrumpSuit*" data-overload></a>
 
   <h3 id="Wolfgang_Hawsey_Engine_Game_GameState_TrumpSuit" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.TrumpSuit">
-  TrumpSuit
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L99"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">TrumpSuit</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L128"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the trump suit, or <code>null</code> for Ace high mode.</p>
@@ -963,11 +1092,11 @@ completed. <a href="https://learn.microsoft.com/dotnet/csharp/language-reference
 
 
 
-  <a id="Wolfgang_Hawsey_Engine_Game_GameState_Winner_" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.Winner*"></a>
+  <a id="Wolfgang_Hawsey_Engine_Game_GameState_Winner_" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.Winner*" data-overload></a>
 
   <h3 id="Wolfgang_Hawsey_Engine_Game_GameState_Winner" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.Winner">
-  Winner
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L151"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">Winner</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L180"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the team that won, once <a class="xref" href="Wolfgang.Hawsey.Engine.Game.GameState.html#Wolfgang_Hawsey_Engine_Game_GameState_Phase">Phase</a> is <a class="xref" href="Wolfgang.Hawsey.Engine.Game.GamePhase.html#Wolfgang_Hawsey_Engine_Game_GamePhase_GameOver">GameOver</a>;
@@ -1002,11 +1131,11 @@ the team that held the bid in that round wins.</p>
 </h2>
 
 
-  <a id="Wolfgang_Hawsey_Engine_Game_GameState_GetLegalPlays_" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.GetLegalPlays*"></a>
+  <a id="Wolfgang_Hawsey_Engine_Game_GameState_GetLegalPlays_" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.GetLegalPlays*" data-overload></a>
 
   <h3 id="Wolfgang_Hawsey_Engine_Game_GameState_GetLegalPlays" data-uid="Wolfgang.Hawsey.Engine.Game.GameState.GetLegalPlays">
-  GetLegalPlays()
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L319"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">GetLegalPlays()</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L380"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the legal cards the current player can play, or an empty list if not in trick play.</p>
@@ -1039,7 +1168,7 @@ the team that held the bid in that round wins.</p>
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L23" class="edit-link">Edit this page</a>
+          <a href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Game/GameState.cs/#L27" class="edit-link">Edit this page</a>
         </div>
 
 

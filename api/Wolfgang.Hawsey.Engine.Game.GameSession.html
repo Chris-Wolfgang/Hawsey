@@ -16,17 +16,23 @@
       <meta name="docfx:rel" content="../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/Chris-Wolfgang/Hawsey/new/v0.1.0/apiSpec/new?filename=Wolfgang_Hawsey_Engine_Game_GameSession.md&amp;value=---%0Auid%3A%20Wolfgang.Hawsey.Engine.Game.GameSession%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">
+      <meta name="docfx:docurl" content="https://github.com/Chris-Wolfgang/Hawsey/new/v0.2.0/apiSpec/new?filename=Wolfgang_Hawsey_Engine_Game_GameSession.md&amp;value=---%0Auid%3A%20Wolfgang.Hawsey.Engine.Game.GameSession%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
       <meta name="loc:tocFilter" content="Filter by title">
       <meta name="loc:nextArticle" content="Next">
       <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
       <meta name="loc:themeLight" content="Light">
       <meta name="loc:themeDark" content="Dark">
       <meta name="loc:themeAuto" content="Auto">
       <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
       <meta name="loc:copy" content="Copy">
       <meta name="loc:downloadPdf" content="Download PDF">
 
@@ -75,7 +81,8 @@
 
 
   <h1 id="Wolfgang_Hawsey_Engine_Game_GameSession" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession" class="text-break">
-Class GameSession  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Game/GameSession.cs/#L25"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">Class GameSession</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Game/GameSession.cs/#L30"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -91,7 +98,7 @@ paced so a person can follow them.</p>
   <div class="markdown conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public class GameSession</code></pre>
+    <pre><code class="lang-csharp hljs">public sealed class GameSession</code></pre>
   </div>
 
 
@@ -123,9 +130,6 @@ paced so a person can follow them.</p>
       <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gettype">object.GetType()</a>
     </div>
     <div>
-      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.memberwiseclone">object.MemberwiseClone()</a>
-    </div>
-    <div>
       <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.referenceequals">object.ReferenceEquals(object, object)</a>
     </div>
     <div>
@@ -152,11 +156,11 @@ playing into the new game. Events are raised outside the lock.</p>
 </h2>
 
 
-  <a id="Wolfgang_Hawsey_Engine_Game_GameSession__ctor_" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.#ctor*"></a>
+  <a id="Wolfgang_Hawsey_Engine_Game_GameSession__ctor_" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.#ctor*" data-overload></a>
 
   <h3 id="Wolfgang_Hawsey_Engine_Game_GameSession__ctor" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.#ctor">
-  GameSession()
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Game/GameSession.cs/#L57"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">GameSession()</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Game/GameSession.cs/#L62"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Initializes a new instance of the <a class="xref" href="Wolfgang.Hawsey.Engine.Game.GameSession.html">GameSession</a> class, with the AI
@@ -187,8 +191,8 @@ each game.</p>
 
 
   <h3 id="Wolfgang_Hawsey_Engine_Game_GameSession_HumanPosition" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.HumanPosition">
-  HumanPosition
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Game/GameSession.cs/#L30"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">HumanPosition</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Game/GameSession.cs/#L35"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>The seat the human plays. The AI plays the other three.</p>
@@ -220,11 +224,11 @@ each game.</p>
 </h2>
 
 
-  <a id="Wolfgang_Hawsey_Engine_Game_GameSession_Bids_" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.Bids*"></a>
+  <a id="Wolfgang_Hawsey_Engine_Game_GameSession_Bids_" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.Bids*" data-overload></a>
 
   <h3 id="Wolfgang_Hawsey_Engine_Game_GameSession_Bids" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.Bids">
-  Bids
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Game/GameSession.cs/#L121"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">Bids</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Game/GameSession.cs/#L126"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the bids made so far in the current round, in bidding order: a snapshot, so
@@ -253,11 +257,11 @@ a UI can show each seat's bid. Empty before the first bid of each deal.</p>
 
 
 
-  <a id="Wolfgang_Hawsey_Engine_Game_GameSession_CurrentState_" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.CurrentState*"></a>
+  <a id="Wolfgang_Hawsey_Engine_Game_GameSession_CurrentState_" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.CurrentState*" data-overload></a>
 
   <h3 id="Wolfgang_Hawsey_Engine_Game_GameSession_CurrentState" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.CurrentState">
-  CurrentState
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Game/GameSession.cs/#L84"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">CurrentState</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Game/GameSession.cs/#L89"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the current game state, or <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a> before the first game.</p>
@@ -285,11 +289,11 @@ a UI can show each seat's bid. Empty before the first bid of each deal.</p>
 
 
 
-  <a id="Wolfgang_Hawsey_Engine_Game_GameSession_IsHumanTurn_" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.IsHumanTurn*"></a>
+  <a id="Wolfgang_Hawsey_Engine_Game_GameSession_IsHumanTurn_" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.IsHumanTurn*" data-overload></a>
 
   <h3 id="Wolfgang_Hawsey_Engine_Game_GameSession_IsHumanTurn" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.IsHumanTurn">
-  IsHumanTurn
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Game/GameSession.cs/#L137"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">IsHumanTurn</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Game/GameSession.cs/#L142"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets a value indicating whether the human is the next to act.</p>
@@ -321,14 +325,14 @@ a UI can show each seat's bid. Empty before the first bid of each deal.</p>
 </h2>
 
 
-  <a id="Wolfgang_Hawsey_Engine_Game_GameSession_AdvanceAiBiddingAsync_" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.AdvanceAiBiddingAsync*"></a>
+  <a id="Wolfgang_Hawsey_Engine_Game_GameSession_AdvanceAiBiddingAsync_" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.AdvanceAiBiddingAsync*" data-overload></a>
 
   <h3 id="Wolfgang_Hawsey_Engine_Game_GameSession_AdvanceAiBiddingAsync" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.AdvanceAiBiddingAsync">
-  AdvanceAiBiddingAsync()
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Game/GameSession.cs/#L248"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">AdvanceAiBiddingAsync()</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Game/GameSession.cs/#L262"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Advances AI bidding. Returns true if human needs to bid.</p>
+  <div class="markdown level1 summary"><p>Lets the AI seats bid, in turn, until it is the human's turn or bidding ends.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -340,7 +344,9 @@ a UI can show each seat's bid. Empty before the first bid of each deal.</p>
   <h4 class="section">Returns</h4>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1">Task</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a>&gt;</dt>
-    <dd></dd>
+    <dd><p><a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">true</a> when the human is next to bid; <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">false</a> when
+bidding is over or not open, or a new game was started while it ran.</p>
+</dd>
   </dl>
 
 
@@ -353,14 +359,14 @@ a UI can show each seat's bid. Empty before the first bid of each deal.</p>
 
 
 
-  <a id="Wolfgang_Hawsey_Engine_Game_GameSession_AdvanceAiPlaysAsync_" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.AdvanceAiPlaysAsync*"></a>
+  <a id="Wolfgang_Hawsey_Engine_Game_GameSession_AdvanceAiPlaysAsync_" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.AdvanceAiPlaysAsync*" data-overload></a>
 
   <h3 id="Wolfgang_Hawsey_Engine_Game_GameSession_AdvanceAiPlaysAsync" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.AdvanceAiPlaysAsync">
-  AdvanceAiPlaysAsync()
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Game/GameSession.cs/#L541"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">AdvanceAiPlaysAsync()</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Game/GameSession.cs/#L610"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Advances AI plays. Returns true if human needs to play.</p>
+  <div class="markdown level1 summary"><p>Lets the AI seats play, in turn, until it is the human's turn or the round ends.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -372,7 +378,9 @@ a UI can show each seat's bid. Empty before the first bid of each deal.</p>
   <h4 class="section">Returns</h4>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1">Task</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a>&gt;</dt>
-    <dd></dd>
+    <dd><p><a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">true</a> when the human is next to play; <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">false</a> when
+the round or the game ended, it is not trick play, or a new game was started.</p>
+</dd>
   </dl>
 
 
@@ -385,11 +393,11 @@ a UI can show each seat's bid. Empty before the first bid of each deal.</p>
 
 
 
-  <a id="Wolfgang_Hawsey_Engine_Game_GameSession_AdvanceAsync_" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.AdvanceAsync*"></a>
+  <a id="Wolfgang_Hawsey_Engine_Game_GameSession_AdvanceAsync_" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.AdvanceAsync*" data-overload></a>
 
   <h3 id="Wolfgang_Hawsey_Engine_Game_GameSession_AdvanceAsync" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.AdvanceAsync">
-  AdvanceAsync()
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Game/GameSession.cs/#L173"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">AdvanceAsync()</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Game/GameSession.cs/#L179"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Plays the AI seats' moves, phase after phase, until the game needs something
@@ -423,14 +431,14 @@ started, or a newer move (such as a New Game) took over during an AI pause.</p>
 
 
 
-  <a id="Wolfgang_Hawsey_Engine_Game_GameSession_HandleHawseyExchangeAsync_" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.HandleHawseyExchangeAsync*"></a>
+  <a id="Wolfgang_Hawsey_Engine_Game_GameSession_HandleHawseyExchangeAsync_" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.HandleHawseyExchangeAsync*" data-overload></a>
 
   <h3 id="Wolfgang_Hawsey_Engine_Game_GameSession_HandleHawseyExchangeAsync" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.HandleHawseyExchangeAsync">
-  HandleHawseyExchangeAsync()
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Game/GameSession.cs/#L448"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">HandleHawseyExchangeAsync()</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Game/GameSession.cs/#L509"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Returns true if human needs to handle exchange.</p>
+  <div class="markdown level1 summary"><p>Makes an AI Hawsey bidder's card exchange, after a short pause.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -442,7 +450,10 @@ started, or a newer move (such as a New Game) took over during an AI pause.</p>
   <h4 class="section">Returns</h4>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1">Task</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a>&gt;</dt>
-    <dd></dd>
+    <dd><p><a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">true</a> when the human is the Hawsey bidder and must make the
+exchange; <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">false</a> when an AI made it, it is not the exchange phase,
+or a new game was started.</p>
+</dd>
   </dl>
 
 
@@ -455,14 +466,14 @@ started, or a newer move (such as a New Game) took over during an AI pause.</p>
 
 
 
-  <a id="Wolfgang_Hawsey_Engine_Game_GameSession_HandleTrumpSelectionAsync_" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.HandleTrumpSelectionAsync*"></a>
+  <a id="Wolfgang_Hawsey_Engine_Game_GameSession_HandleTrumpSelectionAsync_" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.HandleTrumpSelectionAsync*" data-overload></a>
 
   <h3 id="Wolfgang_Hawsey_Engine_Game_GameSession_HandleTrumpSelectionAsync" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.HandleTrumpSelectionAsync">
-  HandleTrumpSelectionAsync()
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Game/GameSession.cs/#L348"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">HandleTrumpSelectionAsync()</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Game/GameSession.cs/#L380"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Returns true if human needs to select trump.</p>
+  <div class="markdown level1 summary"><p>Lets an AI bidder name trump, after a short pause, when it is its turn to.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -474,7 +485,9 @@ started, or a newer move (such as a New Game) took over during an AI pause.</p>
   <h4 class="section">Returns</h4>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1">Task</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a>&gt;</dt>
-    <dd></dd>
+    <dd><p><a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">true</a> when the human must name trump; <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">false</a> when
+an AI named it, it is not the trump selection phase, or a new game was started.</p>
+</dd>
   </dl>
 
 
@@ -487,11 +500,11 @@ started, or a newer move (such as a New Game) took over during an AI pause.</p>
 
 
 
-  <a id="Wolfgang_Hawsey_Engine_Game_GameSession_PauseBeforeNextRoundAsync_" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.PauseBeforeNextRoundAsync*"></a>
+  <a id="Wolfgang_Hawsey_Engine_Game_GameSession_PauseBeforeNextRoundAsync_" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.PauseBeforeNextRoundAsync*" data-overload></a>
 
   <h3 id="Wolfgang_Hawsey_Engine_Game_GameSession_PauseBeforeNextRoundAsync" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.PauseBeforeNextRoundAsync">
-  PauseBeforeNextRoundAsync()
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Game/GameSession.cs/#L677"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">PauseBeforeNextRoundAsync()</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Game/GameSession.cs/#L751"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Pauses between a scored round and the next deal, so the player can read the
@@ -521,15 +534,17 @@ result. Returns at once when pacing is off.</p>
 
 
 
-  <a id="Wolfgang_Hawsey_Engine_Game_GameSession_PerformHawseyExchange_" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.PerformHawseyExchange*"></a>
+  <a id="Wolfgang_Hawsey_Engine_Game_GameSession_PerformHawseyExchange_" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.PerformHawseyExchange*" data-overload></a>
 
   <h3 id="Wolfgang_Hawsey_Engine_Game_GameSession_PerformHawseyExchange_Wolfgang_Hawsey_Engine_Cards_Card___Wolfgang_Hawsey_Engine_Cards_Card___" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.PerformHawseyExchange(Wolfgang.Hawsey.Engine.Cards.Card[],Wolfgang.Hawsey.Engine.Cards.Card[])">
-  PerformHawseyExchange(Card[], Card[])
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Game/GameSession.cs/#L391"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">PerformHawseyExchange(Card[], Card[])</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Game/GameSession.cs/#L433"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Applies the human's Hawsey exchange. Returns false, and changes nothing,
-unless the game is in the Hawsey exchange phase with the human as bidder.</p>
+  <div class="markdown level1 summary"><p>Applies the human's Hawsey exchange. Returns false, and changes nothing, unless
+the game is in the Hawsey exchange phase with the human as bidder,
+<code class="paramref">discard</code> is two cards the human holds and
+<code class="paramref">fromPartner</code> is two cards the human's partner holds.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -540,15 +555,18 @@ unless the game is in the Hawsey exchange phase with the human as bidder.</p>
   <h4 class="section">Parameters</h4>
   <dl class="parameters">
     <dt><code>discard</code> <a class="xref" href="Wolfgang.Hawsey.Engine.Cards.Card.html">Card</a>[]</dt>
-    <dd></dd>
+    <dd><p>The two cards the human discards.</p>
+</dd>
     <dt><code>fromPartner</code> <a class="xref" href="Wolfgang.Hawsey.Engine.Cards.Card.html">Card</a>[]</dt>
-    <dd></dd>
+    <dd><p>The two cards the human's partner gives.</p>
+</dd>
   </dl>
 
   <h4 class="section">Returns</h4>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
-    <dd></dd>
+    <dd><p><a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">true</a> when the exchange was made.</p>
+</dd>
   </dl>
 
 
@@ -558,14 +576,20 @@ unless the game is in the Hawsey exchange phase with the human as bidder.</p>
 
 
 
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">discard</code> or <code class="paramref">fromPartner</code> is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>.</p>
+</dd>
+  </dl>
 
 
 
-  <a id="Wolfgang_Hawsey_Engine_Game_GameSession_PerformHumanHawseyExchange_" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.PerformHumanHawseyExchange*"></a>
+  <a id="Wolfgang_Hawsey_Engine_Game_GameSession_PerformHumanHawseyExchange_" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.PerformHumanHawseyExchange*" data-overload></a>
 
   <h3 id="Wolfgang_Hawsey_Engine_Game_GameSession_PerformHumanHawseyExchange_Wolfgang_Hawsey_Engine_Cards_Card___" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.PerformHumanHawseyExchange(Wolfgang.Hawsey.Engine.Cards.Card[])">
-  PerformHumanHawseyExchange(Card[])
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Game/GameSession.cs/#L419"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">PerformHumanHawseyExchange(Card[])</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Game/GameSession.cs/#L475"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Applies the human's Hawsey exchange from the two cards the human discards. The
@@ -610,11 +634,11 @@ cards the human holds.</p>
 
 
 
-  <a id="Wolfgang_Hawsey_Engine_Game_GameSession_PlaceHumanBid_" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.PlaceHumanBid*"></a>
+  <a id="Wolfgang_Hawsey_Engine_Game_GameSession_PlaceHumanBid_" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.PlaceHumanBid*" data-overload></a>
 
   <h3 id="Wolfgang_Hawsey_Engine_Game_GameSession_PlaceHumanBid_Wolfgang_Hawsey_Engine_Bidding_BidAction_" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.PlaceHumanBid(Wolfgang.Hawsey.Engine.Bidding.BidAction)">
-  PlaceHumanBid(BidAction)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Game/GameSession.cs/#L298"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">PlaceHumanBid(BidAction)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Game/GameSession.cs/#L316"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Places the human's bid. Returns false, and changes nothing, when it is
@@ -630,13 +654,15 @@ not the human's turn to bid, or a number bid is below
   <h4 class="section">Parameters</h4>
   <dl class="parameters">
     <dt><code>action</code> <a class="xref" href="Wolfgang.Hawsey.Engine.Bidding.BidAction.html">BidAction</a></dt>
-    <dd></dd>
+    <dd><p>The bid the human makes: a number bid, a pass or the Hawsey bid.</p>
+</dd>
   </dl>
 
   <h4 class="section">Returns</h4>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
-    <dd></dd>
+    <dd><p><a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">true</a> when the bid was placed.</p>
+</dd>
   </dl>
 
 
@@ -646,14 +672,20 @@ not the human's turn to bid, or a number bid is below
 
 
 
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></dt>
+    <dd><p><code class="paramref">action</code> is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a>.</p>
+</dd>
+  </dl>
 
 
 
-  <a id="Wolfgang_Hawsey_Engine_Game_GameSession_PlayHumanCard_" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.PlayHumanCard*"></a>
+  <a id="Wolfgang_Hawsey_Engine_Game_GameSession_PlayHumanCard_" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.PlayHumanCard*" data-overload></a>
 
   <h3 id="Wolfgang_Hawsey_Engine_Game_GameSession_PlayHumanCard_Wolfgang_Hawsey_Engine_Cards_Card_" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.PlayHumanCard(Wolfgang.Hawsey.Engine.Cards.Card)">
-  PlayHumanCard(Card)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Game/GameSession.cs/#L500"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">PlayHumanCard(Card)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Game/GameSession.cs/#L565"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Plays the human's card. Returns false, and changes nothing, when it is
@@ -670,13 +702,15 @@ exactly as for an AI play.</p>
   <h4 class="section">Parameters</h4>
   <dl class="parameters">
     <dt><code>card</code> <a class="xref" href="Wolfgang.Hawsey.Engine.Cards.Card.html">Card</a></dt>
-    <dd></dd>
+    <dd><p>The card the human plays from their hand.</p>
+</dd>
   </dl>
 
   <h4 class="section">Returns</h4>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
-    <dd></dd>
+    <dd><p><a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">true</a> when the card was played.</p>
+</dd>
   </dl>
 
 
@@ -689,11 +723,11 @@ exactly as for an AI play.</p>
 
 
 
-  <a id="Wolfgang_Hawsey_Engine_Game_GameSession_SelectTrump_" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.SelectTrump*"></a>
+  <a id="Wolfgang_Hawsey_Engine_Game_GameSession_SelectTrump_" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.SelectTrump*" data-overload></a>
 
   <h3 id="Wolfgang_Hawsey_Engine_Game_GameSession_SelectTrump_System_Nullable_Wolfgang_Hawsey_Engine_Cards_Suit__" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.SelectTrump(System.Nullable{Wolfgang.Hawsey.Engine.Cards.Suit})">
-  SelectTrump(Suit?)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Game/GameSession.cs/#L327"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">SelectTrump(Suit?)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Game/GameSession.cs/#L355"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Names trump for the human. Returns false, and changes nothing, when the
@@ -708,13 +742,15 @@ human is not the one naming trump.</p>
   <h4 class="section">Parameters</h4>
   <dl class="parameters">
     <dt><code>trumpSuit</code> <a class="xref" href="Wolfgang.Hawsey.Engine.Cards.Suit.html">Suit</a>?</dt>
-    <dd></dd>
+    <dd><p>The trump suit, or <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a> for Ace high.</p>
+</dd>
   </dl>
 
   <h4 class="section">Returns</h4>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
-    <dd></dd>
+    <dd><p><a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">true</a> when trump was named.</p>
+</dd>
   </dl>
 
 
@@ -724,14 +760,20 @@ human is not the one naming trump.</p>
 
 
 
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentoutofrangeexception">ArgumentOutOfRangeException</a></dt>
+    <dd><p><code class="paramref">trumpSuit</code> is not a defined <a class="xref" href="Wolfgang.Hawsey.Engine.Cards.Suit.html">Suit</a>.</p>
+</dd>
+  </dl>
 
 
 
-  <a id="Wolfgang_Hawsey_Engine_Game_GameSession_StartNewGame_" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.StartNewGame*"></a>
+  <a id="Wolfgang_Hawsey_Engine_Game_GameSession_StartNewGame_" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.StartNewGame*" data-overload></a>
 
   <h3 id="Wolfgang_Hawsey_Engine_Game_GameSession_StartNewGame_Wolfgang_Hawsey_Engine_Rules_HouseRules_" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.StartNewGame(Wolfgang.Hawsey.Engine.Rules.HouseRules)">
-  StartNewGame(HouseRules?)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Game/GameSession.cs/#L146"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">StartNewGame(HouseRules?)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Game/GameSession.cs/#L151"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Deals a new game with North dealing. Any AI loop still running for the
@@ -761,11 +803,11 @@ previous game stops at its next step.</p>
 
 
 
-  <a id="Wolfgang_Hawsey_Engine_Game_GameSession_StartNextRound_" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.StartNextRound*"></a>
+  <a id="Wolfgang_Hawsey_Engine_Game_GameSession_StartNextRound_" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.StartNextRound*" data-overload></a>
 
   <h3 id="Wolfgang_Hawsey_Engine_Game_GameSession_StartNextRound" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.StartNextRound">
-  StartNextRound()
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Game/GameSession.cs/#L608"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">StartNextRound()</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Game/GameSession.cs/#L679"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Deals the next round after a round has been scored. Does nothing in any
@@ -795,8 +837,8 @@ other phase.</p>
 
 
   <h3 id="Wolfgang_Hawsey_Engine_Game_GameSession_GameOver" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.GameOver">
-  GameOver
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Game/GameSession.cs/#L113"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">GameOver</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Game/GameSession.cs/#L118"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Raised when a team reaches the points needed to win.</p>
@@ -826,8 +868,8 @@ other phase.</p>
 
 
   <h3 id="Wolfgang_Hawsey_Engine_Game_GameSession_RoundCompleted" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.RoundCompleted">
-  RoundCompleted
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Game/GameSession.cs/#L106"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">RoundCompleted</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Game/GameSession.cs/#L111"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Raised when a round has been scored and the game goes on.</p>
@@ -857,8 +899,8 @@ other phase.</p>
 
 
   <h3 id="Wolfgang_Hawsey_Engine_Game_GameSession_StateChanged" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.StateChanged">
-  StateChanged
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Game/GameSession.cs/#L92"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">StateChanged</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Game/GameSession.cs/#L97"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Raised after every change to <a class="xref" href="Wolfgang.Hawsey.Engine.Game.GameSession.html#Wolfgang_Hawsey_Engine_Game_GameSession_CurrentState">CurrentState</a>. May be raised on a
@@ -889,8 +931,8 @@ background thread.</p>
 
 
   <h3 id="Wolfgang_Hawsey_Engine_Game_GameSession_TrickCompleted" data-uid="Wolfgang.Hawsey.Engine.Game.GameSession.TrickCompleted">
-  TrickCompleted
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Game/GameSession.cs/#L99"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">TrickCompleted</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Game/GameSession.cs/#L104"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Raised when a trick is complete, with the player who won it.</p>
@@ -922,7 +964,7 @@ background thread.</p>
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/Game/GameSession.cs/#L25" class="edit-link">Edit this page</a>
+          <a href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Game/GameSession.cs/#L30" class="edit-link">Edit this page</a>
         </div>
 
 

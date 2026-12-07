@@ -1,5 +1,5 @@
 {
-  "docfx_version": "2.81.0+ba844df625370a6bd7c1ecab0d0ec4d1d9128ac4",
+  "docfx_version": "2.82.0+313077c44426d596596696a799f0d672bf347920",
   "source_base_path": "D:/a/Hawsey/Hawsey/docfx_project",
   "xrefmap": "xrefmap.yml",
   "files": [
@@ -289,7 +289,7 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "Wolfgang.Hawsey.Engine.Game.GameState",
-      "Summary": "<p sourcefile=\"api/Wolfgang.Hawsey.Engine.Game.GameState.yml\" sourcestartlinenumber=\"1\">A snapshot of the entire game state at a point in time. Each method on\n<xref href=\"Wolfgang.Hawsey.Engine.Game.GameEngine\" data-throw-if-not-resolved=\"false\"></xref> returns a freshly-constructed instance rather than mutating\nthe previous state, so callers should treat the exposed <xref href=\"Wolfgang.Hawsey.Engine.Game.GameState.Hands\" data-throw-if-not-resolved=\"false\"></xref> and\n<xref href=\"Wolfgang.Hawsey.Engine.Game.GameState.CompletedTricks\" data-throw-if-not-resolved=\"false\"></xref> collections as read-only — mutating them is unsupported\nand can corrupt subsequent engine transitions.</p>\n"
+      "Summary": "<p sourcefile=\"api/Wolfgang.Hawsey.Engine.Game.GameState.yml\" sourcestartlinenumber=\"1\">A snapshot of the entire game state at a point in time. Each method on\n<xref href=\"Wolfgang.Hawsey.Engine.Game.GameEngine\" data-throw-if-not-resolved=\"false\"></xref> returns a freshly-constructed instance rather than mutating\nthe previous state, so callers should treat the exposed <xref href=\"Wolfgang.Hawsey.Engine.Game.GameState.Hands\" data-throw-if-not-resolved=\"false\"></xref> and\n<xref href=\"Wolfgang.Hawsey.Engine.Game.GameState.CompletedTricks\" data-throw-if-not-resolved=\"false\"></xref> collections, and the <xref href=\"Wolfgang.Hawsey.Engine.Game.GameState.CurrentTrick\" data-throw-if-not-resolved=\"false\"></xref>, as\nread-only — mutating them (for example calling <xref href=\"Wolfgang.Hawsey.Engine.TrickPlay.Trick.Play(Wolfgang.Hawsey.Engine.Players.PlayerPosition%2cWolfgang.Hawsey.Engine.Cards.Card)\" data-throw-if-not-resolved=\"false\"></xref> on\n<xref href=\"Wolfgang.Hawsey.Engine.Game.GameState.CurrentTrick\" data-throw-if-not-resolved=\"false\"></xref>) is unsupported and can corrupt subsequent engine transitions.</p>\n"
     },
     {
       "type": "ManagedReference",

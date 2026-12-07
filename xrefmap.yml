@@ -70,6 +70,44 @@ references:
   isSpec: "True"
   fullName: Wolfgang.Hawsey.Engine.Bidding.BidAction.NumberBid.Amount
   nameWithType: BidAction.NumberBid.Amount
+- uid: Wolfgang.Hawsey.Engine.Bidding.BidAction.NumberBid.Equals(System.Object)
+  name: Equals(object?)
+  href: api/Wolfgang.Hawsey.Engine.Bidding.BidAction.NumberBid.html#Wolfgang_Hawsey_Engine_Bidding_BidAction_NumberBid_Equals_System_Object_
+  commentId: M:Wolfgang.Hawsey.Engine.Bidding.BidAction.NumberBid.Equals(System.Object)
+  name.vb: Equals(Object)
+  fullName: Wolfgang.Hawsey.Engine.Bidding.BidAction.NumberBid.Equals(object?)
+  fullName.vb: Wolfgang.Hawsey.Engine.Bidding.BidAction.NumberBid.Equals(Object)
+  nameWithType: BidAction.NumberBid.Equals(object?)
+  nameWithType.vb: BidAction.NumberBid.Equals(Object)
+- uid: Wolfgang.Hawsey.Engine.Bidding.BidAction.NumberBid.Equals(Wolfgang.Hawsey.Engine.Bidding.BidAction.NumberBid)
+  name: Equals(NumberBid?)
+  href: api/Wolfgang.Hawsey.Engine.Bidding.BidAction.NumberBid.html#Wolfgang_Hawsey_Engine_Bidding_BidAction_NumberBid_Equals_Wolfgang_Hawsey_Engine_Bidding_BidAction_NumberBid_
+  commentId: M:Wolfgang.Hawsey.Engine.Bidding.BidAction.NumberBid.Equals(Wolfgang.Hawsey.Engine.Bidding.BidAction.NumberBid)
+  name.vb: Equals(NumberBid)
+  fullName: Wolfgang.Hawsey.Engine.Bidding.BidAction.NumberBid.Equals(Wolfgang.Hawsey.Engine.Bidding.BidAction.NumberBid?)
+  fullName.vb: Wolfgang.Hawsey.Engine.Bidding.BidAction.NumberBid.Equals(Wolfgang.Hawsey.Engine.Bidding.BidAction.NumberBid)
+  nameWithType: BidAction.NumberBid.Equals(BidAction.NumberBid?)
+  nameWithType.vb: BidAction.NumberBid.Equals(BidAction.NumberBid)
+- uid: Wolfgang.Hawsey.Engine.Bidding.BidAction.NumberBid.Equals*
+  name: Equals
+  href: api/Wolfgang.Hawsey.Engine.Bidding.BidAction.NumberBid.html#Wolfgang_Hawsey_Engine_Bidding_BidAction_NumberBid_Equals_
+  commentId: Overload:Wolfgang.Hawsey.Engine.Bidding.BidAction.NumberBid.Equals
+  isSpec: "True"
+  fullName: Wolfgang.Hawsey.Engine.Bidding.BidAction.NumberBid.Equals
+  nameWithType: BidAction.NumberBid.Equals
+- uid: Wolfgang.Hawsey.Engine.Bidding.BidAction.NumberBid.GetHashCode
+  name: GetHashCode()
+  href: api/Wolfgang.Hawsey.Engine.Bidding.BidAction.NumberBid.html#Wolfgang_Hawsey_Engine_Bidding_BidAction_NumberBid_GetHashCode
+  commentId: M:Wolfgang.Hawsey.Engine.Bidding.BidAction.NumberBid.GetHashCode
+  fullName: Wolfgang.Hawsey.Engine.Bidding.BidAction.NumberBid.GetHashCode()
+  nameWithType: BidAction.NumberBid.GetHashCode()
+- uid: Wolfgang.Hawsey.Engine.Bidding.BidAction.NumberBid.GetHashCode*
+  name: GetHashCode
+  href: api/Wolfgang.Hawsey.Engine.Bidding.BidAction.NumberBid.html#Wolfgang_Hawsey_Engine_Bidding_BidAction_NumberBid_GetHashCode_
+  commentId: Overload:Wolfgang.Hawsey.Engine.Bidding.BidAction.NumberBid.GetHashCode
+  isSpec: "True"
+  fullName: Wolfgang.Hawsey.Engine.Bidding.BidAction.NumberBid.GetHashCode
+  nameWithType: BidAction.NumberBid.GetHashCode
 - uid: Wolfgang.Hawsey.Engine.Bidding.BidAction.PassBid
   name: BidAction.PassBid
   href: api/Wolfgang.Hawsey.Engine.Bidding.BidAction.PassBid.html
@@ -1127,6 +1165,12 @@ references:
   isSpec: "True"
   fullName: Wolfgang.Hawsey.Engine.Game.GameState.Hands
   nameWithType: GameState.Hands
+- uid: Wolfgang.Hawsey.Engine.Game.GameState.HawseyBidAmount
+  name: HawseyBidAmount
+  href: api/Wolfgang.Hawsey.Engine.Game.GameState.html#Wolfgang_Hawsey_Engine_Game_GameState_HawseyBidAmount
+  commentId: F:Wolfgang.Hawsey.Engine.Game.GameState.HawseyBidAmount
+  fullName: Wolfgang.Hawsey.Engine.Game.GameState.HawseyBidAmount
+  nameWithType: GameState.HawseyBidAmount
 - uid: Wolfgang.Hawsey.Engine.Game.GameState.HawseyBidder
   name: HawseyBidder
   href: api/Wolfgang.Hawsey.Engine.Game.GameState.html#Wolfgang_Hawsey_Engine_Game_GameState_HawseyBidder
@@ -1140,6 +1184,12 @@ references:
   isSpec: "True"
   fullName: Wolfgang.Hawsey.Engine.Game.GameState.HawseyBidder
   nameWithType: GameState.HawseyBidder
+- uid: Wolfgang.Hawsey.Engine.Game.GameState.HawseyExchangeCardCount
+  name: HawseyExchangeCardCount
+  href: api/Wolfgang.Hawsey.Engine.Game.GameState.html#Wolfgang_Hawsey_Engine_Game_GameState_HawseyExchangeCardCount
+  commentId: F:Wolfgang.Hawsey.Engine.Game.GameState.HawseyExchangeCardCount
+  fullName: Wolfgang.Hawsey.Engine.Game.GameState.HawseyExchangeCardCount
+  nameWithType: GameState.HawseyExchangeCardCount
 - uid: Wolfgang.Hawsey.Engine.Game.GameState.HighBid
   name: HighBid
   href: api/Wolfgang.Hawsey.Engine.Game.GameState.html#Wolfgang_Hawsey_Engine_Game_GameState_HighBid
@@ -1302,6 +1352,12 @@ references:
   isSpec: "True"
   fullName: Wolfgang.Hawsey.Engine.Game.GameState.TableWinningCard
   nameWithType: GameState.TableWinningCard
+- uid: Wolfgang.Hawsey.Engine.Game.GameState.TricksPerRound
+  name: TricksPerRound
+  href: api/Wolfgang.Hawsey.Engine.Game.GameState.html#Wolfgang_Hawsey_Engine_Game_GameState_TricksPerRound
+  commentId: F:Wolfgang.Hawsey.Engine.Game.GameState.TricksPerRound
+  fullName: Wolfgang.Hawsey.Engine.Game.GameState.TricksPerRound
+  nameWithType: GameState.TricksPerRound
 - uid: Wolfgang.Hawsey.Engine.Game.GameState.TricksPlayedInRound
   name: TricksPlayedInRound
   href: api/Wolfgang.Hawsey.Engine.Game.GameState.html#Wolfgang_Hawsey_Engine_Game_GameState_TricksPlayedInRound
@@ -2065,6 +2121,19 @@ references:
   fullName.vb: Wolfgang.Hawsey.Engine.TrickPlay.Trick.New
   nameWithType: Trick.Trick
   nameWithType.vb: Trick.New
+- uid: Wolfgang.Hawsey.Engine.TrickPlay.Trick.CurrentWinningPlay
+  name: CurrentWinningPlay
+  href: api/Wolfgang.Hawsey.Engine.TrickPlay.Trick.html#Wolfgang_Hawsey_Engine_TrickPlay_Trick_CurrentWinningPlay
+  commentId: P:Wolfgang.Hawsey.Engine.TrickPlay.Trick.CurrentWinningPlay
+  fullName: Wolfgang.Hawsey.Engine.TrickPlay.Trick.CurrentWinningPlay
+  nameWithType: Trick.CurrentWinningPlay
+- uid: Wolfgang.Hawsey.Engine.TrickPlay.Trick.CurrentWinningPlay*
+  name: CurrentWinningPlay
+  href: api/Wolfgang.Hawsey.Engine.TrickPlay.Trick.html#Wolfgang_Hawsey_Engine_TrickPlay_Trick_CurrentWinningPlay_
+  commentId: Overload:Wolfgang.Hawsey.Engine.TrickPlay.Trick.CurrentWinningPlay
+  isSpec: "True"
+  fullName: Wolfgang.Hawsey.Engine.TrickPlay.Trick.CurrentWinningPlay
+  nameWithType: Trick.CurrentWinningPlay
 - uid: Wolfgang.Hawsey.Engine.TrickPlay.Trick.GetCurrentWinner
   name: GetCurrentWinner()
   href: api/Wolfgang.Hawsey.Engine.TrickPlay.Trick.html#Wolfgang_Hawsey_Engine_TrickPlay_Trick_GetCurrentWinner

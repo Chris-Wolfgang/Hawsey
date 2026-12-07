@@ -1,23 +1,23 @@
 Summary
-  Generated on: 9/30/2026 - 4:05:21 PM
-  Coverage date: 9/30/2026 - 4:05:14 PM - 9/30/2026 - 4:05:20 PM
-  Parser: MultiReport (2x Cobertura)
-  Assemblies: 3
-  Classes: 63
-  Files: 62
-  Line coverage: 99.9%
-  Covered lines: 3795
-  Uncovered lines: 2
-  Coverable lines: 3797
-  Total lines: 10033
-  Branch coverage: 95% (831 of 874)
-  Covered branches: 831
-  Total branches: 874
-  Method coverage: 100% (565 of 565)
-  Full method coverage: 99.6% (563 of 565)
-  Covered methods: 565
-  Fully covered methods: 563
-  Total methods: 565
+  Generated on: 12/7/2026 - 5:58:00 PM
+  Coverage date: 12/7/2026 - 5:57:50 PM - 12/7/2026 - 5:57:58 PM
+  Parser: MultiReport (4x Cobertura)
+  Assemblies: 7
+  Classes: 73
+  Files: 72
+  Line coverage: 99.8%
+  Covered lines: 4871
+  Uncovered lines: 9
+  Coverable lines: 4880
+  Total lines: 12647
+  Branch coverage: 93.6% (1209 of 1291)
+  Covered branches: 1209
+  Total branches: 1291
+  Method coverage: 100% (719 of 719)
+  Full method coverage: 98.7% (710 of 719)
+  Covered methods: 719
+  Fully covered methods: 710
+  Total methods: 719
 
 Wolfgang.Hawsey.Engine                                                                  99.8%
   Wolfgang.Hawsey.Engine.Bidding.BidAction                                               100%
@@ -43,7 +43,11 @@ Wolfgang.Hawsey.Engine                                                          
   Wolfgang.Hawsey.Engine.TrickPlay.Trick                                                 100%
   Wolfgang.Hawsey.Engine.TrickPlay.TrickResult                                           100%
 
+Wolfgang.Hawsey.Engine.Tests.Concurrency                                                 100%
+  Wolfgang.Hawsey.Engine.Tests.Concurrency.GameSessionConcurrencyTests                   100%
+
 Wolfgang.Hawsey.Engine.Tests.Unit                                                        100%
+  Wolfgang.Hawsey.Engine.Tests.Unit.Bidding.BidActionTests                               100%
   Wolfgang.Hawsey.Engine.Tests.Unit.Cards.CardComparerTests                              100%
   Wolfgang.Hawsey.Engine.Tests.Unit.Cards.CardRankingTests                               100%
   Wolfgang.Hawsey.Engine.Tests.Unit.Cards.CardTests                                      100%
@@ -61,9 +65,11 @@ Wolfgang.Hawsey.Engine.Tests.Unit                                               
   Wolfgang.Hawsey.Engine.Tests.Unit.Game.GameSessionNewGameDuringPauseTests              100%
   Wolfgang.Hawsey.Engine.Tests.Unit.Game.GameSessionTests                                100%
   Wolfgang.Hawsey.Engine.Tests.Unit.Game.GameStateBiddingProgressTests                   100%
+  Wolfgang.Hawsey.Engine.Tests.Unit.Game.GameStateConstructorTests                       100%
   Wolfgang.Hawsey.Engine.Tests.Unit.Game.GameStateTableAndRoundScoreTests                100%
   Wolfgang.Hawsey.Engine.Tests.Unit.Game.GameStateWinnerTests                            100%
   Wolfgang.Hawsey.Engine.Tests.Unit.Globalization.CultureInvarianceTests                 100%
+  Wolfgang.Hawsey.Engine.Tests.Unit.Helpers.ExceptionMessageAssert                       100%
   Wolfgang.Hawsey.Engine.Tests.Unit.Helpers.PassingAi                                    100%
   Wolfgang.Hawsey.Engine.Tests.Unit.Helpers.PassingAiTests                               100%
   Wolfgang.Hawsey.Engine.Tests.Unit.Helpers.RoundDriver                                  100%
@@ -85,5 +91,17 @@ Wolfgang.Hawsey.Engine.Tests.Unit                                               
   Wolfgang.Hawsey.Engine.Tests.Unit.TrickPlay.PlayedCardTests                            100%
   Wolfgang.Hawsey.Engine.Tests.Unit.TrickPlay.TrickTests                                 100%
 
-Wolfgang.Hawsey.UI.Maui.Tests.Concurrency                                                100%
-  Wolfgang.Hawsey.UI.Maui.Tests.Concurrency.GameSessionConcurrencyTests                  100%
+Wolfgang.Hawsey.UI.Blazor                                                                100%
+  Wolfgang.Hawsey.UI.Blazor.HawseyHost                                                   100%
+
+Wolfgang.Hawsey.UI.Blazor.Tests.Unit                                                     100%
+  Wolfgang.Hawsey.UI.Blazor.Tests.Unit.AppTests                                          100%
+  Wolfgang.Hawsey.UI.Blazor.Tests.Unit.Hosting.HawseyHostTests                           100%
+
+Wolfgang.Hawsey.UI.Shared                                                               98.3%
+  Wolfgang.Hawsey.UI.Shared.Layout.MainLayout                                            100%
+  Wolfgang.Hawsey.UI.Shared.Pages.Index                                                 98.3%
+
+Wolfgang.Hawsey.UI.Shared.Tests.Unit                                                     100%
+  Wolfgang.Hawsey.UI.Shared.Tests.Unit.Pages.IndexTests                                  100%
+  Wolfgang.Hawsey.UI.Shared.Tests.Unit.Pages.ScriptedAi                                  100%

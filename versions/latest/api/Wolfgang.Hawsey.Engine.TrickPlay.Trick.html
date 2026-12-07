@@ -16,17 +16,23 @@
       <meta name="docfx:rel" content="../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/Chris-Wolfgang/Hawsey/new/v0.1.0/apiSpec/new?filename=Wolfgang_Hawsey_Engine_TrickPlay_Trick.md&amp;value=---%0Auid%3A%20Wolfgang.Hawsey.Engine.TrickPlay.Trick%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">
+      <meta name="docfx:docurl" content="https://github.com/Chris-Wolfgang/Hawsey/new/v0.2.0/apiSpec/new?filename=Wolfgang_Hawsey_Engine_TrickPlay_Trick.md&amp;value=---%0Auid%3A%20Wolfgang.Hawsey.Engine.TrickPlay.Trick%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
       <meta name="loc:tocFilter" content="Filter by title">
       <meta name="loc:nextArticle" content="Next">
       <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
       <meta name="loc:themeLight" content="Light">
       <meta name="loc:themeDark" content="Dark">
       <meta name="loc:themeAuto" content="Auto">
       <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
       <meta name="loc:copy" content="Copy">
       <meta name="loc:downloadPdf" content="Download PDF">
 
@@ -75,7 +81,8 @@
 
 
   <h1 id="Wolfgang_Hawsey_Engine_TrickPlay_Trick" data-uid="Wolfgang.Hawsey.Engine.TrickPlay.Trick" class="text-break">
-Class Trick  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/TrickPlay/Trick.cs/#L9"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">Class Trick</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/TrickPlay/Trick.cs/#L11"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -136,11 +143,11 @@ Class Trick  <a class="header-action link-secondary" title="View source" href="h
 </h2>
 
 
-  <a id="Wolfgang_Hawsey_Engine_TrickPlay_Trick__ctor_" data-uid="Wolfgang.Hawsey.Engine.TrickPlay.Trick.#ctor*"></a>
+  <a id="Wolfgang_Hawsey_Engine_TrickPlay_Trick__ctor_" data-uid="Wolfgang.Hawsey.Engine.TrickPlay.Trick.#ctor*" data-overload></a>
 
   <h3 id="Wolfgang_Hawsey_Engine_TrickPlay_Trick__ctor_System_Nullable_Wolfgang_Hawsey_Engine_Cards_Suit__System_Int32_" data-uid="Wolfgang.Hawsey.Engine.TrickPlay.Trick.#ctor(System.Nullable{Wolfgang.Hawsey.Engine.Cards.Suit},System.Int32)">
-  Trick(Suit?, int)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/TrickPlay/Trick.cs/#L25"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">Trick(Suit?, int)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/TrickPlay/Trick.cs/#L30"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Initializes a new instance of the <a class="xref" href="Wolfgang.Hawsey.Engine.TrickPlay.Trick.html">Trick</a> class.</p>
@@ -169,6 +176,12 @@ Class Trick  <a class="header-action link-secondary" title="View source" href="h
 
 
 
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentoutofrangeexception">ArgumentOutOfRangeException</a></dt>
+    <dd><p><code class="paramref">expectedPlays</code> is less than 2 or greater than 4.</p>
+</dd>
+  </dl>
 
 
 
@@ -176,11 +189,44 @@ Class Trick  <a class="header-action link-secondary" title="View source" href="h
 </h2>
 
 
-  <a id="Wolfgang_Hawsey_Engine_TrickPlay_Trick_IsComplete_" data-uid="Wolfgang.Hawsey.Engine.TrickPlay.Trick.IsComplete*"></a>
+  <a id="Wolfgang_Hawsey_Engine_TrickPlay_Trick_CurrentWinningPlay_" data-uid="Wolfgang.Hawsey.Engine.TrickPlay.Trick.CurrentWinningPlay*" data-overload></a>
+
+  <h3 id="Wolfgang_Hawsey_Engine_TrickPlay_Trick_CurrentWinningPlay" data-uid="Wolfgang.Hawsey.Engine.TrickPlay.Trick.CurrentWinningPlay">
+    <span dir="auto">CurrentWinningPlay</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/TrickPlay/Trick.cs/#L94"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Gets the play currently winning the trick, or <code>null</code> if no cards have been
+played. Of two identical cards, the first played wins.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public PlayedCard? CurrentWinningPlay { get; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Wolfgang.Hawsey.Engine.TrickPlay.PlayedCard.html">PlayedCard</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Wolfgang_Hawsey_Engine_TrickPlay_Trick_IsComplete_" data-uid="Wolfgang.Hawsey.Engine.TrickPlay.Trick.IsComplete*" data-overload></a>
 
   <h3 id="Wolfgang_Hawsey_Engine_TrickPlay_Trick_IsComplete" data-uid="Wolfgang.Hawsey.Engine.TrickPlay.Trick.IsComplete">
-  IsComplete
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/TrickPlay/Trick.cs/#L74"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">IsComplete</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/TrickPlay/Trick.cs/#L79"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets whether the trick is complete (all expected cards have been played).</p>
@@ -208,11 +254,11 @@ Class Trick  <a class="header-action link-secondary" title="View source" href="h
 
 
 
-  <a id="Wolfgang_Hawsey_Engine_TrickPlay_Trick_LedSuit_" data-uid="Wolfgang.Hawsey.Engine.TrickPlay.Trick.LedSuit*"></a>
+  <a id="Wolfgang_Hawsey_Engine_TrickPlay_Trick_LedSuit_" data-uid="Wolfgang.Hawsey.Engine.TrickPlay.Trick.LedSuit*" data-overload></a>
 
   <h3 id="Wolfgang_Hawsey_Engine_TrickPlay_Trick_LedSuit" data-uid="Wolfgang.Hawsey.Engine.TrickPlay.Trick.LedSuit">
-  LedSuit
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/TrickPlay/Trick.cs/#L67"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">LedSuit</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/TrickPlay/Trick.cs/#L72"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the effective suit of the card that was led, or <code>null</code> if no cards have been played.</p>
@@ -240,11 +286,11 @@ Class Trick  <a class="header-action link-secondary" title="View source" href="h
 
 
 
-  <a id="Wolfgang_Hawsey_Engine_TrickPlay_Trick_Plays_" data-uid="Wolfgang.Hawsey.Engine.TrickPlay.Trick.Plays*"></a>
+  <a id="Wolfgang_Hawsey_Engine_TrickPlay_Trick_Plays_" data-uid="Wolfgang.Hawsey.Engine.TrickPlay.Trick.Plays*" data-overload></a>
 
   <h3 id="Wolfgang_Hawsey_Engine_TrickPlay_Trick_Plays" data-uid="Wolfgang.Hawsey.Engine.TrickPlay.Trick.Plays">
-  Plays
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/TrickPlay/Trick.cs/#L81"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">Plays</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/TrickPlay/Trick.cs/#L86"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the cards that have been played so far.</p>
@@ -276,11 +322,11 @@ Class Trick  <a class="header-action link-secondary" title="View source" href="h
 </h2>
 
 
-  <a id="Wolfgang_Hawsey_Engine_TrickPlay_Trick_GetCurrentWinner_" data-uid="Wolfgang.Hawsey.Engine.TrickPlay.Trick.GetCurrentWinner*"></a>
+  <a id="Wolfgang_Hawsey_Engine_TrickPlay_Trick_GetCurrentWinner_" data-uid="Wolfgang.Hawsey.Engine.TrickPlay.Trick.GetCurrentWinner*" data-overload></a>
 
   <h3 id="Wolfgang_Hawsey_Engine_TrickPlay_Trick_GetCurrentWinner" data-uid="Wolfgang.Hawsey.Engine.TrickPlay.Trick.GetCurrentWinner">
-  GetCurrentWinner()
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/TrickPlay/Trick.cs/#L145"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">GetCurrentWinner()</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/TrickPlay/Trick.cs/#L169"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets the card currently winning the trick, or <code>null</code> if no cards have been played.</p>
@@ -309,11 +355,11 @@ Class Trick  <a class="header-action link-secondary" title="View source" href="h
 
 
 
-  <a id="Wolfgang_Hawsey_Engine_TrickPlay_Trick_GetResult_" data-uid="Wolfgang.Hawsey.Engine.TrickPlay.Trick.GetResult*"></a>
+  <a id="Wolfgang_Hawsey_Engine_TrickPlay_Trick_GetResult_" data-uid="Wolfgang.Hawsey.Engine.TrickPlay.Trick.GetResult*" data-overload></a>
 
   <h3 id="Wolfgang_Hawsey_Engine_TrickPlay_Trick_GetResult" data-uid="Wolfgang.Hawsey.Engine.TrickPlay.Trick.GetResult">
-  GetResult()
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/TrickPlay/Trick.cs/#L115"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">GetResult()</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/TrickPlay/Trick.cs/#L151"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Determines the winner of the trick. In case of duplicate cards
@@ -349,11 +395,11 @@ Class Trick  <a class="header-action link-secondary" title="View source" href="h
 
 
 
-  <a id="Wolfgang_Hawsey_Engine_TrickPlay_Trick_Play_" data-uid="Wolfgang.Hawsey.Engine.TrickPlay.Trick.Play*"></a>
+  <a id="Wolfgang_Hawsey_Engine_TrickPlay_Trick_Play_" data-uid="Wolfgang.Hawsey.Engine.TrickPlay.Trick.Play*" data-overload></a>
 
   <h3 id="Wolfgang_Hawsey_Engine_TrickPlay_Trick_Play_Wolfgang_Hawsey_Engine_Players_PlayerPosition_Wolfgang_Hawsey_Engine_Cards_Card_" data-uid="Wolfgang.Hawsey.Engine.TrickPlay.Trick.Play(Wolfgang.Hawsey.Engine.Players.PlayerPosition,Wolfgang.Hawsey.Engine.Cards.Card)">
-  Play(PlayerPosition, Card)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/TrickPlay/Trick.cs/#L91"><i class="bi bi-code-slash"></i></a>
+    <span dir="auto">Play(PlayerPosition, Card)</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/TrickPlay/Trick.cs/#L127"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Plays a card into this trick.</p>
@@ -395,7 +441,7 @@ Class Trick  <a class="header-action link-secondary" title="View source" href="h
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.1.0/src/Wolfgang.Hawsey.Engine/TrickPlay/Trick.cs/#L9" class="edit-link">Edit this page</a>
+          <a href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/TrickPlay/Trick.cs/#L11" class="edit-link">Edit this page</a>
         </div>
 
 
