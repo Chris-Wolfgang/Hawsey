@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796410789532,
+  "lastUpdate": 1796657600746,
   "repoUrl": "https://github.com/Chris-Wolfgang/Hawsey",
   "entries": {
     "BenchmarkDotNet": [
@@ -1546,6 +1546,60 @@ window.BENCHMARK_DATA = {
             "value": 375374.3192545573,
             "unit": "ns",
             "range": "± 3188.2432969551005"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "02310513484041f33458d151755a37f904b3d54c",
+          "message": "chore(engine): mark CountInHand's equivalent loop-bound mutant (#875) (#1175)\n\nThe weekly Stryker run on main (run 47616091108, 34f7f07) listed one\nsurvivor: SimpleAiStrategy.cs:344, CountInHand's loop bound i < hand.Count\nbecoming i > hand.Count. The loop then never runs and the count stays 0,\nthe already-accepted removed-increment case, so the for statement gets a\nStryker disable once Equality comment like the rest of the method.\n\nRefs #875\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-07T10:31:49-05:00",
+          "tree_id": "75fac74e88e1b56d93f15c39dec411174411e859",
+          "url": "https://github.com/Chris-Wolfgang/Hawsey/commit/02310513484041f33458d151755a37f904b3d54c"
+        },
+        "date": 1796657598653,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Hawsey.Engine.Benchmarks.EngineBenchmarks.Shuffle",
+            "value": 509.3974157969157,
+            "unit": "ns",
+            "range": "± 3.9133212587993076"
+          },
+          {
+            "name": "Wolfgang.Hawsey.Engine.Benchmarks.EngineBenchmarks.GetLegalPlays",
+            "value": 83.8058652083079,
+            "unit": "ns",
+            "range": "± 0.3338752824038604"
+          },
+          {
+            "name": "Wolfgang.Hawsey.Engine.Benchmarks.EngineBenchmarks.SortHandByStrength",
+            "value": 269.77258618672687,
+            "unit": "ns",
+            "range": "± 1.6270166816527707"
+          },
+          {
+            "name": "Wolfgang.Hawsey.Engine.Benchmarks.EngineBenchmarks.PlayFullGame",
+            "value": 437863.97542317706,
+            "unit": "ns",
+            "range": "± 4916.89691928795"
+          },
+          {
+            "name": "Wolfgang.Hawsey.Engine.Benchmarks.EngineBenchmarks.PlayFullGameWithSimpleAi",
+            "value": 621140.41015625,
+            "unit": "ns",
+            "range": "± 1146.0296618869518"
           }
         ]
       }
