@@ -1908,16 +1908,6 @@ jobs:
         with:
           persist-credentials: false
 
-      # SDK 10.0.404's VSTest verifies that its test-session directory is private
-      # (dotnet/sdk#57029). On ubuntu-24.04-arm the check itself fails: it cannot open
-      # the directory (errno 22) and reports it as shared, even for a fresh 0700
-      # directory under RUNNER_TEMP (tried with VSTEST_ARTIFACTS_BASE_DIRECTORY), so
-      # `dotnet test` exits 1 with every test passing. Linux ARM64 only; the other
-      # legs keep the check. Revisit on 2026-11-24 and remove once the SDK is fixed (#1119).
-      - name: Skip VSTest's broken artifacts-directory check (Linux ARM64)
-        if: runner.os == 'Linux'
-        run: echo "VSTEST_DISABLE_ARTIFACTS_DIRECTORY_VERIFICATION=1" >> "$GITHUB_ENV"
-
       # windows-11-arm: pwsh has crashed inside setup-dotnet's installer (Internal CLR
       # error 0x80131506, exit 0xC0000005) while installing the .NET 10 SDK - once in
       # 19 runs in the week this stage was added. A runner fault, not a build fault, so
