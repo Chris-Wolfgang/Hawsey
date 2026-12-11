@@ -93,7 +93,7 @@ The 10 that remain are equivalent, and accepted:
 | `SimpleAiStrategy`: the rank comparisons that pick the highest, lowest or cheapest winning card | `>` / `<` become `>=` / `<=` | The only equal ranks are the two copies of one card. |
 | `SimpleAiStrategy.DecidePlay`: the one-legal-card shortcut | Block removed | The rest of the method picks that card anyway. |
 | `SimpleAiStrategy` trump choice: `bestScore` starts at -1 | Becomes +1 | A dealt 12-card hand always has a suit that scores above 1. |
-| `SimpleAiStrategy.CountInHand` (the count, and its use in the sure-winner check) | `count--`, the increment removed, `+ CountInHand` | The count only decides a card when the AI holds the other copy of a higher card, and that card is then itself a sure winner that outranks it and gets led instead. |
+| `SimpleAiStrategy.CountInHand` (the count, and its use in the sure-winner check) | `count--`, the increment removed, the loop bound `<` becoming `>`, `+ CountInHand` | The count only decides a card when the AI holds the other copy of a higher card, and that card is then itself a sure winner that outranks it and gets led instead. |
 
 ## After the 2026-09-27 PRs merged (2026-09-28)
 
@@ -149,3 +149,28 @@ Run 42480350616 on efa657e: **91.94%** against the floor of 90. The report holds
 | `_generation++` becomes `--`; `CompletedTricks.Count >= 0`; `GameState.Winner`'s final ternary; the one-legal-card shortcut; `bestScore` starting at +1; the `FollowSuitValidator` empty-hand return | 1 each |
 
 Each survivor was classified by mutator and source line from the run's `mutation-report.json`.
+
+## Survivors killed or marked in source (2026-12-04)
+
+The Stryker run on `main` of 2026-11-29 (run 46231840174) listed 50 survivors in #875. They are now
+all either killed or marked in the source, so a new survivor stands out:
+
+- **Killed (19):** the 18 exception-message string mutants, by `ExceptionMessageAssert`, which checks
+  that each message is the engine's own without pinning its wording (the Hawsey-exchange tests also
+  check the message names the hand missing the card); and `GameEngine.DeterminePostRoundPhase`'s
+  `nsScore >= pointsToWin`, by a round replayed with the target set to exactly North/South's score.
+- **Marked (31):** every equivalent mutant classified above carries a
+  `// Stryker disable once <Mutator> : <reason>` comment on its statement and is reported as
+  Ignored with that reason. Where a statement also held a killed mutant of the same mutator, the
+  equivalent comparison moved into its own local first.
+
+A local run on net10.0 after both changes: **99.38%**, 632 killed, 5 timeouts, 0 survived,
+4 without coverage (the unreachable `default:` throws in `GameEngine.PlaceBid` and
+`GameRunner.AdvanceState`, and the winner-card scan in `GameState.TableWinningCard`).
+
+## Weekly run on `main` (2026-12-06)
+
+Run 47616091108 on 34f7f07: **99.24%**, with one survivor: `SimpleAiStrategy.CountInHand`'s loop bound
+`i < hand.Count` becoming `i > hand.Count`. The loop then never runs and the count stays 0, which is the
+accepted removed-increment case above, so the `for` statement now carries a
+`// Stryker disable once Equality` comment too.

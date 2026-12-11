@@ -1,4 +1,6 @@
+using System;
 using Wolfgang.Hawsey.Engine.Cards;
+using Wolfgang.Hawsey.Engine.Tests.Unit.Helpers;
 
 namespace Wolfgang.Hawsey.Engine.Tests.Unit.Cards;
 
@@ -45,6 +47,8 @@ public class SuitExtensionsTests
     {
         var invalid = (Suit)99;
 
-        Assert.Throws<ArgumentOutOfRangeException>(() => invalid.GetSameColorSuit());
+        var ex = Assert.Throws<ArgumentOutOfRangeException>(() => invalid.GetSameColorSuit());
+
+        ExceptionMessageAssert.HasOwnMessage(ex);
     }
 }

@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using Wolfgang.Hawsey.Engine.Cards;
 using Wolfgang.Hawsey.Engine.Game;
 using Wolfgang.Hawsey.Engine.Players;
@@ -112,6 +115,27 @@ public class GameStateWinnerTests
     public void Winner_when_East_West_finishes_exactly_on_the_target_is_East_West()
     {
         Assert.Equal(Team.EastWest, Scored(GamePhase.GameOver, northSouth: 10, eastWest: HouseRules.Default.PointsToWin).Winner);
+    }
+
+
+
+    [Fact]
+    public void PlayCard_when_North_South_finishes_exactly_on_the_target_ends_the_game()
+    {
+        // Find a first round North/South wins outright, then replay it with the target set
+        // to exactly North/South's score: reaching the target, not passing it, ends the game.
+        var (seed, northSouth) = Enumerable
+            .Range(0, 500)
+            .Select(s => (Seed: s, State: PlayFirstRound(s, pointsToWin: 1000)))
+            .Where(x => x.State.NorthSouthScore >= 1 && x.State.EastWestScore < x.State.NorthSouthScore)
+            .Select(x => (x.Seed, x.State.NorthSouthScore))
+            .First();
+
+        var state = PlayFirstRound(seed, pointsToWin: northSouth);
+
+        Assert.Equal(northSouth, state.NorthSouthScore);
+        Assert.Equal(GamePhase.GameOver, state.Phase);
+        Assert.Equal(Team.NorthSouth, state.Winner);
     }
 
 

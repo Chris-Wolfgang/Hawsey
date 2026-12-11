@@ -1,5 +1,7 @@
+using System;
 using Wolfgang.Hawsey.Engine.Game;
 using Wolfgang.Hawsey.Engine.Rules;
+using Wolfgang.Hawsey.Engine.Tests.Unit.Helpers;
 
 namespace Wolfgang.Hawsey.Engine.Tests.Unit.Rules;
 
@@ -47,6 +49,7 @@ public class HouseRulesTests
 
         // An init accessor's parameter is "value", as for any .NET property setter.
         Assert.Equal("value", ex.ParamName);
+        ExceptionMessageAssert.HasOwnMessage(ex);
     }
 
 
@@ -69,6 +72,7 @@ public class HouseRulesTests
         var ex = Assert.Throws<ArgumentOutOfRangeException>(() => new HouseRules { PointsToWin = pointsToWin });
 
         Assert.Equal("value", ex.ParamName);
+        ExceptionMessageAssert.HasOwnMessage(ex);
     }
 
 

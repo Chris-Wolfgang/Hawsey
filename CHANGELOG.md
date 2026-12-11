@@ -19,6 +19,48 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+## [0.2.0] - 2026-12-07
+
+### Breaking changes
+
+- `GameSession` and `SimpleAiStrategy` are now sealed, so code that derives from either must wrap it instead; to customise the AI, implement `IPlayerStrategy`. (#1063)
+- `GameState.MaximumBid` is 11, not 12, and `GameEngine.PlaceBid` refuses a number bid of 12: bidding all twelve tricks is the Hawsey bid. Code compiled against 0.1.0 keeps the old value of the constant until it is rebuilt. (#1092)
+
+### Added
+
+- Add `GameState.HawseyExchangeCardCount`, the number of cards the Hawsey bidder discards and takes from their partner. (#1137)
+- The engine package now ships a `net11.0` build, and its unit tests run on .NET 11. (#1121)
+- `BidAction.NumberBid` has value equality (two bids of the same amount are equal), so `PlacedBid` records compare by value. (#1005)
+- `Trick.CurrentWinningPlay` returns the play winning the trick so far (player and card), so a strategy or UI no longer re-derives it; `Trick.GetResult` now gives the `TrickResult` its own copy of the plays. (#1005)
+
+### Fixed
+
+- The Blazor game can be played by keyboard and screen reader: hand cards take focus and play on Enter or Space, the pickers are labelled dialogs that take focus, turn prompts are announced, and cards are read by name. (#1136)
+- The `netstandard2.0` package no longer declares dependencies on `System.Memory` and `Microsoft.Bcl.HashCode`, which the engine never used. (#1135)
+- The `GameState` and `TrickResult` constructors and `GameSession.PlaceHumanBid` now throw `ArgumentNullException` for a `null` argument instead of failing later or only on the human's turn. (#1137)
+- In the Blazor app's Hawsey exchange, a player can discard both copies of a card. (#1069)
+- `GameSession.PerformHawseyExchange` now returns `false`, and changes nothing, when either array is not two cards the right player holds, instead of throwing `InvalidOperationException`; the Hawsey score and the tricks in a round are public as `GameState.HawseyBidAmount` and `GameState.TricksPerRound`. (#1004)
+- The Blazor UI offers every number bid the engine accepts, up to 11, reads the minimum bid and the Hawsey score from the engine, and no longer blocks pinch-zoom. (#1004)
+
+### Documentation
+
+- The NuGet package has its own readme: what the engine does, how to play a game through `GameSession`, `GameEngine` and `GameRunner`, and a short summary of the rules. It also links to the project site and carries search tags. (#936)
+- The package readme lists `net11.0` among the target frameworks and as trimmable and Native AOT-compatible. (#1134)
+- The engine's XML docs now list every exception its public methods throw (a null `state` on each `GameEngine` transition, the wrong phase for `SelectTrump`, an out-of-range `Trick` size, an undefined `Suit` in `GameSession.SelectTrump`), describe each `GameState` constructor parameter, and say what each `GameSession` advance method returns. (#1003)
+- The engine's assemblies and symbols now rebuild to identical bytes on Linux, macOS and Windows: `docs/REPRODUCIBLE-BUILD.md` drops the "rebuild on Windows" requirement for releases built from this change on, and says to install the manifest's exact SDK privately, because the PDB records the runtime the compiler ran on. (#997)
+
+### Internal
+
+- `SimpleAiStrategy` no longer rebuilds and scans the deck with LINQ to count trumps each time it weighs a lead, and the benchmarks measure a whole game played by `SimpleAiStrategy`. (#1005)
+- `SimpleAiStrategy` counts the trumps already played without a filtering `if` in its loop (InspectCode S3267), keeping the lead analysis allocation-free. (#1162)
+- Bump the Blazor UI to ASP.NET Core 10.0.14 (`Microsoft.AspNetCore.Components.WebAssembly`, `.DevServer`, `Microsoft.AspNetCore.Components.Web`) and the property tests to FsCheck.Xunit 3.6.0. (#1028)
+- The Blazor WebAssembly host has its own tests: its router and the services it registers. (#1124)
+- The Blazor app's game page has bUnit tests. (#1068)
+- The engine and its unit tests no longer use implicit usings; every file names the `System.*` namespaces it needs, so all target frameworks compile the same source. (#1137)
+- `GameSession` checks that a hand holds every card of a meld with `All` instead of a filtering loop (InspectCode S3267). (#1164)
+- The AI's copy-count loop marks its last equivalent Stryker mutant, so the weekly mutation report lists no survivors; no behaviour change. (#875)
+- The engine marks its equivalent mutants for Stryker, so the mutation report lists only mutants a test could kill; no behaviour change. (#875)
+
 ## [0.1.0] - 2026-09-30
 
 ### Added
@@ -50,7 +92,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The engine has one scoring path: `RoundScore` scores each round and `GameState.Winner` names the winner. Unused types, including a second scoring path that disagreed on who wins a tie, were removed before the first release. (#891)
 - `GameSession.PlayHumanCard` works out the legal plays once, inside the engine, instead of checking legality itself and then having the engine check again. (#893)
 - The engine's version attributes are audited and pinned by tests: FileVersion and InformationalVersion follow `<Version>`, and AssemblyVersion stays at 1.0.0.0 as ADR 0006 records. (#852)
-- The .NET MAUI app (Android, Windows, iOS, Mac Catalyst) is not part of this release: it continues on the `feature/maui` branch until it is ready. This release ships the engine and the Blazor web app. (#931)
+- The .NET MAUI app (Android, Windows, iOS, Mac Catalyst) is not part of this release: it continues on the `dev/maui` branch until it is ready. This release ships the engine and the Blazor web app. (#931)
 
-[Unreleased]: https://github.com/Chris-Wolfgang/Hawsey/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/Chris-Wolfgang/Hawsey/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/Chris-Wolfgang/Hawsey/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/Chris-Wolfgang/Hawsey/releases/tag/v0.1.0

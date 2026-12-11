@@ -1,7 +1,9 @@
+using System;
 using Wolfgang.Hawsey.Engine.Bidding;
 using Wolfgang.Hawsey.Engine.Game;
 using Wolfgang.Hawsey.Engine.Players;
 using Wolfgang.Hawsey.Engine.Rules;
+using Wolfgang.Hawsey.Engine.Tests.Unit.Helpers;
 
 namespace Wolfgang.Hawsey.Engine.Tests.Unit.Game;
 
@@ -156,7 +158,9 @@ public class GameEngineBiddingTests
     {
         var state = Deal();
 
-        Assert.Throws<InvalidOperationException>(() => _engine.PlaceBid(state, PlayerPosition.East, new BidAction.NumberBid(amount)));
+        var ex = Assert.Throws<InvalidOperationException>(() => _engine.PlaceBid(state, PlayerPosition.East, new BidAction.NumberBid(amount)));
+
+        ExceptionMessageAssert.HasOwnMessage(ex);
     }
 
 
@@ -176,7 +180,9 @@ public class GameEngineBiddingTests
     {
         var state = Bid(Deal(), new BidAction.NumberBid(8));
 
-        Assert.Throws<InvalidOperationException>(() => _engine.PlaceBid(state, PlayerPosition.South, new BidAction.NumberBid(8)));
+        var ex = Assert.Throws<InvalidOperationException>(() => _engine.PlaceBid(state, PlayerPosition.South, new BidAction.NumberBid(8)));
+
+        ExceptionMessageAssert.HasOwnMessage(ex);
     }
 
 
@@ -186,7 +192,9 @@ public class GameEngineBiddingTests
     {
         var state = Deal();
 
-        Assert.Throws<InvalidOperationException>(() => _engine.PlaceBid(state, PlayerPosition.South, Pass));
+        var ex = Assert.Throws<InvalidOperationException>(() => _engine.PlaceBid(state, PlayerPosition.South, Pass));
+
+        ExceptionMessageAssert.HasOwnMessage(ex);
     }
 
 

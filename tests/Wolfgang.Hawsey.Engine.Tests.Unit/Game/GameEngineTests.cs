@@ -1,3 +1,5 @@
+using System;
+using System.Linq;
 using Wolfgang.Hawsey.Engine.Bidding;
 using Wolfgang.Hawsey.Engine.Cards;
 using Wolfgang.Hawsey.Engine.Game;
@@ -123,10 +125,12 @@ public class GameEngineTests
         state = _engine.PlaceBid(state, PlayerPosition.North, BidAction.PassBid.Instance);
 
         // Now in TrumpSelection, not Bidding
-        Assert.Throws<InvalidOperationException>
+        var ex = Assert.Throws<InvalidOperationException>
         (
             () => _engine.PlaceBid(state, PlayerPosition.North, BidAction.PassBid.Instance)
         );
+
+        ExceptionMessageAssert.HasOwnMessage(ex);
     }
 
 
@@ -212,7 +216,7 @@ public class GameEngineTests
         var bidder = state.HawseyBidder!.Value;
         var partner = bidder.Partner();
 
-        Assert.Throws<InvalidOperationException>
+        var ex = Assert.Throws<InvalidOperationException>
         (
             () => _engine.ExchangeHawseyCards
             (
@@ -221,6 +225,8 @@ public class GameEngineTests
                 new[] { state.Hands[partner][0], state.Hands[partner][1] }
             )
         );
+
+        ExceptionMessageAssert.HasOwnMessage(ex);
     }
 
 
@@ -232,7 +238,7 @@ public class GameEngineTests
         var bidder = state.HawseyBidder!.Value;
         var partner = bidder.Partner();
 
-        Assert.Throws<InvalidOperationException>
+        var ex = Assert.Throws<InvalidOperationException>
         (
             () => _engine.ExchangeHawseyCards
             (
@@ -241,6 +247,8 @@ public class GameEngineTests
                 new[] { state.Hands[partner][0] }
             )
         );
+
+        ExceptionMessageAssert.HasOwnMessage(ex);
     }
 
 
@@ -294,7 +302,7 @@ public class GameEngineTests
 
         var notInHand = Deck.CreatePinochleDeck().First(c => !bidderHand.Contains(c));
 
-        Assert.Throws<InvalidOperationException>
+        var ex = Assert.Throws<InvalidOperationException>
         (
             () => _engine.ExchangeHawseyCards
             (
@@ -303,6 +311,35 @@ public class GameEngineTests
                 new[] { state.Hands[partner][0], state.Hands[partner][1] }
             )
         );
+
+        // The message names the hand that lacks the card.
+        Assert.Contains("bidder", ex.Message, StringComparison.Ordinal);
+    }
+
+
+
+    [Fact]
+    public void ExchangeHawseyCards_when_a_partner_card_is_not_in_the_partners_hand_names_the_partners_hand()
+    {
+        var state = CreateHawseyStateAtExchange();
+        var bidder = state.HawseyBidder!.Value;
+        var partner = bidder.Partner();
+
+        var partnerHand = state.Hands[partner];
+
+        var notInHand = Deck.CreatePinochleDeck().First(c => !partnerHand.Contains(c));
+
+        var ex = Assert.Throws<InvalidOperationException>
+        (
+            () => _engine.ExchangeHawseyCards
+            (
+                state,
+                new[] { state.Hands[bidder][0], state.Hands[bidder][1] },
+                new[] { notInHand, state.Hands[partner][0] }
+            )
+        );
+
+        Assert.Contains("partner", ex.Message, StringComparison.Ordinal);
     }
 
 
@@ -340,10 +377,12 @@ public class GameEngineTests
         var legal = state.GetLegalPlays();
         var illegal = state.Hands[player].First(c => !legal.Contains(c));
 
-        Assert.Throws<InvalidOperationException>
+        var ex = Assert.Throws<InvalidOperationException>
         (
             () => _engine.PlayCard(state, player, illegal)
         );
+
+        ExceptionMessageAssert.HasOwnMessage(ex);
     }
 
 
@@ -510,6 +549,7 @@ public class GameEngineTests
         var ex = Assert.Throws<ArgumentOutOfRangeException>(() => _engine.SelectTrump(state, (Suit)suit));
 
         Assert.Equal("trumpSuit", ex.ParamName);
+        ExceptionMessageAssert.HasOwnMessage(ex);
     }
 
 

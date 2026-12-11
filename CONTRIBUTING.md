@@ -154,7 +154,7 @@ var now = DateTimeOffset.UtcNow;
 ## Build and Test Instructions
 
 ### Prerequisites
-- .NET 10.0 SDK or later (required for the repo's net10.0 target; older SDKs cannot load the csproj)
+- .NET 11.0 SDK (`global.json` pins `11.0.100` with `latestFeature` roll-forward; it builds the net11.0 target and every older one)
 - The .NET MAUI workloads, to build the MAUI app: run `dotnet workload restore` once. Without them, build the engine alone with `dotnet build src/Wolfgang.Hawsey.Engine`.
 - PowerShell Core (optional, for formatting scripts)
 

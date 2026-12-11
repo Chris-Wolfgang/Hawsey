@@ -1,3 +1,4 @@
+using System;
 using System.Reflection;
 using Wolfgang.Hawsey.Engine.Game;
 
@@ -12,6 +13,8 @@ public class VersionMetadataTests
 {
     private static readonly Assembly Engine = typeof(GameEngine).Assembly;
 
+    private static readonly char[] VersionSuffixSeparators = { '+', '-' };
+
 
 
     private static string PackageVersion()
@@ -21,7 +24,7 @@ public class VersionMetadataTests
 
         var informational = attribute.InformationalVersion;
 
-        return informational.Split('+', '-')[0];
+        return informational.Split(VersionSuffixSeparators)[0];
     }
 
 

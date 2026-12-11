@@ -9,12 +9,13 @@ Hawsey is a C# implementation of a four-player team trick-taking card game playe
 
 | Project | Target frameworks |
 |---|---|
-| `src/Wolfgang.Hawsey.Engine` | `netstandard2.0;net10.0` |
+| `src/Wolfgang.Hawsey.Engine` | `netstandard2.0;net10.0;net11.0` |
 | `src/Wolfgang.Hawsey.UI.Blazor` | `net10.0` (Blazor WebAssembly host) |
 | `src/Wolfgang.Hawsey.UI.Shared` | `net10.0` (the Blazor app's Razor components) |
 | `src/Wolfgang.Hawsey.UI.Maui` | `net10.0` (unit-test target, no platform head) and `net10.0-android`, plus `net10.0-windows10.0.19041.0` on Windows and `net10.0-ios;net10.0-maccatalyst` on macOS |
-| `tests/Wolfgang.Hawsey.Engine.Tests.Unit` | `net462` through `net10.0` (13 TFMs) |
+| `tests/Wolfgang.Hawsey.Engine.Tests.Unit` | `net462` through `net11.0` (14 TFMs) |
 | `tests/Wolfgang.Hawsey.UI.Shared.Tests.Unit` | `net10.0` |
+| `tests/Wolfgang.Hawsey.UI.Blazor.Tests.Unit` | `net10.0` (bUnit tests for the Blazor host) |
 | `tests/Wolfgang.Hawsey.UI.Maui.Tests.Unit` | `net10.0` |
 | `tests/Wolfgang.Hawsey.Engine.Tests.Concurrency` | `net10.0` (Coyote) |
 | `benchmarks/Wolfgang.Hawsey.Engine.Benchmarks` | `net10.0` |
@@ -23,7 +24,7 @@ Hawsey is a C# implementation of a four-player team trick-taking card game playe
 ## Build and Validation Instructions
 
 ### Prerequisites
-- .NET 10 SDK
+- .NET 11 SDK (`global.json` pins `11.0.100`)
 - Local tools pinned in `.config/dotnet-tools.json`: `dotnet tool restore`
 - The .NET MAUI workloads, for the MAUI app: `dotnet workload restore`
 

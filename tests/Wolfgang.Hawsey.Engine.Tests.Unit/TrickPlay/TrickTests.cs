@@ -1,6 +1,8 @@
+using System;
 using Wolfgang.Hawsey.Engine.Cards;
 using Wolfgang.Hawsey.Engine.Players;
 using Wolfgang.Hawsey.Engine.TrickPlay;
+using Wolfgang.Hawsey.Engine.Tests.Unit.Helpers;
 
 namespace Wolfgang.Hawsey.Engine.Tests.Unit.TrickPlay;
 
@@ -221,10 +223,12 @@ public class TrickTests
         trick.Play(PlayerPosition.South, new Card(Rank.Queen, Suit.Clubs));
         trick.Play(PlayerPosition.West, new Card(Rank.Ten, Suit.Clubs));
 
-        Assert.Throws<InvalidOperationException>
+        var ex = Assert.Throws<InvalidOperationException>
         (
             () => trick.Play(PlayerPosition.North, new Card(Rank.Nine, Suit.Clubs))
         );
+
+        ExceptionMessageAssert.HasOwnMessage(ex);
     }
 
 
@@ -236,7 +240,9 @@ public class TrickTests
 
         trick.Play(PlayerPosition.North, new Card(Rank.Ace, Suit.Clubs));
 
-        Assert.Throws<InvalidOperationException>(() => trick.GetResult());
+        var ex = Assert.Throws<InvalidOperationException>(() => trick.GetResult());
+
+        ExceptionMessageAssert.HasOwnMessage(ex);
     }
 
 
@@ -246,7 +252,9 @@ public class TrickTests
     [InlineData(5)]
     public void Constructor_when_expected_plays_out_of_range_throws(int expectedPlays)
     {
-        Assert.Throws<ArgumentOutOfRangeException>(() => new Trick(Suit.Hearts, expectedPlays));
+        var ex = Assert.Throws<ArgumentOutOfRangeException>(() => new Trick(Suit.Hearts, expectedPlays));
+
+        ExceptionMessageAssert.HasOwnMessage(ex);
     }
 
 

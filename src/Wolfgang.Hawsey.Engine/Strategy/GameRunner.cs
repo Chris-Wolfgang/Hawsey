@@ -1,3 +1,4 @@
+using System;
 using Wolfgang.Hawsey.Engine.Bidding;
 using Wolfgang.Hawsey.Engine.Game;
 using Wolfgang.Hawsey.Engine.Players;
@@ -47,11 +48,13 @@ public sealed class GameRunner
             throw new ArgumentNullException(nameof(strategy));
         }
 
+        // Stryker disable once Statement,Block : equivalent, GameEngine.StartGame throws the same exception for the same parameter before any other work
         if (rules == null)
         {
             throw new ArgumentNullException(nameof(rules));
         }
 
+        // Stryker disable once Statement,Block : equivalent, GameEngine.StartGame throws the same exception for the same parameter before any other work
         if (random == null)
         {
             throw new ArgumentNullException(nameof(random));
