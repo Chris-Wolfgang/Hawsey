@@ -1,6 +1,70 @@
 # Hawsey
 
-A C# implementation of **Hawsey**, a four-player team trick-taking card game played with a pinochle deck. Hawsey is popular in Pennsylvania Dutch communities and shares ancestry with pinochle, schafkopf, and similar bidding/trick games.
+**Hawsey** is a card game for four players in two teams, played with a pinochle deck. It's popular in Pennsylvania Dutch communities and is a cousin of pinochle and euchre. Here you play it against the computer: you and a computer partner take on two computer opponents.
+
+## ▶️ Play Hawsey
+
+### In your web browser
+
+**[Play Hawsey now](https://chris-wolfgang.github.io/Hawsey/play/)**
+
+It's free, with nothing to install and no account to make. It works on a computer, tablet or phone.
+
+- You sit at the bottom of the table. Your partner sits across from you at the top, and the computer opponents sit on the left and right.
+- To play a card, click or tap it. To rearrange your hand, drag the cards.
+- You can also play with the keyboard: press Tab to move between your cards, then Enter or Space to play one.
+- **NEW GAME** starts over. **Game log** shows what everyone has played.
+
+### On Android
+
+The Android app isn't available to download yet. When it is, it will be listed on the [Releases page](https://github.com/Chris-Wolfgang/Hawsey/releases) with steps to install it.
+
+Until then, the browser version works on Android phones and tablets: open the link above in Chrome.
+
+---
+
+## 🃏 How to Play
+
+### The deck and the teams
+
+Hawsey uses a pinochle deck of 48 cards: two each of the 9, 10, Jack, Queen, King and Ace in all four suits. Each player is dealt 12 cards.
+
+You and the player across from you are partners. The other two players are a team as well.
+
+### Each hand has three steps
+
+1. **Bid.** Starting at the dealer's left and going once around the table, each player either passes or bids how many of the 12 tricks their team will win. The dealer bids last. The lowest bid is 6 and the highest is 11, or you can call **Hawsey**, explained below. If nobody has bid by the time it reaches the dealer, the dealer is *stuck* and must bid 6 or call Hawsey.
+2. **Pick trump.** Whoever wins the bidding picks a trump suit, or plays **Ace High**, where nothing is trump.
+3. **Play the tricks.** The bid winner leads the first card, and each player plays one card in turn. You must follow the suit that was led if you can. A trick goes to the highest trump played, or to the highest card of the suit led if nobody played trump. Whoever wins a trick leads the next one.
+
+### The two Jacks (bowers)
+
+When a suit is trump, two Jacks become the top cards:
+
+- The **Jack of trump** is the highest card in the game.
+- The **Jack of the other suit of the same colour** is the second highest, and it counts as a trump card. For example, if hearts are trump, the Jack of diamonds is the second-highest trump.
+
+In an Ace High hand there is no trump, so the Jacks are ordinary cards.
+
+### Scoring
+
+- Each trick a team wins is worth 1 point.
+- If the bidding team wins at least as many tricks as it bid, it scores every trick it won.
+- If it falls short, it is **bucked**: it loses as many points as it bid.
+- The other team always scores the tricks it won.
+- **The first team to reach 62 points wins.**
+
+### The Hawsey bid
+
+This bid gives the game its name. You play alone and promise to win all 12 tricks. You discard two cards, your partner hands you their two best cards for your trump suit, and your partner sits out the hand. Win all 12 tricks and you score 24 points. Miss even one and you lose 24.
+
+---
+
+## 👩‍💻 For Developers
+
+The rest of this page is for developers who want to use the game engine in their own code, or to work on this repository.
+
+The game logic is published on NuGet as **Wolfgang.Hawsey.Engine**. The browser game and the Android app in progress both run on it.
 
 [![NuGet](https://img.shields.io/nuget/v/Wolfgang.Hawsey.Engine.svg?logo=nuget&label=NuGet)](https://www.nuget.org/packages/Wolfgang.Hawsey.Engine/)
 [![Downloads](https://img.shields.io/nuget/dt/Wolfgang.Hawsey.Engine.svg?logo=nuget&label=downloads)](https://www.nuget.org/packages/Wolfgang.Hawsey.Engine/)
@@ -98,25 +162,9 @@ The engine does no I/O. On `net10.0` and `net11.0` it is marked trim- and Native
 
 ---
 
-## 🃏 About the Game
+## 🃏 Rules in the Engine
 
-Hawsey is a **4-player partnership trick-taking game** dealt from a 48-card pinochle deck (two each of 9, 10, J, Q, K, A in all four suits). Each player gets 12 cards. Two teams of two sit across from each other: North/South and East/West. Each hand has three phases:
-
-1. **Bidding.** Players pass or bid the number of tricks their team will take, up to 11. The minimum bid is set by the house rules (default 6). Bidding all 12 is the Hawsey bid, below.
-2. **Trump selection.** The winning bidder names a trump suit, or plays **ace high** (no trump).
-3. **Trick play.** Players follow suit when they can. The trick goes to the highest trump or, if no trump was played, the highest card of the suit led.
-
-With a trump suit, the jack of trump (the right bower) is the highest card. The jack of the other suit of the same colour (the left bower) is second highest and counts as trump. Ace-high rounds have no bowers.
-
-**Scoring** counts tricks. Each trick is worth one point. If the bidding team takes at least its bid, it scores the tricks it took; if not, it loses the bid amount (it is **bucked**). The defending team scores the tricks it took. **The first team to reach 62 points wins** (`HouseRules.PointsToWin`).
-
-### The Hawsey bid
-
-The game's namesake bid: the bidder plays alone to take all 12 tricks. The bidder discards two cards and takes two cards from their partner, and the partner sits out the round. Taking all 12 tricks scores 24 points; missing loses 24.
-
-### House rules
-
-`HouseRules` covers the variants the engine supports: must-beat, must-trump, the minimum bid, and the points needed to win.
+The rules are described for players in [How to Play](#-how-to-play) above. In code, `HouseRules` covers the variants the engine supports: must-beat, must-trump, the minimum bid and the points needed to win (`PointsToWin`, default 62). The browser game uses `HouseRules.Default`.
 
 ---
 
