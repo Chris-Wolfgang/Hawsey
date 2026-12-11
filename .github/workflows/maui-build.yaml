@@ -55,8 +55,9 @@ jobs:
           - name: Windows
             os: windows-latest
             frameworks: net10.0-windows10.0.19041.0
-          # iOS + Mac Catalyst (macOS) is out until it builds under the .NET 11 SDK:
-          # https://github.com/Chris-Wolfgang/Hawsey/issues/1182
+          - name: iOS + Mac Catalyst (macOS)
+            os: macos-latest
+            frameworks: net10.0-ios net10.0-maccatalyst
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -90,6 +91,19 @@ jobs:
         shell: bash
         run: dotnet workload restore "$PROJECT"
 
+      # The .NET 11 SDK's workload set carries .NET for iOS 26.0.11017 for the net10.0
+      # TFMs, which requires Xcode 26.0; the image's default Xcode is 26.6 (#1182).
+      # Select the real 26.0 app: Xcode_26.0.app is a symlink, and xcode-select on a
+      # symlink breaks xcrun's SDK lookup. When the workload moves to a newer Xcode,
+      # its own check fails the build with "requires Xcode X"; update the version here.
+      - name: Select Xcode 26.0
+        if: steps.maui.outputs.present == 'true' && runner.os == 'macOS'
+        shell: bash
+        run: |
+          xcode=$(realpath /Applications/Xcode_26.0.app)
+          sudo xcode-select -s "$xcode"
+          xcodebuild -version
+
       - name: Build
         if: steps.maui.outputs.present == 'true'
         shell: bash
@@ -98,6 +112,11 @@ jobs:
         run: |
           for tfm in $FRAMEWORKS; do
             echo "::group::Build $tfm"
-            dotnet build "$PROJECT" -c Release -f "$tfm"
+            # Build-only: no code signing for the Apple TFMs. Signing adds nothing to a
+            # compile check and failed on the runner with "timestamps differ by 182
+            # seconds - check your system clock".
+            extra=()
+            case "$tfm" in *-ios|*-maccatalyst) extra=(-p:EnableCodeSigning=false) ;; esac
+            dotnet build "$PROJECT" -c Release -f "$tfm" "${extra[@]}"
             echo "::endgroup::"
           done
