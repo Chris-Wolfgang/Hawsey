@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796665485401,
+  "lastUpdate": 1796998636727,
   "repoUrl": "https://github.com/Chris-Wolfgang/Hawsey",
   "entries": {
     "BenchmarkDotNet": [
@@ -1654,6 +1654,60 @@ window.BENCHMARK_DATA = {
             "value": 255991.37060546875,
             "unit": "ns",
             "range": "± 4778.521965392063"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "f551c1e83dba93d949f537b9ae5679db6a221a30",
+          "message": "fix(deps): ASP.NET Core 10.0.16 for CVE-2026-136568 (#1181)\n\nMicrosoft.AspNetCore.Components.Web/WebAssembly 10.0.15 pull in\nMicrosoft.Extensions.Validation 10.0.15, which GHSA-rqwp-67g9-2w53 (published\n2026-12-10) flags as high severity. NU1903 is an error here, so restore fails\non main until this lands.\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-11T09:15:45-05:00",
+          "tree_id": "72901d61f6e65b81eba8b3f552b2b190e48603e5",
+          "url": "https://github.com/Chris-Wolfgang/Hawsey/commit/f551c1e83dba93d949f537b9ae5679db6a221a30"
+        },
+        "date": 1796998633778,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Hawsey.Engine.Benchmarks.EngineBenchmarks.Shuffle",
+            "value": 437.0674264431,
+            "unit": "ns",
+            "range": "± 0.680764964711111"
+          },
+          {
+            "name": "Wolfgang.Hawsey.Engine.Benchmarks.EngineBenchmarks.GetLegalPlays",
+            "value": 61.56059847275416,
+            "unit": "ns",
+            "range": "± 0.3713958974446505"
+          },
+          {
+            "name": "Wolfgang.Hawsey.Engine.Benchmarks.EngineBenchmarks.SortHandByStrength",
+            "value": 201.9285628000895,
+            "unit": "ns",
+            "range": "± 0.8392927870507119"
+          },
+          {
+            "name": "Wolfgang.Hawsey.Engine.Benchmarks.EngineBenchmarks.PlayFullGame",
+            "value": 255602.9158528646,
+            "unit": "ns",
+            "range": "± 2287.1818927960585"
+          },
+          {
+            "name": "Wolfgang.Hawsey.Engine.Benchmarks.EngineBenchmarks.PlayFullGameWithSimpleAi",
+            "value": 352031.9007161458,
+            "unit": "ns",
+            "range": "± 5913.797949014493"
           }
         ]
       }
