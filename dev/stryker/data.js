@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796538027423,
+  "lastUpdate": 1797142892462,
   "repoUrl": "https://github.com/Chris-Wolfgang/Hawsey",
   "entries": {
     "Mutation score": [
@@ -269,6 +269,33 @@ window.BENCHMARK_DATA = {
           {
             "name": "Mutation score (tests/Wolfgang.Hawsey.Engine.Tests.Unit)",
             "value": 99.24,
+            "unit": "%"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang",
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "58d733252b76244ff951061ec07f110c11ae3c9c",
+          "message": "ci(maui): keep the iOS + Mac Catalyst leg: select Xcode 26.0, no signing (#1184)\n\nUnder the .NET 11 SDK the net10.0 iOS pack (26.0.11017) requires Xcode 26.0;\nthe image defaults to 26.6. Select the real Xcode_26.0.app (it is a symlink to\n26.0.1) and build the Apple TFMs with EnableCodeSigning=false, since signing\nfailed on clock skew and adds nothing to a compile check. Exact file verified\nagainst dev/maui in run 48815626566 (Android, Windows, iOS + Mac Catalyst all\ngreen). Fixes #1182.\n\n\n(cherry picked from commit b1afc48ec18decbf253820cf32fe200fa618eba4)\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-12T14:24:49Z",
+          "url": "https://github.com/Chris-Wolfgang/Hawsey/commit/58d733252b76244ff951061ec07f110c11ae3c9c"
+        },
+        "date": 1797142888504,
+        "tool": "customBiggerIsBetter",
+        "benches": [
+          {
+            "name": "Mutation score (tests/Wolfgang.Hawsey.Engine.Tests.Unit)",
+            "value": 99.39,
             "unit": "%"
           }
         ]
