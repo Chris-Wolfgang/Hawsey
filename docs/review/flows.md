@@ -10,7 +10,7 @@ A file belongs to the first area whose pattern it matches.
 
 | # | Area | Paths | Files | Lines (approx.) |
 |---|---|---|---|---|
-| 1 | product | `src/` (Engine, UI.Shared, UI.Blazor), `benchmarks/`, `examples/`, `docs/`, `docfx_project/`, `changelog/`, root `*.md`, `LICENSE` | 94 | 9.1k |
+| 1 | product | `src/` (Engine, UI.Shared, UI.Blazor), `benchmarks/`, `examples/`, `docs/`, `docfx_project/`, `changelog/`, root `*.md`, `LICENSE` | 95 | 9.2k |
 | 2 | tests | `tests/` (Engine unit, Engine concurrency, UI.Shared, UI.Blazor) | 58 | 8.2k |
 | 3 | ci-build | `.github/`, `.config/`, `.githooks/`, `scripts/`, and the root build and config files (`.editorconfig`, `.globalconfig`, `.gitleaks.toml`, `.gitattributes`, `.gitignore`, `.template-version`, `Directory.Build.*`, `BannedSymbols.txt`, `global.json`, `Hawsey.slnx*`, `coverlet.runsettings`) | 71 | 15.3k |
 
