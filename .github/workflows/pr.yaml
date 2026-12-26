@@ -46,6 +46,8 @@ on:
   pull_request:
     branches:
       - main
+      # Integration branch: its PRs get the same gates before develop merges to main.
+      - develop
       # The MAUI app's development branch: its PRs get the same gates as main's, so
       # the app is tested and coverage-gated before dev/maui merges to main.
       - dev/maui
