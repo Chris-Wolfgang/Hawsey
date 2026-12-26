@@ -87,8 +87,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write  # push play/ to the gh-pages branch (release only)
-    # Every gh-pages writer (docfx.yaml, benchmarks.yaml, stryker.yaml) shares this
-    # group, so two pushes never race.
+    # benchmarks.yaml shares this group. docfx.yaml, stryker.yaml and build-all-versions.yaml
+    # push to gh-pages outside it, so the push below also retries on top of their commits.
     concurrency:
       group: gh-pages
       cancel-in-progress: false
@@ -151,7 +151,18 @@ jobs:
             exit 0
           fi
           git commit -m "Deploy the web app ($TAG_NAME) to /play/"
-          git push origin HEAD:gh-pages
+          # Another workflow may have pushed since the clone; it writes other folders, so
+          # this commit rebases cleanly onto its commits.
+          for attempt in 1 2 3 4 5; do
+            if git push origin HEAD:gh-pages; then break; fi
+            if [ "$attempt" -eq 5 ]; then
+              echo "::error::Could not push to gh-pages in 5 attempts."
+              exit 1
+            fi
+            echo "::warning::gh-pages push $attempt was rejected; rebasing and trying again."
+            sleep $((attempt * 5))
+            git pull --rebase origin gh-pages
+          done
           echo "Deployed: https://chris-wolfgang.github.io/Hawsey/play/"
 
   android:
