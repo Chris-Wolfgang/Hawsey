@@ -1,6 +1,6 @@
 name: Release Apps
-# Ships the Hawsey apps when a GitHub Release is published (release.yaml ships the
-# engine's NuGet package and the docs from the same event):
+# Builds the Hawsey apps for a release. release.yaml calls this workflow on a tag push and
+# attaches the APK and the zip to the draft Release before it publishes it:
 #   - web:     the Blazor WebAssembly app, deployed to gh-pages under /play/
 #              (https://chris-wolfgang.github.io/Hawsey/play/)
 #   - android: a signed APK, attached to the Release as Hawsey-android.apk, so
@@ -14,7 +14,7 @@ name: Release Apps
 #
 # Dry run: pull requests that change this file, and workflow_dispatch, build all
 # three exactly as a release would and upload them as workflow artifacts, but
-# deploy and attach nothing. The Android APK is then signed with the debug key
+# deploy nothing and touch no Release. The Android APK is then signed with the debug key
 # unless the signing secrets are available.
 #
 # Android signing secrets (repository secrets, required for a release):
@@ -23,8 +23,25 @@ name: Release Apps
 #   ANDROID_KEY_ALIAS          the key's alias
 #   ANDROID_KEY_PASSWORD       the key's password
 on:
-  release:
-    types: [published]
+  workflow_call:
+    inputs:
+      tag:
+        description: 'Release tag (vX.Y.Z). Set only by release.yaml; it turns the run into a real release.'
+        required: true
+        type: string
+    secrets:
+      ANDROID_KEYSTORE_BASE64:
+        required: false
+      ANDROID_KEYSTORE_PASSWORD:
+        required: false
+      ANDROID_KEY_ALIAS:
+        required: false
+      ANDROID_KEY_PASSWORD:
+        required: false
+    outputs:
+      built:
+        description: "'true' when the MAUI apps were built, so the Release must have the APK and the zip"
+        value: ${{ jobs.android.outputs.present }}
   pull_request:
     paths:
       - '.github/workflows/release-apps.yaml'
@@ -39,7 +56,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: release-apps-${{ github.event.release.tag_name || github.ref }}
+  group: release-apps-${{ inputs.tag || github.ref }}
   cancel-in-progress: false
 
 env:
@@ -47,9 +64,9 @@ env:
   DOTNET_NOLOGO: 1
   MAUI_PROJECT: src/Wolfgang.Hawsey.UI.Maui/Wolfgang.Hawsey.UI.Maui.csproj
   BLAZOR_PROJECT: src/Wolfgang.Hawsey.UI.Blazor/Wolfgang.Hawsey.UI.Blazor.csproj
-  # Only a published Release deploys or attaches anything.
-  PUBLISH: ${{ github.event_name == 'release' }}
-  TAG_NAME: ${{ github.event.release.tag_name }}
+  # Only a call from release.yaml deploys anything.
+  PUBLISH: ${{ inputs.tag != '' }}
+  TAG_NAME: ${{ inputs.tag }}
   DRY_RUN_VERSION: ${{ inputs.version || '0.0.1' }}
 
 jobs:
@@ -169,8 +186,8 @@ jobs:
     name: Android APK
     needs: version
     runs-on: ubuntu-latest
-    permissions:
-      contents: write  # attach the APK to the Release (release only)
+    outputs:
+      present: ${{ steps.maui.outputs.present }}
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -257,28 +274,20 @@ jobs:
           cp "$apk" ./android-out/Hawsey-android.apk
           ls -l ./android-out
 
-      - name: Upload the APK (dry run)
-        if: steps.maui.outputs.present == 'true' && env.PUBLISH != 'true'
+      - name: Upload the APK
+        if: steps.maui.outputs.present == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           # Unzipped: the artifact downloads as the .apk itself. With archive: false the
           # artifact takes the file's name and `name` is ignored.
           path: ./android-out/Hawsey-android.apk
           archive: false
-
-      - name: Attach the APK to the Release
-        if: steps.maui.outputs.present == 'true' && env.PUBLISH == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: gh release upload "$TAG_NAME" ./android-out/*.apk --clobber
+          if-no-files-found: error
 
   windows:
     name: Windows zip
     needs: version
     runs-on: windows-latest
-    permissions:
-      contents: write  # attach the zip to the Release (release only)
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -339,17 +348,10 @@ jobs:
           Compress-Archive -Path ./windows-publish/* -DestinationPath "./windows-out/Hawsey-$env:DISPLAY_VERSION-windows-x64.zip"
           Get-ChildItem ./windows-out | Format-Table Name, Length
 
-      - name: Upload the zip (dry run)
-        if: steps.maui.outputs.present == 'true' && env.PUBLISH != 'true'
+      - name: Upload the zip
+        if: steps.maui.outputs.present == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: hawsey-windows
           path: ./windows-out
-
-      - name: Attach the zip to the Release
-        if: steps.maui.outputs.present == 'true' && env.PUBLISH == 'true'
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: gh release upload "$TAG_NAME" ./windows-out/*.zip --clobber
+          if-no-files-found: error
