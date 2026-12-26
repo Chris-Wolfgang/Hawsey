@@ -1,0 +1,6 @@
+# Runner labels actionlint does not know yet. xcode-27 is a GitHub-hosted image
+# (https://github.com/actions/runner-images), used by maui-build.yaml for the iOS build.
+# Remove the entry once an actionlint release lists it.
+self-hosted-runner:
+  labels:
+    - xcode-27
