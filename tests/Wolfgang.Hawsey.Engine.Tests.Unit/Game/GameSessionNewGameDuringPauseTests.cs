@@ -83,7 +83,7 @@ public class GameSessionNewGameDuringPauseTests
 
 
     [Fact]
-    public async Task AdvanceAiPlaysAsync_when_a_new_game_starts_in_the_trick_pause_does_not_announce_the_old_round()
+    public async Task AdvanceAiPlaysAsync_when_a_new_game_starts_in_the_trick_pause_plays_no_more_of_the_old_round()
     {
         await ReachNorthNamingTrumpAsync();
         Assert.False(await _session.HandleTrumpSelectionAsync());
@@ -107,6 +107,46 @@ public class GameSessionNewGameDuringPauseTests
         Assert.Equal(1, newGames);
         Assert.Equal(0, rounds);
         Assert.Equal(GamePhase.Bidding, _session.CurrentState.Phase);
+    }
+
+
+
+    [Theory]
+    [InlineData(100, GamePhase.RoundScoring)]
+    [InlineData(1, GamePhase.GameOver)]
+    public async Task A_new_game_in_the_pause_after_the_last_trick_is_not_told_the_old_round_or_game_ended(int pointsToWin, GamePhase oldGamePhase)
+    {
+        // Only the last trick ends a round or a game, so only there does the guard after
+        // the pause decide anything. The deal matters: with this seed an AI seat completes
+        // the last trick, and a trick the human completes has no pause.
+        var session = TestGameSessions.Unpaced(seed: 1);
+        var endedIn = new List<GamePhase>();
+        var announcements = 0;
+        session.TrickCompleted += (_, _) =>
+        {
+            if (session.CurrentState!.Phase != GamePhase.TrickPlay)
+            {
+                endedIn.Add(session.CurrentState.Phase);
+                session.StartNewGame();
+            }
+        };
+        session.RoundCompleted += (_, _) => announcements++;
+        session.GameOver += (_, _) => announcements++;
+
+        session.StartNewGame(new HouseRules { PointsToWin = pointsToWin });
+        Assert.True(await session.AdvanceAiBiddingAsync());
+        Assert.True(session.PlaceHumanBid(BidAction.PassBid.Instance));
+        Assert.False(await session.AdvanceAiBiddingAsync());
+        Assert.False(await session.HandleTrumpSelectionAsync());
+
+        while (await session.AdvanceAiPlaysAsync())
+        {
+            Assert.True(session.PlayHumanCard(session.CurrentState!.GetLegalPlays()[0]));
+        }
+
+        Assert.Equal(oldGamePhase, Assert.Single(endedIn));
+        Assert.Equal(0, announcements);
+        Assert.Equal(GamePhase.Bidding, session.CurrentState!.Phase);
     }
 
 
