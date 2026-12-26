@@ -19,8 +19,16 @@
     <IsTestProject>true</IsTestProject>
   </PropertyGroup>
 
+  <!-- One Coyote version for the package and the CLI that rewrites against it: both come
+       from microsoft.coyote.cli in .config/dotnet-tools.json, so a bump there moves them
+       together. (.github/dependabot.yml ignores Microsoft.Coyote.Test for this reason.) -->
+  <PropertyGroup>
+    <CoyoteToolManifest>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../../.config/dotnet-tools.json'))</CoyoteToolManifest>
+    <CoyoteVersion>$([System.Text.RegularExpressions.Regex]::Match($(CoyoteToolManifest), '"microsoft\.coyote\.cli"\s*:\s*\{\s*"version"\s*:\s*"([^"]+)"').Groups[1].Value)</CoyoteVersion>
+  </PropertyGroup>
+
   <ItemGroup>
-    <PackageReference Include="Microsoft.Coyote.Test" Version="1.7.11" />
+    <PackageReference Include="Microsoft.Coyote.Test" Version="$(CoyoteVersion)" />
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2">
       <PrivateAssets>all</PrivateAssets>
@@ -39,11 +47,24 @@
 
   <!-- Restore first: any job that builds the solution (tests, InspectCode, CodeQL,
        Stryker) reaches this target, and not all of them run `dotnet tool restore`.
-       Restore is idempotent and near-instant once the tool is cached. -->
+       Restore is idempotent and near-instant once the tool is cached.
+
+       Rewrite with the Coyote host built for this project's TargetFramework when the CLI
+       package ships one (1.8.0 ships net8.0, net10.0 and net11.0). `dotnet coyote` takes the
+       host for the SDK in global.json (11.0), and from 1.8.0 that host refuses to rewrite a
+       net10.0 assembly, since the result would carry .NET 11 runtime references. A CLI with
+       no host for the TargetFramework (1.7.x tops out at net8.0) still runs `dotnet coyote`. -->
   <Target Name="CoyoteRewrite" AfterTargets="Build">
+    <PropertyGroup>
+      <CoyoteHost>$(NuGetPackageRoot)microsoft.coyote.cli/$(CoyoteVersion)/tools/$(TargetFramework)/any/coyote.dll</CoyoteHost>
+      <CoyoteCommand>dotnet coyote</CoyoteCommand>
+    </PropertyGroup>
     <Exec Command="dotnet tool restore" WorkingDirectory="$(MSBuildThisFileDirectory)" StandardOutputImportance="low" />
-    <Exec Command="dotnet coyote rewrite &quot;$(TargetDir)Wolfgang.Hawsey.Engine.dll&quot;" WorkingDirectory="$(MSBuildThisFileDirectory)" />
-    <Exec Command="dotnet coyote rewrite &quot;$(TargetPath)&quot;" WorkingDirectory="$(MSBuildThisFileDirectory)" />
+    <PropertyGroup Condition="Exists('$(CoyoteHost)')">
+      <CoyoteCommand>dotnet exec &quot;$(CoyoteHost)&quot;</CoyoteCommand>
+    </PropertyGroup>
+    <Exec Command="$(CoyoteCommand) rewrite &quot;$(TargetDir)Wolfgang.Hawsey.Engine.dll&quot;" WorkingDirectory="$(MSBuildThisFileDirectory)" />
+    <Exec Command="$(CoyoteCommand) rewrite &quot;$(TargetPath)&quot;" WorkingDirectory="$(MSBuildThisFileDirectory)" />
   </Target>
 
 </Project>
