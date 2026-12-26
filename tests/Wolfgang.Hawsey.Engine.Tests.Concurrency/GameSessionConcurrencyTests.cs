@@ -4,6 +4,7 @@ using Wolfgang.Hawsey.Engine.Bidding;
 using Wolfgang.Hawsey.Engine.Cards;
 using Wolfgang.Hawsey.Engine.Game;
 using Wolfgang.Hawsey.Engine.Players;
+using Wolfgang.Hawsey.Engine.Strategy;
 
 namespace Wolfgang.Hawsey.Engine.Tests.Concurrency;
 
@@ -180,6 +181,90 @@ public class GameSessionConcurrencyTests
                 $"Bidding stopped at {state.NextToAct} instead of waiting for the human."
             );
         });
+    }
+
+
+
+    [Fact]
+    public void Two_loops_never_both_drive_the_same_game()
+    {
+        RunSystematicTest(async () =>
+        {
+            var ai = new LoopWatchingAi();
+            var service = new GameSession(aiPacing: true, randomFactory: () => new Random(42), aiStrategy: ai);
+            service.StartNewGame();
+
+            // New Game can land anywhere in the first loop, also between AdvanceAsync's own
+            // check and the bidding step it calls. Either loop can be the newest, since the
+            // first may only get going after the second has started.
+            var firstLoop = Task.Run(async () =>
+            {
+                ai.CurrentLoop.Value = 1;
+                await service.AdvanceAsync();
+            });
+            var restart = Task.Run(async () =>
+            {
+                ai.CurrentLoop.Value = 2;
+                service.StartNewGame();
+                var newLoop = service.AdvanceAsync();
+                ai.SecondLoopStarted = true;
+                return await newLoop;
+            });
+
+            await Task.WhenAll(firstLoop, restart);
+
+            // A bid by the first loop means it is the newest, so the second must have stopped.
+            Assert.True
+            (
+                ai.LateBidsByFirstLoop == 0 || await restart == WaitingFor.Nothing,
+                "The first loop bid while the second one was driving the game."
+            );
+        });
+    }
+
+
+
+    /// <summary>
+    /// <see cref="SimpleAiStrategy"/> that counts the bids the first loop asks for after the
+    /// second has started. The session asks for a bid under its lock, so the count is exact.
+    /// </summary>
+    private sealed class LoopWatchingAi : IPlayerStrategy
+    {
+        private readonly SimpleAiStrategy _ai = new();
+
+
+
+        /// <summary>Which loop is running; it flows into that loop's continuations.</summary>
+        public AsyncLocal<int> CurrentLoop { get; } = new();
+
+
+
+        public bool SecondLoopStarted { get; set; }
+
+
+
+        public int LateBidsByFirstLoop { get; private set; }
+
+
+
+        public BidAction DecideBid(GameState state, PlayerPosition player)
+        {
+            LateBidsByFirstLoop += SecondLoopStarted && CurrentLoop.Value == 1 ? 1 : 0;
+            return _ai.DecideBid(state, player);
+        }
+
+
+
+        // Only the bidding runs: each loop stops at the human's bid.
+        public Suit? DecideTrump(GameState state, PlayerPosition player) => throw new NotSupportedException();
+
+
+
+        public Card DecidePlay(GameState state, PlayerPosition player) => throw new NotSupportedException();
+
+
+
+        public void DecideHawseyExchange(GameState state, PlayerPosition bidder, out Card[] cardsToDiscard, out Card[] cardsFromPartner) => throw new NotSupportedException();
     }
 
 
