@@ -13,7 +13,7 @@ It's free, with nothing to install and no account to make. It works on a compute
 - You sit at the bottom of the table. Your partner sits across from you at the top, and the computer opponents sit on the left and right.
 - To play a card, click or tap it. To rearrange your hand, drag the cards.
 - You can also play with the keyboard: press Tab to move between your cards, then Enter or Space to play one.
-- **NEW GAME** starts over. **Game log** shows what everyone has played.
+- **NEW GAME** starts over. **Game log** shows what everyone has bid and who won each trick.
 
 ### On Android
 
