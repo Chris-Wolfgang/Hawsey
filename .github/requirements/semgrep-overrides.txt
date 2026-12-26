@@ -19,7 +19,7 @@ opentelemetry-proto>=1.45.1,<2
 opentelemetry-exporter-otlp-proto-common>=1.45.1,<2
 opentelemetry-exporter-otlp-proto-http>=1.45.1,<2
 
-# semgrep pins wcmatch~=8.3 (still true of 1.187.0), but wcmatch <= 11.1 is affected by
-# GHSA-53pm-wgxf-c6qf (polynomial-time ReDoS on multi-star patterns).
-# Drop this override once a semgrep release allows wcmatch >= 11.2.
-wcmatch>=11.2
+# semgrep pins wcmatch~=8.3 (checked up to 1.190.0), but wcmatch <= 12.0.4 is affected by
+# GHSA-5fhc-4v76-7q52 (polynomial-time ReDoS on patterns with several `**`), fixed in 13.0.0.
+# Drop this override once a semgrep release allows wcmatch >= 13.
+wcmatch>=13.0.0
