@@ -51,11 +51,12 @@ jobs:
           # paginated `gh api` would leave all_changed empty and this guard would cheerfully
           # report "no protected files changed". A guard that cannot list the diff must fail
           # closed, not open.
-          if ! changed_raw=$(gh api --paginate "repos/$REPO/pulls/$PR_NUMBER/files" --jq '.[] | .filename, (.previous_filename // empty)'); then
+          if ! changed_raw=$(gh api --paginate "repos/$REPO/pulls/$PR_NUMBER/files" --jq '.[] | "new\t" + .filename, (.previous_filename // empty | "old\t" + .)'); then
             echo "::error::Could not list this PR's changed files - refusing to classify the change."
             exit 1
           fi
-          mapfile -t all_changed < <(printf '%s' "$changed_raw")
+          mapfile -t all_changed < <(printf '%s' "$changed_raw" | cut -f2-)
+          listed=$(printf '%s\n' "$changed_raw" | grep -c $'^new\t' || true)
           if [ ${#all_changed[@]} -eq 0 ]; then
             echo "::error::The PR's changed-file list came back empty, which cannot be true for a pull request - refusing to classify."
             exit 1
@@ -64,14 +65,14 @@ jobs:
           # requested, so --paginate alone cannot prove the list is complete. A PR above the cap
           # could hide a protected file outside the returned set and be classified on the rest.
           # Compare against the PR's own changed_files count and refuse if anything is missing.
-          # all_changed also carries previous_filename for renames, so it may legitimately exceed
-          # that count - only a SHORTFALL means truncation.
+          # Only current names count: a rename adds its old name to all_changed as well, and
+          # counting those could hide a shortfall.
           if ! expected=$(gh api "repos/$REPO/pulls/$PR_NUMBER" --jq '.changed_files'); then
             echo "::error::Could not read the PR's changed_files count - refusing to classify."
             exit 1
           fi
-          if [ "${#all_changed[@]}" -lt "$expected" ]; then
-            echo "::error::Listed ${#all_changed[@]} changed files but the PR reports $expected - the listing is truncated (the endpoint caps at 3000). Refusing to classify."
+          if [ "$listed" -lt "$expected" ]; then
+            echo "::error::Listed $listed changed files but the PR reports $expected - the listing is truncated (the endpoint caps at 3000). Refusing to classify."
             exit 1
           fi
           protected=(); other=()
