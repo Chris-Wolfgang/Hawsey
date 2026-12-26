@@ -83,11 +83,10 @@ jobs:
             # testName + outcome for every result, sorted; durations and machine names dropped.
             "$(command -v python3 || command -v python)" - results/results.trx <<'PY'
           import sys, xml.etree.ElementTree as ET
-          ns = {"t": "http://microsoft.com/schemas/VisualStudio/TeamTest/2010"}
           root = ET.parse(sys.argv[1]).getroot()
           rows = []
-          for r in root.iterfind(".//t:UnitTestResult", ns):
-              msg = r.find("t:Output/t:ErrorInfo/t:Message", ns)
+          for r in root.iterfind(".//{*}UnitTestResult"):
+              msg = r.find("{*}Output/{*}ErrorInfo/{*}Message")
               rows.append(f'{r.get("testName")}\t{r.get("outcome")}\t{(msg.text or "").strip() if msg is not None else ""}')
           print("\n".join(sorted(rows)))
           PY

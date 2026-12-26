@@ -336,38 +336,43 @@ if (-not $SkipSecurity) {
     # "No security issues found". Any failure to run is now a failure.
     $devskimRan = $false
     if (Restore-LocalTools) {
-        dotnet devskim analyze `
-            --source-code . `
-            --file-format text `
-            --output-file devskim-results.txt `
+        # The same two scans as pr.yaml, which explains the exclusions.
+        $skip = '**/.git/**,**/bin/**,**/obj/**,**/api/**,**/CoverageReport/**,**/TestResults/**,**/url-license-mappings.json'
+        $support = '**/tests/**,**/examples/**,**/benchmarks/**'
+        Remove-Item devskim-shipped.txt, devskim-support.txt -ErrorAction SilentlyContinue
+        dotnet devskim analyze --source-code . --file-format text `
+            --output-file devskim-shipped.txt `
             --ignore-rule-ids DS176209 `
-            --ignore-globs "**/api/**,**/CoverageReport/**,**/TestResults/**"
-        # Mirror pr.yaml, where a non-zero exit fails the DevSkim step.
+            --ignore-globs "$skip,$support"
         $devskimExit = $LASTEXITCODE
-        $devskimRan = ($devskimExit -eq 0)
+        if ($devskimExit -eq 0) {
+            dotnet devskim analyze --source-code . --file-format text `
+                --output-file devskim-support.txt `
+                --ignore-rule-ids 'DS176209,DS148264' `
+                --include-globs $support `
+                --ignore-globs $skip
+            $devskimExit = $LASTEXITCODE
+        }
+        # A scan that wrote no file checked nothing, so that is a failure too.
+        $devskimRan = $devskimExit -eq 0 -and (Test-Path devskim-shipped.txt) -and (Test-Path devskim-support.txt)
     }
 
+    $results = @('devskim-shipped.txt', 'devskim-support.txt') | Where-Object { Test-Path $_ } |
+        ForEach-Object { Get-Content $_ } | Where-Object { $_.Trim() }
+    $results | Out-Host
     if (-not $devskimRan) {
-        if (Test-Path "devskim-results.txt") { Get-Content "devskim-results.txt" -Raw | Write-Host }
         Write-Fail "DevSkim did not complete successfully (exit code $devskimExit)"
         $failed += "DevSkim"
-        Remove-Item "devskim-results.txt" -ErrorAction SilentlyContinue
     }
-    elseif (Test-Path "devskim-results.txt") {
-        $results = Get-Content "devskim-results.txt" -Raw
-        if ($results -and $results -match '(?i)(error|critical|high)') {
-            Write-Host $results
-            Write-Fail "DevSkim found security issues"
-            $failed += "DevSkim"
-        }
-        else {
-            Write-Pass "No critical security issues found"
-        }
-        Remove-Item "devskim-results.txt" -ErrorAction SilentlyContinue
+    elseif ($results) {
+        # Any finding fails, whatever its severity, as in pr.yaml.
+        Write-Fail "DevSkim reported findings"
+        $failed += "DevSkim"
     }
     else {
-        Write-Pass "No security issues found"
+        Write-Pass "DevSkim found nothing"
     }
+    Remove-Item devskim-shipped.txt, devskim-support.txt -ErrorAction SilentlyContinue
 }
 
 # ============================================================================
