@@ -129,13 +129,13 @@ Only the repo name is interpolated via `$repoName` / `$title`. No `{{TITLE}}` / 
 ## How it gets to gh-pages
 
 `docfx.yaml` is **not** triggered directly by `push` or by pushing a
-tag — it has only `workflow_call` (invoked by `release.yaml` after a
-GitHub Release is published) and `workflow_dispatch` (manual). Two
+tag — it has only `workflow_call` (invoked by `release.yaml`, which runs on
+a `v*` tag push) and `workflow_dispatch` (manual). Two
 paths reach it:
 
 ```
-Path 1 — normal: a GitHub Release is published
-  └─ release.yaml fires (on `release: types: [published]`)
+Path 1 — normal: a `vX.Y.Z` tag is pushed
+  └─ release.yaml fires (on `push: tags: ['v*']`)
        └─ release.yaml → calls docfx.yaml as a reusable workflow
             └─ docfx.yaml runs the deploy steps below
 
@@ -161,8 +161,8 @@ The deploy steps that docfx.yaml runs in both cases:
 ```
 
 A plain `git push` to `main` does **not** redeploy the docs — the
-gh-pages content updates only via Path 1 (publishing a GitHub
-Release) or Path 2 (manually running `docfx.yaml` from the Actions
+gh-pages content updates only via Path 1 (pushing a version
+tag) or Path 2 (manually running `docfx.yaml` from the Actions
 tab).
 
 `deploy_as_latest` defaults to true. The escape hatch is for the
