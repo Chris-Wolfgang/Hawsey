@@ -1,3 +1,4 @@
+using System.Reflection;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
@@ -740,11 +741,25 @@ public sealed class IndexTests : BunitContext
 
         var renders = page.RenderCount;
 
+        Assert.NotNull(StateChangedHandlers(session));
+
         await DisposeComponentsAsync();
         session.StartNewGame();
 
         Assert.Equal(renders, page.RenderCount);
+
+        // The renderer ignores a disposed page's redraws, so the count above can't show a
+        // handler left behind. The session outlives the page and would keep it alive.
+        Assert.Null(StateChangedHandlers(session));
     }
+
+
+
+    /// <summary>The session's <see cref="GameSession.StateChanged"/> subscribers, or null when it has none.</summary>
+    private static Delegate? StateChangedHandlers(GameSession session) =>
+        (Delegate?)typeof(GameSession)
+            .GetField(nameof(GameSession.StateChanged), BindingFlags.Instance | BindingFlags.NonPublic)!
+            .GetValue(session);
 
 
     private int FocusCalls() =>
