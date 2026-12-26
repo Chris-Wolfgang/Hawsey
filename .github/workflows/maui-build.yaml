@@ -56,7 +56,7 @@ jobs:
             os: windows-latest
             frameworks: net10.0-windows10.0.19041.0
           - name: iOS + Mac Catalyst (macOS)
-            os: macos-latest
+            os: xcode-27  # macos-latest has no Xcode 27
             frameworks: net10.0-ios net10.0-maccatalyst
     steps:
       - name: Checkout code
@@ -81,7 +81,9 @@ jobs:
         if: steps.maui.outputs.present == 'true'
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73  # v6.1.0
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: |
+            10.0.x
+            11.0.x
 
       # The project's TargetFrameworks depend on the OS (android everywhere, plus
       # windows on Windows and ios / maccatalyst on macOS), and restore evaluates all
@@ -91,16 +93,16 @@ jobs:
         shell: bash
         run: dotnet workload restore "$PROJECT"
 
-      # The .NET 11 SDK's workload set carries .NET for iOS 26.0.11017 for the net10.0
-      # TFMs, which requires Xcode 26.0; the image's default Xcode is 26.6 (#1182).
-      # Select the real 26.0 app: Xcode_26.0.app is a symlink, and xcode-select on a
-      # symlink breaks xcrun's SDK lookup. When the workload moves to a newer Xcode,
-      # its own check fails the build with "requires Xcode X"; update the version here.
-      - name: Select Xcode 26.0
+      # The workload set installed above carries .NET for iOS 27.3 for the net10.0 TFMs,
+      # which requires Xcode 27.3; the image's default Xcode is 27.1. Select the real app:
+      # Xcode_27.3.app is a symlink, and xcode-select on a symlink breaks xcrun's SDK
+      # lookup. When the workload moves to a newer Xcode, its own check fails the build
+      # with "requires Xcode X"; update the version here.
+      - name: Select Xcode 27.3
         if: steps.maui.outputs.present == 'true' && runner.os == 'macOS'
         shell: bash
         run: |
-          xcode=$(realpath /Applications/Xcode_26.0.app)
+          xcode=$(realpath /Applications/Xcode_27.3.app)
           sudo xcode-select -s "$xcode"
           xcodebuild -version
 
