@@ -11,8 +11,9 @@ tagged source compiles to. This guide covers:
 ## What is reproducible, and what isn't
 
 - **The assemblies and symbols are reproducible:**
-  `lib/netstandard2.0/Wolfgang.Hawsey.Engine.dll` and
-  `lib/net10.0/Wolfgang.Hawsey.Engine.dll`, and their `.pdb` files. CI builds are
+  `lib/netstandard2.0/Wolfgang.Hawsey.Engine.dll`,
+  `lib/net10.0/Wolfgang.Hawsey.Engine.dll` and
+  `lib/net11.0/Wolfgang.Hawsey.Engine.dll` (from 0.2.0), and their `.pdb` files. CI builds are
   deterministic (`Deterministic` plus `ContinuousIntegrationBuild`, which also
   normalises source paths to `/_/`). Two independent clones of the same commit at
   different paths produce identical DLLs and PDBs. CI checks this on every pull
@@ -49,12 +50,13 @@ called `manifest.json`:
   "package": "Wolfgang.Hawsey.Engine",
   "version": "0.2.0",
   "commit": "<40-char commit SHA the tag points at>",
-  "sdk": "10.0.400",
+  "sdk": "11.0.100",
   "os": "windows",
   "copyright": "Copyright (c) 2026 Chris Wolfgang",
   "assemblies": {
-    "lib/netstandard2.0/Wolfgang.Hawsey.Engine.dll": "<sha256>",
-    "lib/net10.0/Wolfgang.Hawsey.Engine.dll": "<sha256>"
+    "lib/net10.0/Wolfgang.Hawsey.Engine.dll": "<sha256>",
+    "lib/net11.0/Wolfgang.Hawsey.Engine.dll": "<sha256>",
+    "lib/netstandard2.0/Wolfgang.Hawsey.Engine.dll": "<sha256>"
   }
 }
 ```
@@ -73,8 +75,12 @@ From the first release built with #1113, the release also attaches
 ```text
 <sha256>  Wolfgang.Hawsey.Engine.0.2.0.nupkg
 <sha256>  Wolfgang.Hawsey.Engine.0.2.0.nupkg/lib/net10.0/Wolfgang.Hawsey.Engine.dll
+<sha256>  Wolfgang.Hawsey.Engine.0.2.0.nupkg/lib/net11.0/Wolfgang.Hawsey.Engine.dll
+<sha256>  Wolfgang.Hawsey.Engine.0.2.0.nupkg/lib/netstandard2.0/Wolfgang.Hawsey.Engine.dll
 <sha256>  Wolfgang.Hawsey.Engine.0.2.0.snupkg
 <sha256>  Wolfgang.Hawsey.Engine.0.2.0.snupkg/lib/net10.0/Wolfgang.Hawsey.Engine.pdb
+<sha256>  Wolfgang.Hawsey.Engine.0.2.0.snupkg/lib/net11.0/Wolfgang.Hawsey.Engine.pdb
+<sha256>  Wolfgang.Hawsey.Engine.0.2.0.snupkg/lib/netstandard2.0/Wolfgang.Hawsey.Engine.pdb
 ```
 
 Its DLL lines carry the same hashes as the manifest's `assemblies`; its PDB lines
@@ -124,7 +130,8 @@ CI=true dotnet build src/Wolfgang.Hawsey.Engine -c Release \
   -p:Copyright="<copyright from the manifest>"
 
 sha256sum src/Wolfgang.Hawsey.Engine/bin/Release/netstandard2.0/Wolfgang.Hawsey.Engine.dll \
-          src/Wolfgang.Hawsey.Engine/bin/Release/net10.0/Wolfgang.Hawsey.Engine.dll
+          src/Wolfgang.Hawsey.Engine/bin/Release/net10.0/Wolfgang.Hawsey.Engine.dll \
+          src/Wolfgang.Hawsey.Engine/bin/Release/net11.0/Wolfgang.Hawsey.Engine.dll
 ```
 
 On Windows (PowerShell) the install step is:
@@ -152,7 +159,9 @@ line for its entry:
 
 ```bash
 grep -E 'pkg$' SHA256SUMS.txt | sha256sum -c      # the .nupkg and .snupkg you downloaded
-for tfm in netstandard2.0 net10.0; do
+# Every target framework in the package, so a new one is never skipped.
+for dir in published/lib/*/; do
+  tfm=$(basename "$dir")
   for ext in dll pdb; do
     pkg=$([ "$ext" = dll ] && echo nupkg || echo snupkg)
     want=$(grep " Wolfgang.Hawsey.Engine.0.2.0.$pkg/lib/$tfm/Wolfgang.Hawsey.Engine.$ext\$" SHA256SUMS.txt | cut -d' ' -f1)
