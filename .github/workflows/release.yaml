@@ -243,7 +243,7 @@ jobs:
                   --configuration Release `
                   --no-build `
                   --no-restore `
-                  --collect:"XPlat Code Coverage" `
+                  --collect:"XPlat Code Coverage" --settings coverlet.runsettings `
                   --results-directory "./TestResults" `
                   --logger "console;verbosity=minimal" 2>&1 | Tee-Object -FilePath $testLog
 
@@ -265,7 +265,7 @@ jobs:
                   --framework $fw `
                   --no-build `
                   --no-restore `
-                  --collect:"XPlat Code Coverage" `
+                  --collect:"XPlat Code Coverage" --settings coverlet.runsettings `
                   --results-directory "./TestResults" `
                   --logger "console;verbosity=minimal" 2>&1 | Tee-Object -FilePath $testLog
               } else {
