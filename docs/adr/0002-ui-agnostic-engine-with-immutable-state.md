@@ -10,6 +10,9 @@
 > was removed (#863). `Hands` and `CompletedTricks` are still exposed as mutable
 > collection types, so the rest of this record stands.
 
+> **Update (2026-12-26):** the engine also targets `net11.0`, since 0.2.0 (#1121).
+> The rest of *Decision* is unchanged.
+
 ## Context
 
 Hawsey has, or plans, several front ends: a MAUI XAML app, plus (on
