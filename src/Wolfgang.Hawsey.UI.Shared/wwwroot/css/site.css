@@ -27,6 +27,7 @@ html, body {
     display: block;
     width: 100vw;
     height: 100vh;
+    height: 100dvh; /* without the part a phone browser's address bar covers */
 }
 
 .table {
@@ -260,7 +261,6 @@ html, body {
     user-select: none;
 }
 .hand .card:first-child { margin-left: 0; }
-.hand .card:hover { transform: translateY(-12px); }
 .hand .card.red { color: #c0202a; }
 
 .hand .card .rank {
@@ -280,8 +280,10 @@ html, body {
 .hand .card:nth-child(odd)  { transform: translateY(2px); }
 .hand .card:nth-child(even) { transform: translateY(-2px); }
 
+/* After the stagger above, which has the same specificity as a plain :hover rule. */
+.hand .card:not(.disabled):hover { transform: translateY(-12px); }
+
 .hand .card.disabled { cursor: default; opacity: 0.55; }
-.hand .card.disabled:hover { transform: none; }
 .hand .card.playable { box-shadow: 0 0 0 2px #6cf06c, var(--card-shadow); }
 .hand .card.selected-discard {
     box-shadow: 0 0 0 3px var(--them-red), var(--card-shadow);
@@ -528,6 +530,125 @@ html, body {
 .modal-card.round-summary .rs-grid .them { color: var(--them-red); font-weight: 700; }
 .modal-card.round-summary .rs-grid .pos { color: #6cf06c; }
 .modal-card.round-summary .rs-grid .neg { color: var(--them-red); }
+
+/* ─── Phones ─────────────────────────────────────────────────── */
+/* Narrow (a phone upright) or short (a phone on its side): everything shrinks so the
+   whole hand and the trick stay on screen. Nothing scrolls, so nothing may overflow. */
+@media (max-width: 760px), (max-height: 600px) {
+    .table { border-width: 4px; }
+    .trump-corner { display: none; }
+
+    .panel { padding: 0.2rem 0.5rem; font-size: 0.75rem; }
+    .panel.tricks, .panel.score { top: 0.25rem; min-width: 0; }
+    .panel.tricks { left: 0.25rem; }
+    .panel.score { right: 0.25rem; }
+    .panel .label { font-size: 0.65rem; margin-bottom: 0.1rem; }
+    .panel .heading { font-size: 0.65rem; }
+    .panel .value { font-size: 1.1rem; }
+    .panel.tricks .trump { margin-top: 0.1rem; font-size: 0.7rem; }
+
+    /* The other players' face-down cards are decoration; their nameplates stay. */
+    .opponent-hand { display: none; }
+    .seat .avatar { display: none; }
+    .seat .nameplate {
+        min-width: 0;
+        padding: 0.15rem 0.5rem;
+        border-radius: 10px;
+        font-size: 0.65rem;
+        text-align: center;
+    }
+    .seat.left, .seat.right { max-width: 76px; }
+    .seat.left { left: 0.2rem; }
+    .seat.right { right: 0.2rem; }
+    .seat.partner { top: 6rem; }
+    .seat.you { bottom: 8.8rem; }
+
+    .seat .dealer-puck { width: 24px; height: 24px; font-size: 0.7rem; }
+    .seat .bid-badge { padding: 0.1rem 0.45rem; font-size: 0.7rem; }
+    .seat.left .dealer-puck, .seat.right .dealer-puck {
+        top: -28px; right: auto; left: 50%; transform: translateX(-50%);
+    }
+    .seat.left .bid-badge, .seat.right .bid-badge {
+        top: calc(100% + 4px); right: auto; left: 50%; transform: translateX(-50%);
+    }
+    .seat.partner .dealer-puck, .seat.you .dealer-puck {
+        top: 50%; bottom: auto; left: -30px; transform: translateY(-50%);
+    }
+    .seat.partner .bid-badge, .seat.you .bid-badge {
+        top: 50%; bottom: auto; left: calc(100% + 6px); transform: translateY(-50%);
+    }
+
+    .trick-area {
+        grid-template-columns: 58px 90px 58px;
+        grid-template-rows: repeat(3, 80px);
+        gap: 0.3rem;
+    }
+    .trick-slot { width: 58px; height: 80px; }
+    .trick-card { width: 54px; height: 76px; padding: 2px 4px; }
+    .trick-card .rank { font-size: 1.05rem; }
+    .trick-card .suit { font-size: 2rem; }
+    .trick-info { min-width: 0; width: 90px; padding: 0.2rem; }
+    .trick-info .heading { font-size: 0.6rem; }
+    .trick-info .led, .trick-info .winner-label { font-size: 0.65rem; margin-top: 0.1rem; }
+    .trick-info .winner-card { font-size: 0.9rem; }
+
+    /* The overlap grows until twelve cards fit the width. */
+    .hand {
+        left: 0.25rem;
+        right: 0.25rem;
+        bottom: 3.2rem;
+        height: 84px;
+        transform: none;
+        justify-content: center;
+    }
+    .hand .card {
+        flex: none;
+        width: 56px;
+        height: 80px;
+        margin-left: min(calc((100vw - 76px) / 11 - 56px), -14px);
+        padding: 2px 4px;
+    }
+    .hand .card .rank { font-size: 1.1rem; }
+    .hand .card .suit { font-size: 1.9rem; }
+
+    .controls { bottom: 0.3rem; gap: 0.3rem; }
+    .controls.left { left: 0.3rem; }
+    .btn { padding: 0.45rem 0.6rem; font-size: 0.8rem; }
+    .statusbar {
+        bottom: 0.3rem;
+        left: auto;
+        right: 0.3rem;
+        max-width: calc(100vw - 225px);
+        transform: none;
+        padding: 0.4rem 0.7rem;
+        font-size: 0.75rem;
+        text-align: center;
+    }
+
+    .ai-log { left: 0.3rem; bottom: 3rem; width: min(380px, calc(100vw - 1.2rem)); }
+
+    .modal-card, .modal-card.round-summary {
+        min-width: 0;
+        max-width: calc(100vw - 1.5rem);
+        max-height: 100%;
+        overflow-y: auto;
+        padding: 0.8rem 1rem;
+    }
+    .modal-card h2 { margin-bottom: 0.5rem; font-size: 1.1rem; }
+    .modal-sub { margin-bottom: 0.5rem; }
+    .modal-backdrop.bid-mode { padding-top: 6rem; }
+}
+
+/* On its side a phone has width to spare and no height: the partner sits between the
+   panels, and the human beside the trick instead of below it. */
+@media (max-height: 600px) {
+    .seat.partner { top: 0.25rem; left: 30%; }
+    .seat.you { bottom: 8.8rem; left: 22%; }
+    .trick-area { top: 2rem; grid-template-rows: repeat(3, 66px); gap: 0.2rem; transform: translateX(-50%); }
+    .trick-slot { width: 48px; height: 66px; }
+    .trick-card { width: 44px; height: 62px; }
+    .modal-backdrop.bid-mode { padding-top: 0.25rem; }
+}
 
 /* ─── Accessibility ──────────────────────────────────────────── */
 /* A visible keyboard focus ring on every control, the hand's cards included. */

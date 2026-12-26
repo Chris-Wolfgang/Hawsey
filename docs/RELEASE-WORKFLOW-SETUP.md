@@ -4,14 +4,16 @@ This guide explains how this repository's `release.yaml` workflow is configured 
 
 ## Overview
 
-The release workflow triggers when you **publish a GitHub Release**. It:
-- ✅ Checks that the release tag matches a `<Version>` in a `src/` csproj
+The release workflow runs when you **push a version tag** (`vX.Y.Z`). It creates the GitHub Release itself, so never click **Publish release** in the UI. It:
+- ✅ Checks that every packed `src/` project has the tag's version
 - ✅ Tests all target frameworks per test project on Windows
 - ✅ Enforces line coverage: 95% for `src/` assemblies, 100% for test assemblies
 - ✅ Packs the NuGet packages and smoke-tests installing them
 - ✅ Verifies the documentation builds
 - ✅ Attests build provenance and publishes to NuGet.org through Trusted Publishing
-- ✅ Deploys the documentation and attaches the packages, SBOMs, reproducible-build manifests and coverage report to the GitHub Release
+- ✅ Deploys the documentation
+- ✅ Builds the web app (deployed to `/play/`), the Android APK and the Windows zip through `release-apps.yaml`
+- ✅ Attaches the packages, SBOMs, reproducible-build manifests, coverage report and apps to a **draft** GitHub Release, then publishes it
 
 ## Required Configuration
 
@@ -24,6 +26,16 @@ For this to work, nuget.org needs a **Trusted Publishing policy** for this repos
 1. Sign in to nuget.org as the package owner (`Chris-Wolfgang`, the `user` passed to `NuGet/login`).
 2. Open **Trusted Publishing** from the account menu and add a policy.
 3. Set the repository owner to `Chris-Wolfgang`, the repository to `Hawsey`, and the workflow file to `release.yaml`.
+
+### Immutable Releases
+
+**Location:** Settings → General → Releases → **Enable release immutability**
+
+A published release and its assets can then no longer be changed. The workflow supports this because it attaches everything before it publishes. With the setting off it still works, and the last step warns that the release is not immutable.
+
+### Android Signing
+
+`release-apps.yaml` signs the APK with the `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD` repository secrets. Without them the app build fails and the release stays a draft.
 
 ### Branch Protection
 
@@ -48,10 +60,11 @@ This repository does not carry the template's `Setup-BranchRuleset.ps1`; the `ma
 ## Workflow Jobs
 
 ```
-Trigger: published GitHub Release
+Trigger: a pushed v* tag
   │
   ├─ validate-release (Windows)
-  │    • Check the tag matches a src/ csproj <Version>
+  │    • Refuse a release that was already published in the UI
+  │    • Check every packed project has the tag's version
   │    • Build, test every framework, collect coverage
   │    • Enforce the coverage thresholds; upload the coverage report
   │
@@ -69,8 +82,12 @@ Trigger: published GitHub Release
   ├─ trigger-docs                         needs: validate-release
   │    • Calls docfx.yaml to build and deploy the docs to GitHub Pages
   │
-  └─ update-release-artifacts             needs: validate-release, pack-and-validate, publish-nuget
-       • Attach packages, SBOMs, manifests and the coverage report to the release
+  ├─ apps                                 needs: validate-release
+  │    • Calls release-apps.yaml: web app to /play/, Android APK, Windows zip
+  │
+  └─ update-release-artifacts             needs: validate-release, pack-and-validate, publish-nuget, apps
+       • Attach packages, SBOMs, manifests, the coverage report and the apps to a draft release
+       • Publish the release
 ```
 
 ## Before a Release
@@ -84,26 +101,40 @@ Trigger: published GitHub Release
 - [ ] Local tests pass: `dotnet test --configuration Release`
 
 **Create the release:**
-1. Go to the repository's **Releases** page
-2. Click **"Draft a new release"**
-3. Create the version tag (e.g., `v0.1.0`) targeting `main`
-4. Add a title and release notes
-5. Click **"Publish release"**
+1. Optional, to write your own notes: on the **Releases** page click **"Draft a new release"**, type the new tag (e.g., `v0.1.0`) targeting `main`, add the title and notes, and click **"Save draft"**. The workflow finds the draft by its tag and adds the generated notes below yours.
+2. Push the tag:
+
+   ```bash
+   git fetch origin
+   git tag v0.1.0 origin/main
+   git push origin v0.1.0
+   ```
+
+Do **not** click **"Publish release"**. The workflow refuses a release that is already published, because its assets could no longer be attached. A tag with a `-` in it (`v0.2.0-rc.1`) becomes a prerelease.
 
 **After the workflow completes:**
 - [ ] The package appears on NuGet.org
 - [ ] The docs are live under `versions/<tag>/` and `versions/latest/`
-- [ ] The release has the packages, `*.bom.json`, `*.reproducible-build-manifest.json` and `release-coverage.zip` attached
+- [ ] The release is published and has the packages, `*.bom.json`, `*.reproducible-build-manifest.json`, `SHA256SUMS.txt`, the provenance bundle, `release-coverage.zip`, `Hawsey-android.apk` and the Windows zip attached
+- [ ] `gh release view vX.Y.Z --json isImmutable` shows `true` (once immutable releases are enabled)
 
 ## Troubleshooting
 
-### "Release tag ... does not match any src csproj version"
+### "Release tag ... does not match"
 
-Bump the csproj `<Version>` or correct the release tag, then re-run the workflow.
+The message names each packed project whose `<Version>` differs from the tag. Nothing was published yet: delete the tag, fix the version on `main`, and push the tag again.
+
+### "Release ... was published directly in the GitHub UI"
+
+Delete the release and its tag, then push the tag again. To keep hand-written notes, save them as a draft first.
+
+### The release is still a draft
+
+A job failed before the last step. Fix the cause and re-run the failed jobs from the Actions tab; the workflow reuses the draft.
 
 ### NuGet login or push fails
 
-Check that the Trusted Publishing policy on nuget.org names this repository and `release.yaml`, and that the package owner matches the `user` in the `NuGet/login` step. Re-run the failed jobs from the Actions tab; do not re-publish the release.
+Check that the Trusted Publishing policy on nuget.org names this repository and `release.yaml`, and that the package owner matches the `user` in the `NuGet/login` step. Re-run the failed jobs from the Actions tab.
 
 ### Tests fail on a specific framework
 

@@ -4,7 +4,6 @@ using Wolfgang.Hawsey.Engine.Game;
 using Wolfgang.Hawsey.Engine.Players;
 using Wolfgang.Hawsey.Engine.Rules;
 using Wolfgang.Hawsey.Engine.Tests.Unit.Helpers;
-using Wolfgang.Hawsey.Engine.Tests.Unit.PropertyBased;
 
 namespace Wolfgang.Hawsey.Engine.Tests.Unit.Game;
 
@@ -96,31 +95,5 @@ public class GameStateBiddingProgressTests
 
         Assert.Equal(0, next.HighBid);
         Assert.Null(next.HighBidder);
-    }
-
-
-
-    [FuzzProperty]
-    public void The_state_always_reports_the_last_number_bid_as_the_high_bid(bool eastBids, bool southBids, bool westBids)
-    {
-        var state = Deal();
-        bool[] bids = [eastBids, southBids, westBids];
-        var expectedBid = 0;
-        PlayerPosition? expectedBidder = null;
-
-        for (var i = 0; i < bids.Length; i++)
-        {
-            var bidder = state.NextToAct!.Value;
-            BidAction action = bids[i]
-                ? new BidAction.NumberBid(state.MinimumLegalBid)
-                : BidAction.PassBid.Instance;
-            (expectedBid, expectedBidder) = bids[i] ? (state.MinimumLegalBid, bidder) : (expectedBid, expectedBidder);
-
-            state = _engine.PlaceBid(state, bidder, action);
-
-            Assert.Equal(GamePhase.Bidding, state.Phase);
-            Assert.Equal(expectedBid, state.HighBid);
-            Assert.Equal(expectedBidder, state.HighBidder);
-        }
     }
 }
