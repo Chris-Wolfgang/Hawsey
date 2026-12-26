@@ -500,7 +500,7 @@ public sealed class IndexTests : BunitContext
 
 
     [Fact]
-    public void Drop_when_a_card_is_dragged_right_inserts_it_before_the_target()
+    public void Drop_when_a_card_is_dragged_right_takes_the_targets_place()
     {
         UseSession();
         var page = Render<IndexPage>();
@@ -518,10 +518,32 @@ public sealed class IndexTests : BunitContext
 
         var after = HandText(page);
 
-        Assert.Equal(before[0], after[2]);
+        Assert.Equal(before[0], after[3]);
         Assert.Equal(before[1], after[0]);
-        Assert.Equal(before[3], after[3]);
+        Assert.Equal(before[3], after[2]);
         Assert.Empty(page.FindAll(".hand .card.dragging"));
+    }
+
+
+
+    [Theory]
+    [InlineData(1, "its right-hand neighbour")]
+    [InlineData(11, "the last card")]
+    public void A_card_dragged_from_the_left_end_lands_where_it_is_dropped(int dropOn, string target)
+    {
+        UseSession();
+        var page = Render<IndexPage>();
+
+        ClickButton(page, NewGame);
+
+        var before = HandText(page);
+
+        page.FindAll(".hand .card")[0].DragStart();
+        page.FindAll(".hand .card")[dropOn].Drop();
+
+        var expected = before.Skip(1).Take(dropOn).Append(before[0]).Concat(before.Skip(dropOn + 1));
+
+        Assert.True(expected.SequenceEqual(HandText(page), StringComparer.Ordinal), "Dropped on " + target);
     }
 
 
@@ -725,6 +747,50 @@ public sealed class IndexTests : BunitContext
         page.WaitForAssertion(() => Assert.Equal("Your turn to bid.", Status(page)), PacedTimeout);
 
         Assert.Single(page.FindAll(".bid-buttons"));
+    }
+
+
+
+    [Fact]
+    public async Task Status_says_what_the_other_players_are_doing_until_it_is_the_humans_turn()
+    {
+        UseSession
+        (
+            new ScriptedAi((_, player) => player == PlayerPosition.East ? new BidAction.NumberBid(7) : BidAction.PassBid.Instance),
+            paced: true
+        );
+        var page = Render<IndexPage>();
+
+        ClickButton(page, NewGame);
+        Assert.Equal("Bidding...", Status(page));
+        page.WaitForAssertion(() => Assert.Equal("Your turn to bid.", Status(page)), PacedTimeout);
+
+        // On the page's own thread, so a redraw from an AI move can't land between
+        // finding the button or card and clicking it.
+        await page.InvokeAsync(() => ClickButton(page, "Pass"));
+        page.WaitForAssertion(() => Assert.Equal("Choosing trump...", Status(page)), PacedTimeout);
+        page.WaitForAssertion(() => Assert.Equal("Waiting for the other players...", Status(page)), PacedTimeout);
+        page.WaitForAssertion(() => Assert.Equal("Your turn. Play a card.", Status(page)), PacedTimeout);
+
+        await page.InvokeAsync(() => page.FindAll(".hand .card.playable")[0].Click());
+        page.WaitForAssertion(() => Assert.Equal("Waiting for the other players...", Status(page)), PacedTimeout);
+    }
+
+
+
+    [Fact]
+    public void Status_says_an_opponent_is_exchanging_cards_during_their_Hawsey()
+    {
+        UseSession
+        (
+            new ScriptedAi((_, player) => player == PlayerPosition.East ? BidAction.HawseyBid.Instance : BidAction.PassBid.Instance),
+            paced: true
+        );
+        var page = Render<IndexPage>();
+
+        ClickButton(page, NewGame);
+
+        page.WaitForAssertion(() => Assert.Equal("Exchanging cards...", Status(page)), PacedTimeout);
     }
 
 
