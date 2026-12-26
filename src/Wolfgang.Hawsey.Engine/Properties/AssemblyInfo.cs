@@ -2,6 +2,10 @@ using System.Runtime.CompilerServices;
 
 [assembly: InternalsVisibleTo("Wolfgang.Hawsey.Engine.Tests.Unit")]
 
+// The Coyote tests seed each deal from Coyote's own generator, so a failing schedule
+// replays with the same cards.
+[assembly: InternalsVisibleTo("Wolfgang.Hawsey.Engine.Tests.Concurrency")]
+
 // The game page's bUnit tests use GameSession's internal constructor too (no AI pacing,
 // seeded deal).
 [assembly: InternalsVisibleTo("Wolfgang.Hawsey.UI.Shared.Tests.Unit")]

@@ -455,7 +455,7 @@ public class GameEngineTests
 
 
     [Fact]
-    public void PlayCard_when_a_whole_round_is_played_reaches_round_scoring()
+    public void RunGame_with_a_low_target_reaches_game_over()
     {
         var strategy = new TestPlayerStrategy(preferredTrump: Suit.Hearts);
         var runner = new GameRunner();
