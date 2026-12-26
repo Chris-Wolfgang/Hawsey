@@ -3,7 +3,9 @@ name: Release Apps
 # engine's NuGet package and the docs from the same event):
 #   - web:     the Blazor WebAssembly app, deployed to gh-pages under /play/
 #              (https://chris-wolfgang.github.io/Hawsey/play/)
-#   - android: a signed APK, attached to the Release
+#   - android: a signed APK, attached to the Release as Hawsey-android.apk, so
+#              https://github.com/Chris-Wolfgang/Hawsey/releases/latest/download/Hawsey-android.apk
+#              always serves the newest one
 #   - windows: a self-contained zip of the MAUI app, attached to the Release
 #
 # Versions come from the Release tag: v1.2.3 (or 1.2.3; a -suffix is dropped) sets
@@ -164,15 +166,31 @@ jobs:
         with:
           persist-credentials: false
 
+      # Until dev/maui merges into main, main has no MAUI project: skip the build with a
+      # notice instead of failing.
+      - name: Check for the MAUI app
+        id: maui
+        shell: bash
+        run: |
+          if [ -f "$MAUI_PROJECT" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::$MAUI_PROJECT is not in this tree yet (the app is on dev/maui), so there is nothing to build."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Setup .NET
-        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68  # v6.0.0
+        if: steps.maui.outputs.present == 'true'
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73  # v6.1.0
         with:
           dotnet-version: 10.0.x
 
       - name: Restore MAUI workloads
+        if: steps.maui.outputs.present == 'true'
         run: dotnet workload restore "$MAUI_PROJECT"
 
       - name: Decode the signing keystore
+        if: steps.maui.outputs.present == 'true'
         id: keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -190,6 +208,7 @@ jobs:
           echo "signed=true" >> "$GITHUB_OUTPUT"
 
       - name: Publish the APK
+        if: steps.maui.outputs.present == 'true'
         env:
           DISPLAY_VERSION: ${{ needs.version.outputs.display }}
           VERSION_CODE: ${{ needs.version.outputs.code }}
@@ -220,18 +239,22 @@ jobs:
           apk=$(find ./android-publish -name '*-Signed.apk' | head -1)
           [ -n "$apk" ] || { echo "::error::No signed APK was produced."; ls -R ./android-publish; exit 1; }
           mkdir -p ./android-out
-          cp "$apk" "./android-out/Hawsey-$DISPLAY_VERSION-android.apk"
+          # One fixed name, so releases/latest/download/Hawsey-android.apk always gets the
+          # newest release's APK. The version is on the Release itself.
+          cp "$apk" ./android-out/Hawsey-android.apk
           ls -l ./android-out
 
       - name: Upload the APK (dry run)
-        if: env.PUBLISH != 'true'
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        if: steps.maui.outputs.present == 'true' && env.PUBLISH != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
-          name: hawsey-android
-          path: ./android-out
+          # Unzipped: the artifact downloads as the .apk itself. With archive: false the
+          # artifact takes the file's name and `name` is ignored.
+          path: ./android-out/Hawsey-android.apk
+          archive: false
 
       - name: Attach the APK to the Release
-        if: env.PUBLISH == 'true'
+        if: steps.maui.outputs.present == 'true' && env.PUBLISH == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -249,12 +272,27 @@ jobs:
         with:
           persist-credentials: false
 
+      # Until dev/maui merges into main, main has no MAUI project: skip the build with a
+      # notice instead of failing.
+      - name: Check for the MAUI app
+        id: maui
+        shell: bash
+        run: |
+          if [ -f "$MAUI_PROJECT" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::$MAUI_PROJECT is not in this tree yet (the app is on dev/maui), so there is nothing to build."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Setup .NET
-        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68  # v6.0.0
+        if: steps.maui.outputs.present == 'true'
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73  # v6.1.0
         with:
           dotnet-version: 10.0.x
 
       - name: Restore MAUI workloads
+        if: steps.maui.outputs.present == 'true'
         shell: bash
         run: dotnet workload restore "$MAUI_PROJECT"
 
@@ -265,6 +303,7 @@ jobs:
       # Android TFM then asks for a Mono runtime pack for win-x64, which doesn't exist
       # (NU1102). This is the form the MAUI docs give for an unpackaged Windows publish.
       - name: Publish the Windows app
+        if: steps.maui.outputs.present == 'true'
         shell: pwsh
         env:
           DISPLAY_VERSION: ${{ needs.version.outputs.display }}
@@ -286,14 +325,14 @@ jobs:
           Get-ChildItem ./windows-out | Format-Table Name, Length
 
       - name: Upload the zip (dry run)
-        if: env.PUBLISH != 'true'
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        if: steps.maui.outputs.present == 'true' && env.PUBLISH != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: hawsey-windows
           path: ./windows-out
 
       - name: Attach the zip to the Release
-        if: env.PUBLISH == 'true'
+        if: steps.maui.outputs.present == 'true' && env.PUBLISH == 'true'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}

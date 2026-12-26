@@ -18,6 +18,10 @@ updates:
       # reference, so bump that one by hand.
       - dependency-name: "Microsoft.NET.Test.Sdk"
         versions: [">= 18.0.0"]
+      # The concurrency test project takes Microsoft.Coyote.Test's version from the
+      # microsoft.coyote.cli entry in .config/dotnet-tools.json, so the package always
+      # matches the CLI that rewrites against it. Bumping the tool bumps both.
+      - dependency-name: "Microsoft.Coyote.Test"
     labels:
       - "dependencies"
     groups:

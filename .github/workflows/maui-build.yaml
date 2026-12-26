@@ -58,21 +58,28 @@ jobs:
           - name: iOS + Mac Catalyst (macOS)
             os: macos-latest
             frameworks: net10.0-ios net10.0-maccatalyst
-            # Pinned workload set: 10.0.401 (2026-09-08) carries .NET for iOS 26.5.10318,
-            # which builds with the image's default Xcode 26.6. Set 10.0.401.1
-            # (2026-09-28) moved to iOS 27.0.10722, which requires Xcode 27.0, and the
-            # macos-26 image has no Xcode 27 yet, so every build failed with "requires
-            # Xcode 27.0". Remove this pin once the image's default Xcode is 27; the
-            # build then fails, or passes, with the latest set on its own.
-            workload-set: '10.0.401'
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
 
+      # Until dev/maui merges into main, main has no MAUI project: skip the build with a
+      # notice instead of failing.
+      - name: Check for the MAUI app
+        id: maui
+        shell: bash
+        run: |
+          if [ -f "$PROJECT" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::$PROJECT is not in this tree yet (the app is on dev/maui), so there is nothing to build."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Setup .NET
-        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68  # v6.0.0
+        if: steps.maui.outputs.present == 'true'
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73  # v6.1.0
         with:
           dotnet-version: 10.0.x
 
@@ -80,34 +87,36 @@ jobs:
       # windows on Windows and ios / maccatalyst on macOS), and restore evaluates all
       # of them, so let the SDK work out this OS's workloads from the project itself.
       - name: Restore MAUI workloads
+        if: steps.maui.outputs.present == 'true'
         shell: bash
-        env:
-          WORKLOAD_SET: ${{ matrix.workload-set }}
-        # No workload-set on an entry: the SDK's latest set. With one: that set exactly.
-        run: dotnet workload restore "$PROJECT" ${WORKLOAD_SET:+--version "$WORKLOAD_SET"}
+        run: dotnet workload restore "$PROJECT"
 
-      # Use the runner image's default Xcode. The image usually moves its default to
-      # the Xcode the current .NET iOS workload requires (26.6 alongside iOS workload
-      # 26.5.10318), and the workload's own check fails the build with a clear
-      # message ("requires Xcode X") when they drift apart - as they did on
-      # 2026-09-28, which is why the macOS entry pins its workload set above. Two earlier attempts
-      # to choose one here both went wrong: the Microsoft.iOS.* pack suffix is
-      # the iOS SDK level, not the Xcode version, and xcode-select on a symlink
-      # such as Xcode_26.6.0.app breaks xcrun's SDK lookup. This step only
-      # records which Xcode ran.
-      - name: Show the Xcode in use
-        if: runner.os == 'macOS'
+      # The .NET 11 SDK's workload set carries .NET for iOS 26.0.11017 for the net10.0
+      # TFMs, which requires Xcode 26.0; the image's default Xcode is 26.6 (#1182).
+      # Select the real 26.0 app: Xcode_26.0.app is a symlink, and xcode-select on a
+      # symlink breaks xcrun's SDK lookup. When the workload moves to a newer Xcode,
+      # its own check fails the build with "requires Xcode X"; update the version here.
+      - name: Select Xcode 26.0
+        if: steps.maui.outputs.present == 'true' && runner.os == 'macOS'
+        shell: bash
         run: |
-          xcode-select -p
+          xcode=$(realpath /Applications/Xcode_26.0.app)
+          sudo xcode-select -s "$xcode"
           xcodebuild -version
 
       - name: Build
+        if: steps.maui.outputs.present == 'true'
         shell: bash
         env:
           FRAMEWORKS: ${{ matrix.frameworks }}
         run: |
           for tfm in $FRAMEWORKS; do
             echo "::group::Build $tfm"
-            dotnet build "$PROJECT" -c Release -f "$tfm"
+            # Build-only: no code signing for the Apple TFMs. Signing adds nothing to a
+            # compile check and failed on the runner with "timestamps differ by 182
+            # seconds - check your system clock".
+            extra=()
+            case "$tfm" in *-ios|*-maccatalyst) extra=(-p:EnableCodeSigning=false) ;; esac
+            dotnet build "$PROJECT" -c Release -f "$tfm" "${extra[@]}"
             echo "::endgroup::"
           done
