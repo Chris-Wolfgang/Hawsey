@@ -109,7 +109,7 @@ public class CardComparerTests
 
 
     [Fact]
-    public void Compare_when_two_off_suit_cards_returns_zero_category()
+    public void Compare_orders_two_off_suit_cards_by_rank()
     {
         var comparer = new CardComparer(Suit.Hearts, Suit.Clubs);
 

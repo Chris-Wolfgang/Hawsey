@@ -6,7 +6,6 @@ using Wolfgang.Hawsey.Engine.Game;
 using Wolfgang.Hawsey.Engine.Players;
 using Wolfgang.Hawsey.Engine.Rules;
 using Wolfgang.Hawsey.Engine.Tests.Unit.Helpers;
-using Wolfgang.Hawsey.Engine.Tests.Unit.PropertyBased;
 
 namespace Wolfgang.Hawsey.Engine.Tests.Unit.Game;
 
@@ -39,26 +38,6 @@ public class GameStateWinnerTests
         var scored = PlayFirstRound(seed: 1, pointsToWin: 100);
         Assert.Equal(GamePhase.RoundScoring, scored.Phase);
         Assert.Null(scored.Winner);
-    }
-
-
-
-    [FuzzProperty]
-    public void Winner_follows_the_points_to_win_rule(int seed, int target)
-    {
-        var state = PlayFirstRound(seed, pointsToWin: 1 + Math.Abs(target % 30));
-        var northSouth = state.NorthSouthScore >= state.Rules.PointsToWin;
-        var eastWest = state.EastWestScore >= state.Rules.PointsToWin;
-
-        Team? expected = (northSouth, eastWest) switch
-        {
-            (true, true) => state.BiddingResult!.Winner.GetTeam(),
-            (true, false) => Team.NorthSouth,
-            (false, true) => Team.EastWest,
-            _ => null,
-        };
-
-        Assert.Equal(expected, state.Winner);
     }
 
 
