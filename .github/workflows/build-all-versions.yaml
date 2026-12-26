@@ -141,9 +141,19 @@ jobs:
 
               Write-Host "Running docfx metadata..."
               dotnet docfx metadata docfx_project/docfx.json 2>&1 | Out-Host
+              if ($LASTEXITCODE -ne 0) {
+                # A partial site must not replace the version already published.
+                Write-Host "::warning::docfx metadata failed for $version (exit $LASTEXITCODE) - its docs are left as published."
+                continue
+              }
 
               Write-Host "Running docfx build..."
               dotnet docfx build docfx_project/docfx.json 2>&1 | Out-Host
+              if ($LASTEXITCODE -ne 0) {
+                # A partial site must not replace the version already published.
+                Write-Host "::warning::docfx build failed for $version (exit $LASTEXITCODE) - its docs are left as published."
+                continue
+              }
 
               if (Test-Path 'docfx_project/_site') {
                 $dest = Join-Path $outDir 'versions' $version
