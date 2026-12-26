@@ -46,6 +46,14 @@ internal static class Program
                 Console.Error.WriteLine($"Game {seed}: ended in {state.Phase} at {state.NorthSouthScore}-{state.EastWestScore}.");
                 failures++;
             }
+
+            // One line per game, so the cross-platform differential compares what was
+            // played and scored, not only that the games finished.
+            Console.WriteLine
+            (
+                $"Game {seed}: North-South {state.NorthSouthScore}, East-West {state.EastWestScore}, "
+                    + $"won by {state.Winner}, {strategy.Rounds} rounds, cards {strategy.PlayedCardsHash:x8}"
+            );
         }
 
         // Not a game failure, so it is kept out of the games-completed count.
@@ -76,6 +84,19 @@ internal static class Program
 
 
 
+        /// <summary>Rounds played: trump is named once in each.</summary>
+        public int Rounds => _trumpCalls;
+
+
+
+        /// <summary>
+        /// FNV-1a hash of every card played, in order, with the player.
+        /// <see cref="HashCode"/> would differ from one process to the next.
+        /// </summary>
+        public uint PlayedCardsHash { get; private set; } = 2166136261;
+
+
+
         public BidAction DecideBid(GameState state, PlayerPosition player) =>
             northCallsHawsey && player == PlayerPosition.North
                 ? BidAction.HawseyBid.Instance
@@ -91,7 +112,17 @@ internal static class Program
 
 
 
-        public Card DecidePlay(GameState state, PlayerPosition player) => state.GetLegalPlays()[0];
+        public Card DecidePlay(GameState state, PlayerPosition player)
+        {
+            var card = state.GetLegalPlays()[0];
+
+            foreach (var letter in $"{player}:{card};")
+            {
+                PlayedCardsHash = unchecked((PlayedCardsHash ^ letter) * 16777619);
+            }
+
+            return card;
+        }
 
 
 
