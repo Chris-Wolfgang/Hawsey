@@ -183,7 +183,9 @@ jobs:
         if: steps.maui.outputs.present == 'true'
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73  # v6.1.0
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: |
+            10.0.x
+            11.0.x
 
       - name: Restore MAUI workloads
         if: steps.maui.outputs.present == 'true'
@@ -289,7 +291,9 @@ jobs:
         if: steps.maui.outputs.present == 'true'
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73  # v6.1.0
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: |
+            10.0.x
+            11.0.x
 
       - name: Restore MAUI workloads
         if: steps.maui.outputs.present == 'true'
