@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 
+[assembly: InternalsVisibleTo("Wolfgang.Hawsey.Engine.Tests.Concurrency")]
 [assembly: InternalsVisibleTo("Wolfgang.Hawsey.Engine.Tests.Unit")]
 
 // The game page's bUnit tests use GameSession's internal constructor too (no AI pacing,
