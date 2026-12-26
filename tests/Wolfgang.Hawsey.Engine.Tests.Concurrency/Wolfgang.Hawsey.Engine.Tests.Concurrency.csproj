@@ -20,7 +20,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.Coyote.Test" Version="1.7.11" />
+    <PackageReference Include="Microsoft.Coyote.Test" Version="1.8.0" />
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2">
       <PrivateAssets>all</PrivateAssets>
@@ -37,13 +37,27 @@
     <ProjectReference Include="..\..\src\Wolfgang.Hawsey.Engine\Wolfgang.Hawsey.Engine.csproj" />
   </ItemGroup>
 
+  <!-- Run the Coyote host built for this project's TargetFramework, not `dotnet coyote`.
+       From 1.8.0 the CLI ships net8.0, net10.0 and net11.0 hosts; `dotnet coyote` picks the
+       one for the SDK in global.json (11.0), and that host refuses to rewrite a net10.0
+       assembly because the result would carry .NET 11 runtime references. The version comes
+       from .config/dotnet-tools.json, so the tool manifest stays the one place it is set. -->
+  <PropertyGroup>
+    <CoyoteToolManifest>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../../.config/dotnet-tools.json'))</CoyoteToolManifest>
+    <CoyoteCliVersion>$([System.Text.RegularExpressions.Regex]::Match($(CoyoteToolManifest), '"microsoft\.coyote\.cli"\s*:\s*\{\s*"version"\s*:\s*"([^"]+)"').Groups[1].Value)</CoyoteCliVersion>
+  </PropertyGroup>
+
   <!-- Restore first: any job that builds the solution (tests, InspectCode, CodeQL,
        Stryker) reaches this target, and not all of them run `dotnet tool restore`.
        Restore is idempotent and near-instant once the tool is cached. -->
   <Target Name="CoyoteRewrite" AfterTargets="Build">
+    <PropertyGroup>
+      <CoyoteHost>$(NuGetPackageRoot)microsoft.coyote.cli/$(CoyoteCliVersion)/tools/$(TargetFramework)/any/coyote.dll</CoyoteHost>
+    </PropertyGroup>
     <Exec Command="dotnet tool restore" WorkingDirectory="$(MSBuildThisFileDirectory)" StandardOutputImportance="low" />
-    <Exec Command="dotnet coyote rewrite &quot;$(TargetDir)Wolfgang.Hawsey.Engine.dll&quot;" WorkingDirectory="$(MSBuildThisFileDirectory)" />
-    <Exec Command="dotnet coyote rewrite &quot;$(TargetPath)&quot;" WorkingDirectory="$(MSBuildThisFileDirectory)" />
+    <Error Condition="!Exists('$(CoyoteHost)')" Text="Coyote host not found at '$(CoyoteHost)'. Check the microsoft.coyote.cli version in .config/dotnet-tools.json ('$(CoyoteCliVersion)') and that it ships a $(TargetFramework) host." />
+    <Exec Command="dotnet exec &quot;$(CoyoteHost)&quot; rewrite &quot;$(TargetDir)Wolfgang.Hawsey.Engine.dll&quot;" WorkingDirectory="$(MSBuildThisFileDirectory)" />
+    <Exec Command="dotnet exec &quot;$(CoyoteHost)&quot; rewrite &quot;$(TargetPath)&quot;" WorkingDirectory="$(MSBuildThisFileDirectory)" />
   </Target>
 
 </Project>
