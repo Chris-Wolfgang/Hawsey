@@ -729,6 +729,50 @@ public sealed class IndexTests : BunitContext
 
 
     [Fact]
+    public async Task Status_says_what_the_other_players_are_doing_until_it_is_the_humans_turn()
+    {
+        UseSession
+        (
+            new ScriptedAi((_, player) => player == PlayerPosition.East ? new BidAction.NumberBid(7) : BidAction.PassBid.Instance),
+            paced: true
+        );
+        var page = Render<IndexPage>();
+
+        ClickButton(page, NewGame);
+        Assert.Equal("Bidding...", Status(page));
+        page.WaitForAssertion(() => Assert.Equal("Your turn to bid.", Status(page)), PacedTimeout);
+
+        // On the page's own thread, so a redraw from an AI move can't land between
+        // finding the button or card and clicking it.
+        await page.InvokeAsync(() => ClickButton(page, "Pass"));
+        page.WaitForAssertion(() => Assert.Equal("Choosing trump...", Status(page)), PacedTimeout);
+        page.WaitForAssertion(() => Assert.Equal("Waiting for the other players...", Status(page)), PacedTimeout);
+        page.WaitForAssertion(() => Assert.Equal("Your turn. Play a card.", Status(page)), PacedTimeout);
+
+        await page.InvokeAsync(() => page.FindAll(".hand .card.playable")[0].Click());
+        page.WaitForAssertion(() => Assert.Equal("Waiting for the other players...", Status(page)), PacedTimeout);
+    }
+
+
+
+    [Fact]
+    public void Status_says_an_opponent_is_exchanging_cards_during_their_Hawsey()
+    {
+        UseSession
+        (
+            new ScriptedAi((_, player) => player == PlayerPosition.East ? BidAction.HawseyBid.Instance : BidAction.PassBid.Instance),
+            paced: true
+        );
+        var page = Render<IndexPage>();
+
+        ClickButton(page, NewGame);
+
+        page.WaitForAssertion(() => Assert.Equal("Exchanging cards...", Status(page)), PacedTimeout);
+    }
+
+
+
+    [Fact]
     public async Task StateChanged_when_the_session_moves_on_redraws_until_the_page_is_disposed()
     {
         var session = UseSession();
