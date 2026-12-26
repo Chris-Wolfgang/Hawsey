@@ -1,4 +1,5 @@
 using System;
+using System.Threading.Tasks;
 using Wolfgang.Hawsey.Engine.Bidding;
 using Wolfgang.Hawsey.Engine.Cards;
 using Wolfgang.Hawsey.Engine.Game;
@@ -28,6 +29,24 @@ internal static class TestGameSessions
     /// </summary>
     public static GameSession Paced(int seed = 42, IPlayerStrategy? ai = null) =>
         new(aiPacing: true, randomFactory: () => new Random(seed), aiStrategy: ai ?? new PassingAi());
+
+
+
+    /// <summary>
+    /// Paced like the app, but each pause is only reported to <paramref name="onPause"/>,
+    /// in milliseconds, instead of waited for.
+    /// </summary>
+    public static GameSession RecordingPauses(Action<int> onPause, int seed = 42) =>
+        new
+        (
+            pause: milliseconds =>
+            {
+                onPause(milliseconds);
+                return Task.CompletedTask;
+            },
+            randomFactory: () => new Random(seed),
+            aiStrategy: new PassingAi()
+        );
 }
 
 
