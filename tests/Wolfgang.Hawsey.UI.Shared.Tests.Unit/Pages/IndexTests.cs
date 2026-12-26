@@ -448,17 +448,38 @@ public sealed class IndexTests : BunitContext
     [Fact]
     public void CardClick_when_a_legal_card_is_played_moves_it_to_the_table()
     {
-        UseSession();
+        // East wins the bid and leads, so a card is on the table when the human plays. (When
+        // the human wins a trick and is to lead, the session clears the table first.)
+        var session = UseSession
+        (
+            new ScriptedAi((_, player) => player == PlayerPosition.East ? new BidAction.NumberBid(7) : BidAction.PassBid.Instance)
+        );
         var page = Render<IndexPage>();
 
-        StartGameAndWinBid(page, "♠ Spades");
+        ClickButton(page, NewGame);
+        ClickButton(page, "Pass");
+
+        Assert.Single(page.FindAll(".trick-slot.east .trick-card"));
+        Assert.Equal("Led by Right", page.Find(".led").TextContent);
+        Assert.NotEqual("—", page.Find(".winner-card").TextContent);
+
+        var before = session.CurrentState!.Hands[PlayerPosition.South].ToList();
 
         page.FindAll(".hand .card.playable")[0].Click();
 
+        var played = before.ToList();
+
+        foreach (var card in session.CurrentState!.Hands[PlayerPosition.South])
+        {
+            played.Remove(card);
+        }
+
         Assert.Equal(11, page.FindAll(".hand .card").Count);
-        Assert.Single(page.FindAll(".trick-slot.south .trick-card"));
-        Assert.Contains("Led by", page.Find(".led").TextContent, StringComparison.Ordinal);
-        Assert.NotEqual("—", page.Find(".winner-card").TextContent);
+        Assert.Contains
+        (
+            session.CurrentState.CompletedTricks[0].Cards,
+            p => p.Player == PlayerPosition.South && p.Card == Assert.Single(played)
+        );
     }
 
 
