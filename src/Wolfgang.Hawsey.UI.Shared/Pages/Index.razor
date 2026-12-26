@@ -729,7 +729,28 @@
 
     // GameSession raises StateChanged from background continuations; hop to the
     // renderer's context.
-    private void OnStateChanged(object? sender, EventArgs e) => _ = InvokeAsync(StateHasChanged);
+    private void OnStateChanged(object? sender, EventArgs e) => _ = InvokeAsync(() =>
+    {
+        ShowWhatTheOthersAreDoing();
+        StateHasChanged();
+    });
+
+    /// <summary>
+    /// Keeps the status line current while the AI seats act. What the human must do is
+    /// set by <see cref="DriveLoopAsync"/>, once the AI seats have finished.
+    /// </summary>
+    private void ShowWhatTheOthersAreDoing()
+    {
+        _statusMessage = State switch
+        {
+            { Phase: GamePhase.HawseyExchange, HawseyBidder: PlayerPosition.South } => _statusMessage,
+            { Phase: GamePhase.HawseyExchange } => "Exchanging cards...",
+            null or { NextToAct: null or PlayerPosition.South } => _statusMessage,
+            { Phase: GamePhase.Bidding } => "Bidding...",
+            { Phase: GamePhase.TrumpSelection } => "Choosing trump...",
+            _ => "Waiting for the other players..."
+        };
+    }
 
     private async Task StartNewGameAsync()
     {
@@ -825,11 +846,6 @@
     /// </summary>
     private async Task DriveLoopAsync()
     {
-        if (Game.CurrentState?.Phase == GamePhase.Bidding)
-        {
-            _statusMessage = "Bidding...";
-        }
-
         switch (await Game.AdvanceAsync())
         {
             case WaitingFor.HumanBid:
