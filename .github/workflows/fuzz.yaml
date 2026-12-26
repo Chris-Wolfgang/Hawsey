@@ -68,6 +68,11 @@ jobs:
             --logger "trx;LogFileName=fuzz.trx" \
             --results-directory fuzz-results \
             2>&1 | tee fuzz-results/fuzz.log
+          # dotnet test exits 0 when it finds no tests at all, so require a non-zero total.
+          if grep -qE "No test (is available|matches)" fuzz-results/fuzz.log || ! grep -qiE "total( tests)?:[[:space:]]*[1-9][0-9]*" fuzz-results/fuzz.log; then
+            echo "::error::No property ran: the PropertyBased filter matched nothing."
+            exit 1
+          fi
 
       - name: Upload results
         if: always()
