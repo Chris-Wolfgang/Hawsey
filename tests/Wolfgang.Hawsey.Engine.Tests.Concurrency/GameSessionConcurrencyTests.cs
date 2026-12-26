@@ -1,9 +1,11 @@
 using Microsoft.Coyote;
+using Microsoft.Coyote.Random;
 using Microsoft.Coyote.SystematicTesting;
 using Wolfgang.Hawsey.Engine.Bidding;
 using Wolfgang.Hawsey.Engine.Cards;
 using Wolfgang.Hawsey.Engine.Game;
 using Wolfgang.Hawsey.Engine.Players;
+using Wolfgang.Hawsey.Engine.Strategy;
 
 namespace Wolfgang.Hawsey.Engine.Tests.Concurrency;
 
@@ -11,7 +13,9 @@ namespace Wolfgang.Hawsey.Engine.Tests.Concurrency;
 /// Coyote systematic tests: each scenario is run under many controlled task
 /// interleavings (every <c>Task.Delay</c> and <c>Task.Run</c> becomes a
 /// scheduling point), and any exception or failed assertion in any
-/// interleaving is a bug, reported with a reproducible schedule.
+/// interleaving is a bug. The failure message ends with the reproducible trace, which
+/// covers the deal as well as the schedule: to replay it, pass the trace to
+/// <c>Configuration.WithReproducibleTrace</c> with the same scenario.
 /// </summary>
 [Trait("Category", "Concurrency")]
 public class GameSessionConcurrencyTests
@@ -58,8 +62,47 @@ public class GameSessionConcurrencyTests
             (
                 engine.TestReport.NumOfFoundBugs == 0,
                 string.Join(Environment.NewLine, engine.TestReport.BugReports)
+                    + Environment.NewLine + "Reproducible trace:" + Environment.NewLine + engine.ReproducibleTrace
             );
         }
+    }
+
+
+
+    /// <summary>
+    /// A session paced like the app's, whose deals are seeded from Coyote's generator.
+    /// Coyote records those seeds in its trace, so replaying a trace deals the same cards.
+    /// </summary>
+    private static GameSession NewSession() => new
+    (
+        aiPacing: true,
+        randomFactory: () => new Random(Generator.Create().NextInteger(int.MaxValue)),
+        aiStrategy: new SimpleAiStrategy()
+    );
+
+
+
+    [Fact]
+    public void Replaying_a_reported_trace_deals_the_same_cards()
+    {
+        var deals = new List<string>();
+        Func<Task> alwaysFails = async () =>
+        {
+            var service = NewSession();
+            service.StartNewGame();
+            deals.Add(string.Join(",", service.CurrentState!.Hands[GameSession.HumanPosition]));
+            await service.AdvanceAiBiddingAsync();
+            throw new InvalidOperationException("Deliberate failure.");
+        };
+
+        using var first = TestingEngine.Create(Configuration.Create().WithTestingIterations(1), alwaysFails);
+        first.Run();
+        using var replay = TestingEngine.Create(Configuration.Create().WithReproducibleTrace(first.ReproducibleTrace), alwaysFails);
+        replay.Run();
+
+        Assert.Equal(1, first.TestReport.NumOfFoundBugs);
+        Assert.Equal(2, deals.Count);
+        Assert.Equal(deals[0], deals[1]);
     }
 
 
@@ -76,7 +119,7 @@ public class GameSessionConcurrencyTests
     /// </exception>
     private static async Task<GameSession> ReachHumanCardTurnAsync()
     {
-        var service = new GameSession();
+        var service = NewSession();
         service.StartNewGame();
 
         // Every line here runs on a passing run (the test assembly is held to 100% line
@@ -158,7 +201,7 @@ public class GameSessionConcurrencyTests
     {
         RunSystematicTest(async () =>
         {
-            var service = new GameSession();
+            var service = NewSession();
             service.StartNewGame();
 
             // Scenario: the first game's AI bidding loop is sleeping when New Game is
@@ -189,7 +232,7 @@ public class GameSessionConcurrencyTests
     {
         RunSystematicTest(async () =>
         {
-            var service = new GameSession();
+            var service = NewSession();
             var wrongTrickWinners = 0;
             var gameOverWinners = new List<Team>();
 
