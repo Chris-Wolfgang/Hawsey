@@ -1,5 +1,5 @@
 # Sequential PR validation workflow with coverage gating
-# Stage 1: Linux tests with 90% coverage requirement
+# Stage 1: Linux tests with the coverage gate (thresholds: CODECOV_MINIMUM and CODECOV_TEST_MINIMUM below)
 # Stage 2: Windows .NET (5.0-10.0) and .NET Framework (4.6.2-4.8.1) tests (only if Linux passes)
 # Stage 3: macOS tests (only if Stage 2 passes)
 #
@@ -461,8 +461,10 @@ jobs:
   # ============================================================================
   test-linux-core:
     name: "Stage 1: Linux Tests (.NET 5.0-10.0) + Coverage Gate"
-    # Pinned to 24.04: on ubuntu-latest (26.04) the netcoreapp3.1 test host finds no ICU it can
-    # load and aborts. Keep the pin until the netcoreapp3.1 slot is handled another way.
+    # Pinned to 24.04 because the netcoreapp3.1 test host found no ICU it could load on
+    # ubuntu-latest (26.04). That slot is gone, so the pin can go once a run on 26.04 passes.
+    # The .NET range in the name is out of date (11.0 runs too), but this is a required
+    # check: rename it only together with the ruleset.
     runs-on: ubuntu-24.04
     needs: detect-projects
     if: github.repository != 'Chris-Wolfgang/repo-template' && needs.detect-projects.outputs.has-projects == 'true'
@@ -594,7 +596,7 @@ jobs:
             # Evaluate first, filter second. A failed evaluation (broken csproj, missing SDK)
             # must fail the step. A single-TFM project sets <TargetFramework>, not
             # <TargetFrameworks>, so the first query legitimately prints nothing; grep -v then
-            # selects no lines and exits 1, which under this step's `bash -eo pipefail` would
+            # selects no lines and exits 1, which in a step that runs under pipefail would
             # kill the step before the <TargetFramework> fallback runs. The `|| true` therefore
             # covers only the text filter, never the msbuild call.
             if ! tfm_out=$(dotnet msbuild "$proj" -noLogo -getProperty:TargetFrameworks 2>"$RUNNER_TEMP/msbuild-eval.err"); then
@@ -702,7 +704,7 @@ jobs:
             # Evaluate first, filter second. A failed evaluation (broken csproj, missing SDK)
             # must fail the step. A single-TFM project sets <TargetFramework>, not
             # <TargetFrameworks>, so the first query legitimately prints nothing; grep -v then
-            # selects no lines and exits 1, which under this step's `bash -eo pipefail` would
+            # selects no lines and exits 1, which in a step that runs under pipefail would
             # kill the step before the <TargetFramework> fallback runs. The `|| true` therefore
             # covers only the text filter, never the msbuild call.
             if ! tfm_out=$(dotnet msbuild "$test_proj" -noLogo -getProperty:TargetFrameworks 2>"$RUNNER_TEMP/msbuild-eval.err"); then
@@ -1515,7 +1517,7 @@ jobs:
             # Evaluate first, filter second. A failed evaluation (broken csproj, missing SDK)
             # must fail the step. A single-TFM project sets <TargetFramework>, not
             # <TargetFrameworks>, so the first query legitimately prints nothing; grep -v then
-            # selects no lines and exits 1, which under this step's `bash -eo pipefail` would
+            # selects no lines and exits 1, which in a step that runs under pipefail would
             # kill the step before the <TargetFramework> fallback runs. The `|| true` therefore
             # covers only the text filter, never the msbuild call.
             if ! tfm_out=$(dotnet msbuild "$proj" -noLogo -getProperty:TargetFrameworks 2>"$RUNNER_TEMP/msbuild-eval.err"); then
@@ -1587,14 +1589,14 @@ jobs:
           done < <(find ./tests -type f \( -name "*.csproj" -o -name "*.vbproj" -o -name "*.fsproj" \) -not -name "*.Tests.Integration.*" -print0)
 
           # Report any integration test projects deliberately excluded from the
-          # coverage gate, so the skip is visible rather than silent (they are
-          # expected to run in a separate workflow).
+          # coverage gate, so the skip is visible rather than silent (Stage 1
+          # runs them, with coverage).
           excluded_integration=()
           while IFS= read -r -d '' file; do
             excluded_integration+=("$file")
           done < <(find ./tests -type f \( -name "*.csproj" -o -name "*.vbproj" -o -name "*.fsproj" \) -name "*.Tests.Integration.*" -print0)
           if [ ${#excluded_integration[@]} -gt 0 ]; then
-            echo "::notice::Excluded ${#excluded_integration[@]} integration test project(s) from the coverage gate (expected to run in a separate workflow): ${excluded_integration[*]}"
+            echo "::notice::Excluded ${#excluded_integration[@]} integration test project(s) from this stage (Stage 1 runs them): ${excluded_integration[*]}"
           fi
 
           # Test assemblies that ran (and so collected coverage: every TFM here is
@@ -1630,7 +1632,7 @@ jobs:
             # Evaluate first, filter second. A failed evaluation (broken csproj, missing SDK)
             # must fail the step. A single-TFM project sets <TargetFramework>, not
             # <TargetFrameworks>, so the first query legitimately prints nothing; grep -v then
-            # selects no lines and exits 1, which under this step's `bash -eo pipefail` would
+            # selects no lines and exits 1, which in a step that runs under pipefail would
             # kill the step before the <TargetFramework> fallback runs. The `|| true` therefore
             # covers only the text filter, never the msbuild call.
             if ! tfm_out=$(dotnet msbuild "$test_proj" -noLogo -getProperty:TargetFrameworks 2>"$RUNNER_TEMP/msbuild-eval.err"); then
@@ -1864,6 +1866,7 @@ jobs:
           echo "  - .NET 8.0 ✅"
           echo "  - .NET 9.0 ✅"
           echo "  - .NET 10.0 ✅"
+          echo "  - .NET 11.0 ✅"
           echo ""
           echo ".NET Core 5.0 are tested on Linux and Windows"
           echo ""
@@ -2024,7 +2027,7 @@ jobs:
             # Evaluate first, filter second. A failed evaluation (broken csproj, missing SDK)
             # must fail the step. A single-TFM project sets <TargetFramework>, not
             # <TargetFrameworks>, so the first query legitimately prints nothing; grep -v then
-            # selects no lines and exits 1, which under this step's `bash -eo pipefail` would
+            # selects no lines and exits 1, which in a step that runs under pipefail would
             # kill the step before the <TargetFramework> fallback runs. The `|| true` therefore
             # covers only the text filter, never the msbuild call.
             if ! tfm_out=$(dotnet msbuild "$proj" -noLogo -getProperty:TargetFrameworks 2>"$RUNNER_TEMP/msbuild-eval.err"); then
@@ -2096,14 +2099,14 @@ jobs:
           done < <(find ./tests -type f \( -name "*.csproj" -o -name "*.vbproj" -o -name "*.fsproj" \) -not -name "*.Tests.Integration.*" -print0)
 
           # Report any integration test projects deliberately excluded from the
-          # coverage gate, so the skip is visible rather than silent (they are
-          # expected to run in a separate workflow).
+          # coverage gate, so the skip is visible rather than silent (Stage 1
+          # runs them, with coverage).
           excluded_integration=()
           while IFS= read -r -d '' file; do
             excluded_integration+=("$file")
           done < <(find ./tests -type f \( -name "*.csproj" -o -name "*.vbproj" -o -name "*.fsproj" \) -name "*.Tests.Integration.*" -print0)
           if [ ${#excluded_integration[@]} -gt 0 ]; then
-            echo "::notice::Excluded ${#excluded_integration[@]} integration test project(s) from the coverage gate (expected to run in a separate workflow): ${excluded_integration[*]}"
+            echo "::notice::Excluded ${#excluded_integration[@]} integration test project(s) from this stage (Stage 1 runs them): ${excluded_integration[*]}"
           fi
 
           # Test assemblies that ran (and so collected coverage: every TFM here is
@@ -2139,7 +2142,7 @@ jobs:
             # Evaluate first, filter second. A failed evaluation (broken csproj, missing SDK)
             # must fail the step. A single-TFM project sets <TargetFramework>, not
             # <TargetFrameworks>, so the first query legitimately prints nothing; grep -v then
-            # selects no lines and exits 1, which under this step's `bash -eo pipefail` would
+            # selects no lines and exits 1, which in a step that runs under pipefail would
             # kill the step before the <TargetFramework> fallback runs. The `|| true` therefore
             # covers only the text filter, never the msbuild call.
             if ! tfm_out=$(dotnet msbuild "$test_proj" -noLogo -getProperty:TargetFrameworks 2>"$RUNNER_TEMP/msbuild-eval.err"); then

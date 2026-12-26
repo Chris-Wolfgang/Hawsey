@@ -13,9 +13,9 @@
     restore and pack and every shipped package carries the attribution of what it
     actually depends on.
 
-    Packages the project references with PrivateAssets="all" (analyzers, SourceLink)
-    are build-time only and never distributed, so they are left out; the SourceLink
-    build-task packages they pull in are left out for the same reason. Anything else
+    Packages the project references with PrivateAssets="all" (analyzers)
+    are build-time only and never distributed, so they are left out, as are SourceLink
+    packages if a project ever references them (the SDK supplies SourceLink). Anything else
     in the closure is listed, which errs on the side of extra attribution.
 
     The output is deterministic (sorted, no timestamp) so two runs on the same
@@ -136,8 +136,8 @@ foreach ($proj in $projects) {
     $rows = @{}
     foreach ($e in $entries) {
         if ($buildOnly.Contains($e.PackageId)) { continue }
-        # SourceLink's build tasks flow in through a PrivateAssets="all" reference and
-        # are never distributed either.
+        # The SDK supplies SourceLink. If a project references its packages after all, they
+        # are build tasks and never distributed.
         if ($e.PackageId -like 'Microsoft.SourceLink.*' -or $e.PackageId -eq 'Microsoft.Build.Tasks.Git') { continue }
         $key = "$($e.PackageId)|$($e.License)"
         if (-not $rows.ContainsKey($key)) {

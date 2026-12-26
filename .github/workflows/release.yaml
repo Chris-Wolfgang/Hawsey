@@ -296,7 +296,7 @@ jobs:
           $coverageFiles = Get-ChildItem -Path "TestResults" -Recurse -Filter "coverage.cobertura.xml" -ErrorAction SilentlyContinue
 
           if ($coverageFiles.Count -eq 0) {
-            Write-Error "❌ No coverage files found - coverage data is required to enforce the 90% threshold"
+            Write-Error "❌ No coverage files found - the coverage thresholds cannot be checked"
             exit 1
           }
 
@@ -368,13 +368,13 @@ jobs:
             Write-Host "==========================================" -ForegroundColor Red
             Write-Host "❌ COVERAGE GATE FAILED" -ForegroundColor Red
             Write-Host "==========================================" -ForegroundColor Red
-            Write-Host "Modules below ${threshold}% coverage: $($failedModules -join ', ')" -ForegroundColor Red
+            Write-Host "Modules below their coverage threshold: $($failedModules -join ', ')" -ForegroundColor Red
             exit 1
           }
 
           Write-Host ""
           Write-Host "==========================================" -ForegroundColor Green
-          Write-Host "✅ All modules meet ${threshold}% coverage threshold" -ForegroundColor Green
+          Write-Host "✅ All modules meet their coverage threshold" -ForegroundColor Green
           Write-Host "==========================================" -ForegroundColor Green
 
       - name: Upload coverage report
@@ -483,7 +483,7 @@ jobs:
       # the SHA-256 of every assembly inside it plus what a third party needs to rebuild
       # them byte-for-byte - the commit, the exact SDK, the OS (MSBuild-generated sources
       # carry the OS newline, so bytes are reproducible per OS), and the Copyright string
-      # (Directory.Build.props stamps the current year into it). The .nupkg itself is not
+      # (a literal year in Directory.Build.props). The .nupkg itself is not
       # reproducible (zip metadata), so the contract is the DLL hashes. Written next to
       # the packages so update-release-artifacts attaches it to the GitHub release.
       - name: Write reproducible-build manifests
