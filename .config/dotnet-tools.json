@@ -3,7 +3,7 @@
   "isRoot": true,
   "tools": {
     "microsoft.coyote.cli": {
-      "version": "1.8.0",
+      "version": "1.7.11",
       "commands": [
         "coyote"
       ],
@@ -17,14 +17,14 @@
       "rollForward": true
     },
     "nuget-license": {
-      "version": "4.0.21",
+      "version": "4.0.20",
       "commands": [
         "nuget-license"
       ],
       "rollForward": true
     },
     "jetbrains.resharper.globaltools": {
-      "version": "2026.3.2",
+      "version": "2026.3.1",
       "commands": [
         "jb"
       ],
