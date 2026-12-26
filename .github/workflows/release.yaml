@@ -646,36 +646,39 @@ jobs:
 
           Push-Location $testDir
           try {
-            dotnet new console -n SmokeTest -f net8.0
+            # One consumer per lib/ folder in the package: net8.0 gets the netstandard2.0
+            # assembly, net10.0 and net11.0 their own. Each deals a hand, so the assembly is
+            # loaded and called, not just referenced.
+            foreach ($tfm in @('net8.0', 'net10.0', 'net11.0')) {
+              $name = "SmokeTest.$tfm"
+              dotnet new console -n $name -f $tfm
+              if ($LASTEXITCODE -ne 0) { Write-Error "❌ Could not create the $tfm consumer"; exit 1 }
 
-            # Try to install the newly created package(s)
-            foreach ($package in $packages) {
-              Write-Host "🧪 Smoke testing package: $($package.Name)" -ForegroundColor Yellow
-
-              $metadata = Get-PackageMetadata -NupkgPath $package.FullName
-              $packageId = $metadata.Id
-              $packageVersion = $metadata.Version
-
-              dotnet add SmokeTest/SmokeTest.csproj package $packageId --version $packageVersion --source '../nuget-packages'
-
-              if ($LASTEXITCODE -ne 0) {
-                Write-Error "❌ Failed to install package $($package.Name)"
-                exit $LASTEXITCODE
+              foreach ($package in $packages) {
+                $metadata = Get-PackageMetadata -NupkgPath $package.FullName
+                dotnet add "$name/$name.csproj" package $metadata.Id --version $metadata.Version --source '../nuget-packages'
+                if ($LASTEXITCODE -ne 0) {
+                  Write-Error "❌ Failed to install $($package.Name) in a $tfm project"
+                  exit 1
+                }
               }
 
-              Write-Host "✅ Package $($package.Name) installed successfully" -ForegroundColor Green
+              @(
+                'using Wolfgang.Hawsey.Engine.Game;'
+                'using Wolfgang.Hawsey.Engine.Players;'
+                'using Wolfgang.Hawsey.Engine.Rules;'
+                'var state = new GameEngine().StartGame(HouseRules.Default, PlayerPosition.North, new Random(42));'
+                'Console.WriteLine($"{Environment.Version}: {state.Hands[PlayerPosition.South].Count} cards, {state.Phase}");'
+                'return state.Hands[PlayerPosition.South].Count == 12 ? 0 : 1;'
+              ) | Set-Content -Path "$name/Program.cs" -Encoding UTF8
+
+              dotnet run --project "$name/$name.csproj"
+              if ($LASTEXITCODE -ne 0) {
+                Write-Error "❌ The $tfm consumer failed to build or run with the package"
+                exit 1
+              }
+              Write-Host "✅ $tfm consumer works" -ForegroundColor Green
             }
-
-            # Try to build the test project with the package
-            Write-Host "Building smoke test project..." -ForegroundColor Yellow
-            dotnet build SmokeTest/SmokeTest.csproj
-
-            if ($LASTEXITCODE -ne 0) {
-              Write-Error "❌ Smoke test project failed to build with installed packages"
-              exit $LASTEXITCODE
-            }
-
-            Write-Host "✅ Smoke test passed - packages are installable and buildable" -ForegroundColor Green
 
           } finally {
             Pop-Location
