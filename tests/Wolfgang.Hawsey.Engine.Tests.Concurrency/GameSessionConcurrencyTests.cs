@@ -191,8 +191,10 @@ public class GameSessionConcurrencyTests
     {
         RunSystematicTest(async () =>
         {
-            var strategy = DispatchProxy.Create<IPlayerStrategy, LoopWatchingAi>();
-            var ai = (LoopWatchingAi)strategy;
+            // The proxy is both types, but only at run time, so it is held as an object first.
+            object proxy = DispatchProxy.Create<IPlayerStrategy, LoopWatchingAi>();
+            var strategy = (IPlayerStrategy)proxy;
+            var ai = (LoopWatchingAi)proxy;
             var service = new GameSession(aiPacing: true, randomFactory: () => new Random(42), aiStrategy: strategy);
             service.StartNewGame();
 

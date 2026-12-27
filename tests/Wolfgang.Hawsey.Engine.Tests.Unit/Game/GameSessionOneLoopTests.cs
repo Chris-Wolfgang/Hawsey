@@ -18,13 +18,12 @@ public class GameSessionOneLoopTests
         var session = TestGameSessions.Unpaced();
         session.StartNewGame();
         var newer = new List<Task<WaitingFor>>();
-        var humanIsPlaying = false;
 
         // Raised at the start of the pause after a trick. When an AI's card gave the human
         // the trick, play the lead at once and start the next loop, as the UI does.
         session.TrickCompleted += (_, _) =>
         {
-            if (!humanIsPlaying && newer.Count == 0 && session.IsHumanTurn)
+            if (newer.Count == 0 && session.IsHumanTurn && !TestGameSessions.HumanFinishedLastTrick(session))
             {
                 Assert.True(session.PlayHumanCard(session.CurrentState!.GetLegalPlays()[0]));
                 newer.Add(session.AdvanceAsync());
@@ -33,12 +32,12 @@ public class GameSessionOneLoopTests
 
         var older = await session.AdvanceAsync();
 
-        for (var step = 0; newer.Count == 0; step++)
+        var steps = 0;
+
+        while (newer.Count == 0)
         {
-            Assert.True(step < 500, "No AI card gave the human a trick.");
-            humanIsPlaying = true;
+            Assert.True(++steps <= 500, "No AI card gave the human a trick.");
             Answer(session, session.CurrentState!, older);
-            humanIsPlaying = false;
             older = await session.AdvanceAsync();
         }
 
