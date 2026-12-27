@@ -4,6 +4,12 @@
 - **Date:** 2026-09-27
 - **Deciders:** Chris Wolfgang
 
+> **Update (2026-12-26):** the first item under *Consequences* no longer holds in one
+> detail. `MemberNotNullWhen` is not on the engine's PolySharp list, which holds only
+> `IsExternalInit`, and the engine doesn't use the attribute, so don't rely on it when
+> building for `netstandard2.0`. The comments on `GameSession.TryGetOpenBidding` and in the engine's `.csproj`
+> explain why.
+
 ## Context
 
 The engine (ADR 0002) knows the rules, and `GameRunner` plays whole AI-only games.
