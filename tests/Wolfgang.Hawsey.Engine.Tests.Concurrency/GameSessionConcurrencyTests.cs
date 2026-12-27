@@ -1,3 +1,4 @@
+using System.Reflection;
 using Microsoft.Coyote;
 using Microsoft.Coyote.SystematicTesting;
 using Wolfgang.Hawsey.Engine.Bidding;
@@ -190,8 +191,9 @@ public class GameSessionConcurrencyTests
     {
         RunSystematicTest(async () =>
         {
-            var ai = new LoopWatchingAi();
-            var service = new GameSession(aiPacing: true, randomFactory: () => new Random(42), aiStrategy: ai);
+            var strategy = DispatchProxy.Create<IPlayerStrategy, LoopWatchingAi>();
+            var ai = (LoopWatchingAi)strategy;
+            var service = new GameSession(aiPacing: true, randomFactory: () => new Random(42), aiStrategy: strategy);
             service.StartNewGame();
 
             // New Game can land anywhere in the first loop, also between AdvanceAsync's own
@@ -225,10 +227,11 @@ public class GameSessionConcurrencyTests
 
 
     /// <summary>
-    /// <see cref="SimpleAiStrategy"/> that counts the bids the first loop asks for after the
-    /// second has started. The session asks for a bid under its lock, so the count is exact.
+    /// Passes every decision to <see cref="SimpleAiStrategy"/> and counts those the first loop
+    /// asks for after the second has started. Only bids are asked for, since each loop stops at
+    /// the human's bid. The session asks under its lock, so the count is exact.
     /// </summary>
-    private sealed class LoopWatchingAi : IPlayerStrategy
+    internal class LoopWatchingAi : DispatchProxy
     {
         private readonly SimpleAiStrategy _ai = new();
 
@@ -247,24 +250,11 @@ public class GameSessionConcurrencyTests
 
 
 
-        public BidAction DecideBid(GameState state, PlayerPosition player)
+        protected override object? Invoke(MethodInfo? targetMethod, object?[]? args)
         {
             LateBidsByFirstLoop += SecondLoopStarted && CurrentLoop.Value == 1 ? 1 : 0;
-            return _ai.DecideBid(state, player);
+            return targetMethod!.Invoke(_ai, args);
         }
-
-
-
-        // Only the bidding runs: each loop stops at the human's bid.
-        public Suit? DecideTrump(GameState state, PlayerPosition player) => throw new NotSupportedException();
-
-
-
-        public Card DecidePlay(GameState state, PlayerPosition player) => throw new NotSupportedException();
-
-
-
-        public void DecideHawseyExchange(GameState state, PlayerPosition bidder, out Card[] cardsToDiscard, out Card[] cardsFromPartner) => throw new NotSupportedException();
     }
 
 
