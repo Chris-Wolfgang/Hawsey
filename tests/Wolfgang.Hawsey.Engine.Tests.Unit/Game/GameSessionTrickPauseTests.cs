@@ -23,12 +23,11 @@ public class GameSessionTrickPauseTests
         // One list of pauses per finished trick: those between it and the next one.
         var pausesAfterTrick = new List<List<int>>();
         var session = TestGameSessions.RecordingPauses(milliseconds => pausesAfterTrick.LastOrDefault()?.Add(milliseconds));
-        var humanIsPlaying = false;
         var finishedByHuman = 0;
         session.TrickCompleted += (_, _) =>
         {
             pausesAfterTrick.Add(new List<int>());
-            finishedByHuman += humanIsPlaying ? 1 : 0;
+            finishedByHuman += TestGameSessions.HumanFinishedLastTrick(session) ? 1 : 0;
         };
         session.StartNewGame();
         WaitingFor waiting;
@@ -57,9 +56,7 @@ public class GameSessionTrickPauseTests
                     break;
 
                 default:
-                    humanIsPlaying = true;
                     session.PlayHumanCard(state.GetLegalPlays()[0]);
-                    humanIsPlaying = false;
                     break;
             }
         }
