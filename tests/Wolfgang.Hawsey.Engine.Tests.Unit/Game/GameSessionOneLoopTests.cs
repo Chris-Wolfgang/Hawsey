@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Wolfgang.Hawsey.Engine.Bidding;
-using Wolfgang.Hawsey.Engine.Cards;
 using Wolfgang.Hawsey.Engine.Game;
 using Wolfgang.Hawsey.Engine.Tests.Unit.Helpers;
 
@@ -49,7 +48,10 @@ public class GameSessionOneLoopTests
 
 
 
-    /// <summary>Makes the simplest legal move the session is waiting for.</summary>
+    /// <summary>
+    /// Makes the simplest legal move the session is waiting for. This deal never makes the human
+    /// the bidder, so there is no trump to pick.
+    /// </summary>
     private static void Answer(GameSession session, GameState state, WaitingFor waiting)
     {
         switch (waiting)
@@ -57,10 +59,6 @@ public class GameSessionOneLoopTests
             case WaitingFor.HumanBid:
                 // The stuck dealer may not pass.
                 session.PlaceHumanBid(state.IsNextBidderStuck ? new BidAction.NumberBid(state.MinimumLegalBid) : BidAction.PassBid.Instance);
-                break;
-
-            case WaitingFor.HumanTrump:
-                session.SelectTrump(Suit.Spades);
                 break;
 
             case WaitingFor.HumanCard:
