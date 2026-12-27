@@ -327,7 +327,7 @@ public class GameViewModelTests
 
         Assert.Equal("Hawsey! Pick 2 cards to discard.", _vm.StatusMessage);
         Assert.Equal($"· Hawsey ({GameState.HawseyBidAmount})", _vm.BidAmountText);
-        Assert.Equal($"Hawsey ({GameState.HawseyBidAmount})", _vm.HawseyBidText);
+        Assert.Equal($"Hawsey ({GameState.HawseyBidAmount})", GameViewModel.HawseyBidText);
         Assert.Equal(GamePhase.HawseyExchange, _session.CurrentState!.Phase);
     }
 
@@ -520,9 +520,11 @@ public class GameViewModelTests
 
         _vm.PlaceBidCommand.Execute("pass");
 
-        for (var steps = 0; tricks.Count < 12; steps++)
+        var steps = 0;
+
+        while (tricks.Count < 12)
         {
-            Assert.True(steps < 100, "The round did not finish.");
+            Assert.True(++steps <= 100, "The round did not finish.");
             PlayFirstLegalCard();
         }
 

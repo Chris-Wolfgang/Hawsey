@@ -474,7 +474,7 @@ public sealed class IndexTests : BunitContext
 
         var played = before.ToList();
 
-        foreach (var card in session.CurrentState!.Hands[PlayerPosition.South])
+        foreach (var card in session.CurrentState.Hands[PlayerPosition.South])
         {
             played.Remove(card);
         }
