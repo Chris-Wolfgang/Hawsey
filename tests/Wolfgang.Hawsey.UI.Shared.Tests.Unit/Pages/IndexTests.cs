@@ -58,6 +58,11 @@ public sealed class IndexTests : BunitContext
 
 
 
+    private static void WaitForStatus(IRenderedComponent<IndexPage> page, string status) =>
+        page.WaitForAssertion(() => Assert.Equal(status, Status(page)), PacedTimeout);
+
+
+
     private static string[] HandText(IRenderedComponent<IndexPage> page) =>
         page
             .FindAll(".hand .card")
@@ -742,7 +747,7 @@ public sealed class IndexTests : BunitContext
         ClickButton(page, NewGame);
         ClickButton(page, NewGame);
 
-        page.WaitForAssertion(() => Assert.Equal("Your turn to bid.", Status(page)), PacedTimeout);
+        WaitForStatus(page, "Your turn to bid.");
 
         Assert.Single(page.FindAll(".bid-buttons"));
     }
@@ -858,23 +863,37 @@ public sealed class IndexTests : BunitContext
 
 
     [Fact]
-    public void CardKeyDown_when_Enter_is_pressed_on_a_legal_card_plays_it_and_names_it_on_the_table()
+    public async Task CardKeyDown_when_Enter_is_pressed_on_a_legal_card_plays_it_and_names_it_on_the_table()
     {
-        UseSession();
+        // Paced, as in the app: the card is on the table while the AI seats answer it. Without
+        // the pauses the trick is finished and cleared before the key press returns. Each step
+        // runs on the page's dispatcher, so the page can't redraw between finding and acting.
+        UseSession(paced: true);
         var page = Render<IndexPage>();
 
-        StartGameAndWinBid(page, "♠ Spades");
+        await page.InvokeAsync(() => ClickButton(page, NewGame));
+        WaitForStatus(page, "Your turn to bid.");
+        await page.InvokeAsync(() => ClickButton(page, "Bid 7"));
+        WaitForStatus(page, "Pick trump.");
+        await page.InvokeAsync(() => ClickButton(page, "♠ Spades"));
+        WaitForStatus(page, "Your turn. Play a card.");
 
-        var card = page.FindAll(".hand .card.playable")[0];
-        var name = card.GetAttribute("aria-label");
-        Assert.Equal("false", card.GetAttribute("aria-disabled"));
+        await page.InvokeAsync
+        (
+            () =>
+            {
+                var card = page.FindAll(".hand .card.playable")[0];
+                var name = card.GetAttribute("aria-label");
+                Assert.Equal("false", card.GetAttribute("aria-disabled"));
 
-        card.KeyDown(new KeyboardEventArgs { Key = "Enter" });
+                card.KeyDown(new KeyboardEventArgs { Key = "Enter" });
 
-        Assert.Equal(11, page.FindAll(".hand .card").Count);
-        var played = page.Find(".trick-slot.south .trick-card");
-        Assert.Equal("img", played.GetAttribute("role"));
-        Assert.Equal(name, played.GetAttribute("aria-label"));
+                Assert.Equal(11, page.FindAll(".hand .card").Count);
+                var played = page.Find(".trick-slot.south .trick-card");
+                Assert.Equal("img", played.GetAttribute("role"));
+                Assert.Equal(name, played.GetAttribute("aria-label"));
+            }
+        );
     }
 
 
