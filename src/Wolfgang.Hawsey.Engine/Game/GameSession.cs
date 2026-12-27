@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using Wolfgang.Hawsey.Engine.Bidding;
@@ -975,6 +976,7 @@ public sealed class GameSession
 
 
     /// <summary>Which game an AI loop plays, and which <see cref="AdvanceAsync"/> call it belongs to.</summary>
+    [StructLayout(LayoutKind.Auto)]
     private readonly record struct LoopId(int Game, int Call);
 
 
