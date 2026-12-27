@@ -528,9 +528,10 @@
 
         var card = _customOrder[from];
         _customOrder.RemoveAt(from);
-        var insertAt = dropIndex > from ? dropIndex - 1 : dropIndex;
-        if (insertAt < 0) insertAt = 0;
-        if (insertAt > _customOrder.Count) insertAt = _customOrder.Count;
+
+        // The card takes the target's place, whichever way it was dragged, so every
+        // position can be reached, the last one included.
+        var insertAt = Math.Clamp(dropIndex, 0, _customOrder.Count);
         _customOrder.Insert(insertAt, card);
 
         // The selection stays on the same cards when one is dragged during the exchange.
