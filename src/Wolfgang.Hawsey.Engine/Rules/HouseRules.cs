@@ -23,9 +23,9 @@ public sealed class HouseRules
     /// <summary>
     /// Gets a value indicating whether a player must play a higher card than the current
     /// winner of the trick, even if the current winner is their partner.
-    /// Default is <c>false</c>.
+    /// Default is <c>true</c>.
     /// </summary>
-    public bool MustBeat { get; init; }
+    public bool MustBeat { get; init; } = true;
 
 
 
