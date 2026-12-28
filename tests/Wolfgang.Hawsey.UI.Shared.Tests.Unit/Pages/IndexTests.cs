@@ -189,6 +189,20 @@ public sealed class IndexTests : BunitContext
 
 
     [Fact]
+    public void A_new_game_plays_by_the_must_beat_house_rule()
+    {
+        var session = UseSession();
+        var page = Render<IndexPage>();
+
+        ClickButton(page, NewGame);
+
+        Assert.True(session.CurrentState!.Rules.MustBeat);
+        Assert.False(session.CurrentState.Rules.MustTrump);
+    }
+
+
+
+    [Fact]
     public void BidPicker_when_an_opponent_has_bid_shows_the_high_bid_and_only_higher_bids()
     {
         UseSession

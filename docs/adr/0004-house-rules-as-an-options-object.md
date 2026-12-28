@@ -4,6 +4,10 @@
 - **Date:** 2026-09-22 (records a decision made at the engine's creation)
 - **Deciders:** Chris Wolfgang
 
+> **Update (2026-12-28):** `MustBeat` is on by default since
+> [ADR 0008](0008-must-beat-by-default.md), and both apps play the default rules. The
+> rest of this record stands.
+
 ## Context
 
 Families play Hawsey differently. The common variants are: must you beat the
