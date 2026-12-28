@@ -387,10 +387,7 @@
     // The engine decides the bidding rules; the page only reads them.
     private bool IsHumanStuck => State is { IsNextBidderStuck: true, NextToAct: PlayerPosition.South };
 
-    // The house rules of the table this game is built for (docs/adr/0004).
-    private static readonly HouseRules TableRules = new() { MustBeat = true };
-
-    private int MinimumLegalBid => State?.MinimumLegalBid ?? TableRules.MinimumBid;
+    private int MinimumLegalBid => State?.MinimumLegalBid ?? HouseRules.Default.MinimumBid;
 
     private static readonly string HawseyBidText =
         $"Hawsey ({GameState.HawseyBidAmount.ToString(System.Globalization.CultureInfo.InvariantCulture)})";
@@ -764,7 +761,7 @@
         _roundSummary = null;
         _customOrder = null;
         _dragIndex = null;
-        Game.StartNewGame(TableRules);
+        Game.StartNewGame();
         await DriveLoopAsync();
     }
 
