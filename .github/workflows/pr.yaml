@@ -200,7 +200,9 @@ jobs:
 
   # ============================================================================
   # CHANGELOG: every PR that touches src/ must add a fragment under
-  # changelog/unreleased/ (or carry the `no-changelog` label). The script is a
+  # changelog/unreleased/ (or carry the `no-changelog` label). The job goes red without
+  # one, but it is not a required status check in the main ruleset, so it does not block
+  # the merge by itself. The script is a
   # protected file (protected-files.yaml), so a PR cannot quietly weaken its own
   # check; the fragments and the diff come from the PR. See changelog/unreleased/README.md.
   # ============================================================================
