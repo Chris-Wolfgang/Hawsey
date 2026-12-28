@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Wolfgang.Hawsey.Engine.Game;
+using Wolfgang.Hawsey.UI.Shared.Settings;
 
 namespace Wolfgang.Hawsey.UI.Blazor.Tests.Unit.Hosting;
 
@@ -35,5 +36,17 @@ public sealed class HawseyHostTests
 
         var registration = Assert.Single(services, d => d.ServiceType == typeof(GameSession));
         Assert.Equal(ServiceLifetime.Scoped, registration.Lifetime);
+    }
+
+
+
+    [Fact]
+    public void The_game_page_can_get_its_house_rules_store()
+    {
+        var services = new ServiceCollection();
+
+        HawseyHost.Configure(new RootComponentMappingCollection(), services);
+
+        Assert.Single(services, d => d.ServiceType == typeof(HouseRulesStore));
     }
 }

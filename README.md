@@ -54,6 +54,19 @@ In an Ace High hand there is no trump, so the Jacks are ordinary cards.
 - The other team always scores the tricks it won.
 - **The first team to reach 62 points wins.**
 
+### House rules
+
+In the browser game, click **House rules** to play the way your table does:
+
+| Setting | Starts as |
+|---|---|
+| Must beat the winning card when you follow suit | On |
+| Must trump when you can't follow suit | Off |
+| Minimum bid | 6 |
+| Points to win | 62 |
+
+Changes start with the next new game. Your browser remembers them, so they are still there next time. They stay in that browser; nothing is sent anywhere.
+
 ### The Hawsey bid
 
 This bid gives the game its name. You play alone and promise to win all 12 tricks. You discard two cards, your partner hands you their two best cards for your trump suit, and your partner sits out the hand. Win all 12 tricks and you score 24 points. Miss even one and you lose 24.
@@ -164,7 +177,7 @@ The engine does no I/O. On `net10.0` and `net11.0` it is marked trim- and Native
 
 ## 🃏 Rules in the Engine
 
-The rules are described for players in [How to Play](#-how-to-play) above. In code, `HouseRules` covers the variants the engine supports: must-beat, must-trump, the minimum bid and the points needed to win (`PointsToWin`, default 62). Must-beat is on by default (see [ADR 0008](docs/adr/0008-must-beat-by-default.md)), and both apps play the default rules.
+The rules are described for players in [How to Play](#-how-to-play) above. In code, `HouseRules` covers the variants the engine supports: must-beat, must-trump, the minimum bid and the points needed to win (`PointsToWin`, default 62). Must-beat is on by default (see [ADR 0008](docs/adr/0008-must-beat-by-default.md)), and both apps start from the default rules. In the browser game players can change them.
 
 ---
 
