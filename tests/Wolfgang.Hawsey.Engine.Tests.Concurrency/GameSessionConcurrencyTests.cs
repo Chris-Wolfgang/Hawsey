@@ -34,6 +34,9 @@ public class GameSessionConcurrencyTests
     /// 200 when the variable is not set. Anything but a positive whole number throws, so a
     /// mistyped count can't pass as a long run.
     /// </summary>
+    /// <exception cref="InvalidOperationException">
+    /// The value is set to something other than a positive whole number.
+    /// </exception>
     private static uint ParseIterations(string? value)
     {
         if (string.IsNullOrEmpty(value))
