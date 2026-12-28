@@ -71,7 +71,13 @@ jobs:
           dotnet test tests/Wolfgang.Hawsey.Engine.Tests.Unit/Wolfgang.Hawsey.Engine.Tests.Unit.csproj \
             -c Release -f net10.0 \
             --filter "Category!=PlatformSpecific" \
-            --logger "trx;LogFileName=results.trx" --results-directory results
+            --logger "trx;LogFileName=results.trx" --results-directory results \
+            2>&1 | tee test.log
+          # dotnet test exits 0 when it finds no tests at all, so require a non-zero total.
+          if grep -qE "No test (is available|matches)" test.log || ! grep -qiE "total( tests)?:[[:space:]]*[1-9][0-9]*" test.log; then
+            echo "::error::No test ran, so there is nothing to compare."
+            exit 1
+          fi
 
       - name: Seeded game transcript
         run: dotnet run --project examples/Wolfgang.Hawsey.Engine.AotSmoke/Wolfgang.Hawsey.Engine.AotSmoke.csproj -c Release > results/game.txt

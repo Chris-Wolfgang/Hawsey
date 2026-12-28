@@ -115,6 +115,17 @@ jobs:
       - name: Run multi-framework tests with coverage
         shell: pwsh
         run: |
+          # dotnet test exits 0 when the runner finds no tests, so check the summary too
+          # (the same guard as pr.yaml).
+          $testLog = Join-Path $env:RUNNER_TEMP 'dotnet-test.log'
+          function Assert-TestsRan([string]$What) {
+            $log = Get-Content $testLog -Raw
+            if ($log -match 'No test is available' -or $log -notmatch '(?i)total(?: tests)?:\s*[1-9][0-9]*') {
+              Write-Error "❌ Zero tests ran for $What - is its xunit.runner.visualstudio missing or incompatible?"
+              exit 1
+            }
+          }
+
           $testProjects = Get-ChildItem -Path './tests' -Recurse -Filter '*Test*.csproj'
 
           if ($testProjects.Count -eq 0) {
@@ -234,12 +245,13 @@ jobs:
                   --no-restore `
                   --collect:"XPlat Code Coverage" `
                   --results-directory "./TestResults" `
-                  --logger "console;verbosity=minimal"
+                  --logger "console;verbosity=minimal" 2>&1 | Tee-Object -FilePath $testLog
 
                 if ($LASTEXITCODE -ne 0) {
                   Write-Error "❌ Tests failed (no explicit TargetFramework) in $($testProj.Name)"
                   exit $LASTEXITCODE
                 }
+                Assert-TestsRan "$($testProj.Name)"
 
                 continue
               }
@@ -255,7 +267,7 @@ jobs:
                   --no-restore `
                   --collect:"XPlat Code Coverage" `
                   --results-directory "./TestResults" `
-                  --logger "console;verbosity=minimal"
+                  --logger "console;verbosity=minimal" 2>&1 | Tee-Object -FilePath $testLog
               } else {
                 # For older frameworks (e.g., netstandard, net4x, net3x, etc.), run tests without coverage
                 dotnet test $testProj.FullName `
@@ -264,7 +276,7 @@ jobs:
                   --no-build `
                   --no-restore `
                   --results-directory "./TestResults" `
-                  --logger "console;verbosity=minimal"
+                  --logger "console;verbosity=minimal" 2>&1 | Tee-Object -FilePath $testLog
               }
 
               if ($LASTEXITCODE -ne 0) {
@@ -275,6 +287,7 @@ jobs:
                 }
                 exit $LASTEXITCODE
               }
+              Assert-TestsRan "$($testProj.Name) on $fw"
             }
             Write-Host ""
           }
