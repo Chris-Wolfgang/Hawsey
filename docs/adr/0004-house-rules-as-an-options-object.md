@@ -4,6 +4,9 @@
 - **Date:** 2026-09-22 (records a decision made at the engine's creation)
 - **Deciders:** Chris Wolfgang
 
+> **Update (2026-12-28):** the Blazor UI did not pass the rules described under
+> *Decision* and played `HouseRules.Default`. It passes `MustBeat = true` since #1190.
+
 ## Context
 
 Families play Hawsey differently. The common variants are: must you beat the
