@@ -12,7 +12,7 @@
 # - Gate integrity lives in protected-files.yaml: a separate `pull_request_target` workflow that
 #   never checks out PR code, lists the PR's changed files through the API, and fails any PR that
 #   mixes a protected file (this workflow, .editorconfig, Directory.Build.props, .globalconfig,
-#   .DotSettings, BannedSymbols.txt, coverlet.runsettings, .gitleaks.toml, the CI scripts it runs)
+#   .DotSettings, BannedSymbols.txt, coverlet.runsettings, .gitleaks.toml, global.json, stryker-config.json, the CI scripts it runs)
 #   with other changes. A PR therefore cannot weaken the checks it is subject to without either
 #   failing that guard or being a configuration-only PR that a maintainer reviews on its own.
 # - The only write scope in this file is `security-events: write` on inspectcode-upload, a job
