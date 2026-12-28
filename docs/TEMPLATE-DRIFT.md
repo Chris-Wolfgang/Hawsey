@@ -28,6 +28,18 @@ Last full sync: template `e5e665a` (2026-09-26, Hawsey #24).
 | `scripts/Setup-GitHubPages.ps1` | Kept, although the template marks it template-only | Added deliberately in #810 for this repository's Pages setup. |
 | `.gitignore`, and trailing whitespace in several workflows | Order and whitespace only | Cosmetic (#814, #822). No behavioural difference. |
 
+## Kept only to match the template
+
+No project here targets `netcoreapp3.1` to `net7.0` any more (#1173), but the workflows keep
+the steps for them, so they stay close to the template and future syncs stay simple (#1219):
+
+- the .NET SDKs 3.1 to 7.0 in the `setup-dotnet` steps;
+- Stage 1's *Install OpenSSL 1.1 for .NET 5.0* step in `pr.yaml`, which fails the stage when no
+  mirror answers;
+- Stage 1's `ubuntu-24.04` pin.
+
+When the template drops them, take its version.
+
 ## Workflows only Hawsey has
 
 `aot-smoke.yaml`, `coyote.yaml`, `cross-platform-differential.yaml`, `fuzz.yaml`,
