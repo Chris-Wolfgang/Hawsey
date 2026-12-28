@@ -45,6 +45,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $failed = @()
+$coverageExpected = $false
 
 function Write-Step($message) {
     Write-Host ""
@@ -223,6 +224,7 @@ if (-not $SkipTests -and $failed.Count -eq 0) {
                     $failed += "Tests (${fw}: zero ran)"
                     break
                 }
+                if ($testArgs -contains '--collect:XPlat Code Coverage') { $coverageExpected = $true }
             }
 
             if ($failed.Count -gt 0) { break }
@@ -242,8 +244,13 @@ if (-not $SkipTests -and -not $SkipCoverage -and $failed.Count -eq 0) {
 
     $coverageFiles = Get-ChildItem -Path TestResults -Recurse -Filter coverage.cobertura.xml -ErrorAction SilentlyContinue
 
-    if (-not $coverageFiles) {
-        Write-Host "No coverage files found — skipping"
+    if (-not $coverageFiles -and $coverageExpected) {
+        # pr.yaml fails this too: the coverage gate has nothing to check.
+        Write-Fail "Tests ran with coverage collection but produced no coverage files (is coverlet.collector missing?)"
+        $failed += "Coverage"
+    }
+    elseif (-not $coverageFiles) {
+        Write-Host "No test ran with coverage collection — skipping"
     }
     else {
         # ReportGenerator is pinned in .config/dotnet-tools.json, exactly as pr.yaml
