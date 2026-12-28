@@ -46,6 +46,8 @@ on:
   pull_request:
     branches:
       - main
+      # The Protected Files guard doesn't run for develop or dev/maui, only for main:
+      # protected changes made there are reviewed when they go to main (protected-files.yaml).
       # Integration branch: its PRs get the same gates before develop merges to main.
       - develop
       # The MAUI app's development branch: its PRs get the same gates as main's, so
