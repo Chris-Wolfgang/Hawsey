@@ -492,6 +492,30 @@ html, body {
     margin-bottom: 0.75rem;
 }
 
+/* ─── House rules ────────────────────────────────────────────── */
+/* Unlike the game's own dialogs, nothing behind this one can be clicked. */
+.modal-backdrop.blocking { pointer-events: auto; }
+.settings {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.8rem 1.5rem;
+    align-items: center;
+    text-align: left;
+}
+.settings input[type="checkbox"] { width: 1.3rem; height: 1.3rem; justify-self: end; accent-color: var(--gold); }
+.settings select,
+.settings input[type="number"] {
+    width: 5rem;
+    padding: 0.35rem 0.5rem;
+    border: 1px solid var(--panel-border);
+    border-radius: 4px;
+    background: #10261a;
+    color: #f5f5f5;
+    font: inherit;
+}
+.settings-message { max-width: 22rem; min-height: 1.2em; margin: 0.8rem auto; color: #ffb0b0; font-size: 0.9rem; }
+.settings-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; }
+
 /* ─── Round summary modal ────────────────────────────────────── */
 .modal-card.round-summary { min-width: 360px; }
 .modal-card.round-summary h2.us   { color: var(--us-blue); }
@@ -614,6 +638,8 @@ html, body {
     .controls { bottom: 0.3rem; gap: 0.3rem; }
     .controls.left { left: 0.3rem; }
     .btn { padding: 0.45rem 0.6rem; font-size: 0.8rem; }
+    /* The bottom row has no room for a third button next to the status: under the score. */
+    .controls .rules { position: fixed; top: 4.6rem; right: 0.5rem; }
     .statusbar {
         bottom: 0.3rem;
         left: auto;
@@ -653,6 +679,8 @@ html, body {
 /* ─── Accessibility ──────────────────────────────────────────── */
 /* A visible keyboard focus ring on every control, the hand's cards included. */
 button:focus-visible,
+.settings input:focus-visible,
+.settings select:focus-visible,
 .hand .card:focus-visible {
     outline: 3px solid var(--gold);
     outline-offset: 2px;
