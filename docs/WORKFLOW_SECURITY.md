@@ -44,6 +44,8 @@ It runs from `main`, so a PR cannot edit it. It never checks out or executes PR 
 - `coverlet.runsettings`
 - `.config/dotnet-tools.json`
 - `.gitleaks.toml`
+- `global.json`
+- `stryker-config.json`, in any folder
 - `.github/workflows/*.yml` and `.github/workflows/*.yaml`
 - `.github/license-audit/*.json`
 - `.github/requirements/*`
