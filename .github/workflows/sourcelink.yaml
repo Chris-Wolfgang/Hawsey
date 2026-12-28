@@ -103,10 +103,14 @@ jobs:
           # The tool fetches every source file from raw.githubusercontent.com, which can
           # answer 429 or 503 under load. Only those are retried: a wrong checksum or a
           # missing file is a real SourceLink failure and fails on the first attempt.
+          # Each attempt fetches every file again, and under load each one can have another
+          # few refused. So a PDB passes once every file has been verified in some attempt:
+          # "open" holds the files refused in all attempts so far.
           max_attempts=4
           failed=0
           for pdb in "${pdbs[@]}"; do
             echo "== sourcelink test $pdb =="
+            open=""
             for attempt in $(seq 1 "$max_attempts"); do
               rc=0
               output=$(dotnet sourcelink test "$pdb" 2>&1) || rc=$?
@@ -114,8 +118,28 @@ jobs:
               if [ "$rc" -eq 0 ]; then
                 break
               fi
-              if [ "$attempt" -eq "$max_attempts" ] || ! grep -qE 'TooManyRequests|ServiceUnavailable' <<<"$output"; then
+              # Each failing file is listed as "<checksum> <algorithm> <language> <path>",
+              # its URL, and the error. Anything but a refusal is a real failure, and so is
+              # output that doesn't add up to the number of files the tool says failed.
+              refused=$(awk '/^[0-9a-f]+ [^ ]+ [^ ]+ /{file=$0} /^error: url failed (TooManyRequests|ServiceUnavailable)/{print file}' <<<"$output" | sort -u)
+              count=$(grep -c . <<<"$refused" || true)
+              if [ "$count" -eq 0 ] || ! grep -qxE "$count Documents? with errors:" <<<"$output" || grep -qiE 'without URL' <<<"$output"; then
                 echo "::error::SourceLink verification failed for $pdb — a debugger would fall back to decompiled source."
+                failed=1
+                break
+              fi
+              if [ "$attempt" -eq 1 ]; then
+                open=$refused
+              else
+                open=$(comm -12 <(printf '%s\n' "$open") <(printf '%s\n' "$refused"))
+              fi
+              if [ -z "$open" ]; then
+                echo "Every file was verified in one of the $attempt attempts."
+                break
+              fi
+              if [ "$attempt" -eq "$max_attempts" ]; then
+                echo "::error::GitHub refused these files in all $max_attempts attempts for $pdb, so SourceLink is not verified:"
+                printf '%s\n' "$open"
                 failed=1
                 break
               fi
