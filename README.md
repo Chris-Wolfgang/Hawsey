@@ -313,7 +313,7 @@ gh attestation verify Wolfgang.Hawsey.Engine.X.Y.Z.nupkg \
 
 `--repo` restricts the lookup to this repository's attestations and `--signer-workflow` requires that the signing workflow was this repository's `release.yaml`; with both, the command fails if the package was built anywhere else or was modified after the build. A CycloneDX SBOM (`*.bom.json`) listing the package's full dependency closure is attached to each GitHub Release alongside the package.
 
-Each release also attaches `Wolfgang.Hawsey.Engine.<version>.reproducible-build-manifest.json`, which lists the expected SHA-256 of every assembly in the package. You can rebuild from the tagged commit and confirm the published DLLs are byte-identical. The procedure, and how to report a match or mismatch as an independent verifier, is in [docs/REPRODUCIBLE-BUILD.md](docs/REPRODUCIBLE-BUILD.md).
+Each release also attaches `Wolfgang.Hawsey.Engine.<version>.reproducible-build-manifest.json`, which lists the expected SHA-256 of every assembly in the package. You can rebuild from the tagged commit, with the same SDK and OS, and confirm the published DLLs are byte-identical. The procedure, and how to report a match or mismatch as an independent verifier, is in [docs/REPRODUCIBLE-BUILD.md](docs/REPRODUCIBLE-BUILD.md).
 
 ---
 
