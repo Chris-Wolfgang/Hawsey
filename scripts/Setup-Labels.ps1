@@ -95,6 +95,11 @@ $labels = @(
     @{ name = "needs-triage";             color = "ededed"; description = "New bug report awaiting maintainer triage" },
     @{ name = "enhancement";              color = "a2eeef"; description = "New feature or request" },
     @{ name = "feature-request";          color = "0e8a16"; description = "Feature request filed through the issue form" },
+    @{ name = "reproducible-build";       color = "0e8a16"; description = "Reproducible-build verification reports" },
+
+    # Workflows: pr-benchmarks.yaml reads the first, stryker.yaml applies the second
+    @{ name = "perf-impact-acknowledged"; color = "fbca04"; description = "Accepts the benchmark regression reported on this PR" },
+    @{ name = "kind:mutation-survives";   color = "bfd4f2"; description = "A mutant survived - a test gap to close" },
 
     # Dependabot — applies `dependencies` automatically per .github/dependabot.yml
     @{ name = "dependencies";             color = "0366d6"; description = "Pull requests that update a dependency file" },
