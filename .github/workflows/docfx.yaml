@@ -692,10 +692,16 @@ jobs:
                 Write-Error "❌ git commit failed with exit code $LASTEXITCODE — aborting deploy."
                 throw "git commit failed"
               }
-              git -C $WORK_DIR push origin HEAD:gh-pages
-              if ($LASTEXITCODE -ne 0) {
-                Write-Error "❌ git push origin HEAD:gh-pages failed with exit code $LASTEXITCODE — deploy did not land."
-                throw "git push failed"
+              # The web app, benchmarks and Stryker push to gh-pages too. They write other
+              # folders, so after a rejected push this commit rebases cleanly onto theirs.
+              foreach ($attempt in 1..5) {
+                git -C $WORK_DIR push origin HEAD:gh-pages
+                if ($LASTEXITCODE -eq 0) { break }
+                if ($attempt -eq 5) { throw "git push to gh-pages failed 5 times - the deploy did not land" }
+                Write-Host "::warning::gh-pages push $attempt was rejected; rebasing and trying again."
+                Start-Sleep -Seconds ($attempt * 5)
+                git -C $WORK_DIR pull --rebase origin gh-pages
+                if ($LASTEXITCODE -ne 0) { throw "rebasing onto the new gh-pages failed with exit code $LASTEXITCODE" }
               }
               Write-Host "✅ Documentation deployed in a single commit."
             } elseif ($diffExit -eq 0) {
