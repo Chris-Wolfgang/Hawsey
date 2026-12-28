@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Wolfgang.Hawsey.Engine.Game;
+using Wolfgang.Hawsey.UI.Shared.Settings;
 
 namespace Wolfgang.Hawsey.UI.Blazor.Tests.Unit;
 
@@ -12,6 +13,7 @@ public sealed class AppTests : BunitContext
     public AppTests()
     {
         Services.AddScoped<GameSession>();
+        Services.AddScoped<HouseRulesStore>();
     }
 
 

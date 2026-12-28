@@ -1,0 +1,129 @@
+@using System.Globalization
+
+@* Blocks the table behind it: a card played or a game started from under the dialog would
+   use the rules from before the change. *@
+<div class="modal-backdrop blocking">
+    <div class="modal-card house-rules" role="dialog" aria-modal="true" aria-labelledby="house-rules-title"
+         tabindex="-1" @ref="_dialogRef" @onkeydown="OnKeyDownAsync">
+        <h2 id="house-rules-title">House rules</h2>
+
+        @if (GameInProgress)
+        {
+            <p class="modal-sub">This game keeps its rules. Changes start with the next new game.</p>
+        }
+
+        <div class="settings">
+            <label for="must-beat">Must beat the winning card</label>
+            <input id="must-beat" type="checkbox" @bind="_mustBeat" />
+
+            <label for="must-trump">Must trump when you can't follow suit</label>
+            <input id="must-trump" type="checkbox" @bind="_mustTrump" />
+
+            <label for="minimum-bid">Minimum bid</label>
+            <select id="minimum-bid" @bind="_minimumBid">
+                @for (var n = 1; n <= GameState.MaximumBid; n++)
+                {
+                    <option value="@n">@n</option>
+                }
+            </select>
+
+            <label for="points-to-win">Points to win</label>
+            <input id="points-to-win" type="number" min="1" step="1" inputmode="numeric" aria-describedby="house-rules-message"
+                   @bind="_pointsToWin" @bind:event="oninput" />
+        </div>
+
+        <p id="house-rules-message" class="settings-message" role="alert">@Message</p>
+
+        <div class="settings-buttons">
+            <button class="btn primary" disabled="@(PointsToWin is null)" @onclick="SaveAsync">Save</button>
+            <button class="btn" @onclick="ResetToDefaults">Reset to defaults</button>
+            <button class="btn" @onclick="OnClose">Close</button>
+        </div>
+    </div>
+</div>
+
+@code {
+    private ElementReference _dialogRef;
+    private bool _mustBeat;
+    private bool _mustTrump;
+    private int _minimumBid;
+    // Text, not a number: the field is empty for a moment while a new number is typed.
+    private string? _pointsToWin;
+
+    /// <summary>The rules the dialog starts from.</summary>
+    [Parameter, EditorRequired]
+    public required HouseRules Rules { get; set; }
+
+    /// <summary>Whether a game is being played, which keeps the rules it started with.</summary>
+    [Parameter]
+    public bool GameInProgress { get; set; }
+
+    /// <summary>Whether the browser refused to store the rules the player just saved.</summary>
+    [Parameter]
+    public bool SaveFailed { get; set; }
+
+    /// <summary>Raised with the chosen rules when the player saves them.</summary>
+    [Parameter]
+    public EventCallback<HouseRules> OnSave { get; set; }
+
+    /// <summary>Raised when the player closes the dialog without saving.</summary>
+    [Parameter]
+    public EventCallback OnClose { get; set; }
+
+    private int? PointsToWin =>
+        int.TryParse(_pointsToWin, NumberStyles.None, CultureInfo.InvariantCulture, out var points) && points >= 1
+            ? points
+            : null;
+
+    private string Message
+    {
+        get
+        {
+            if (PointsToWin is null)
+            {
+                return "Points to win must be a whole number, 1 or more.";
+            }
+
+            return SaveFailed
+                ? "Your browser didn't let the game save these rules. They last until you leave or reload the page."
+                : "";
+        }
+    }
+
+    protected override void OnInitialized() => Show(Rules);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await _dialogRef.FocusAsync();
+        }
+    }
+
+    private void Show(HouseRules rules)
+    {
+        _mustBeat = rules.MustBeat;
+        _mustTrump = rules.MustTrump;
+        _minimumBid = rules.MinimumBid;
+        _pointsToWin = rules.PointsToWin.ToString(CultureInfo.InvariantCulture);
+    }
+
+    private void ResetToDefaults() => Show(HouseRules.Default);
+
+    private Task SaveAsync() =>
+        PointsToWin is { } points
+            ? OnSave.InvokeAsync
+            (
+                new HouseRules
+                {
+                    MustBeat = _mustBeat,
+                    MustTrump = _mustTrump,
+                    MinimumBid = _minimumBid,
+                    PointsToWin = points
+                }
+            )
+            : Task.CompletedTask;
+
+    private Task OnKeyDownAsync(KeyboardEventArgs e) =>
+        e.Key == "Escape" ? OnClose.InvokeAsync() : Task.CompletedTask;
+}
