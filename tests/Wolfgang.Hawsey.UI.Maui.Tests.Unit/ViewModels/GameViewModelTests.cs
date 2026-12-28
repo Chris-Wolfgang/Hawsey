@@ -72,6 +72,17 @@ public class GameViewModelTests
 
 
     [Fact]
+    public void A_new_game_plays_by_the_must_beat_house_rule()
+    {
+        _vm.NewGameCommand.Execute(null);
+
+        Assert.True(_session.CurrentState!.Rules.MustBeat);
+        Assert.False(_session.CurrentState.Rules.MustTrump);
+    }
+
+
+
+    [Fact]
     public void Constructor_when_the_game_session_is_null_throws()
     {
         var ex = Assert.Throws<ArgumentNullException>(() => new GameViewModel(null!, _dispatcher));

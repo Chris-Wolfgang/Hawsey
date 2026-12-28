@@ -19,9 +19,8 @@ Variants are properties on an immutable `HouseRules` (`init`-only, with
 `HouseRules.Default`). The rules travel inside `GameState`, and the rule code
 (`FollowSuitValidator`, bidding, scoring) reads them. The engine's defaults are
 the most permissive (`MustBeat = false`, `MustTrump = false`, minimum bid 6, 62
-points to win). Each front end chooses its table's rules. The Blazor UI starts
-games with `new HouseRules { MustBeat = true }`; the MAUI XAML UI currently uses
-`HouseRules.Default`.
+points to win). Each front end chooses its table's rules. The Blazor UI and
+the MAUI XAML UI both start games with `new HouseRules { MustBeat = true }`.
 
 ## Alternatives considered
 
