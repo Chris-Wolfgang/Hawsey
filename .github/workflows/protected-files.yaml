@@ -36,9 +36,6 @@ jobs:
   guard:
     name: "Protected Files Guard"
     runs-on: ubuntu-latest
-    # Dependabot's bumps to protected files (e.g. Directory.Build.props) are legitimate;
-    # its identity is GitHub-controlled and not spoofable.
-    if: github.event.pull_request.user.login != 'dependabot[bot]'
     timeout-minutes: 5
     steps:
       - name: Classify the PR's changed files
@@ -46,9 +43,32 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
         shell: bash
         run: |
           set -euo pipefail
+          # Dependabot's bumps to protected files (e.g. Directory.Build.props) are legitimate, so
+          # its PRs are exempt while every commit is its own. Who opened the PR is not enough:
+          # anyone with write access can push to a Dependabot branch. Nor is a commit's author
+          # alone, which git lets anyone set, so GitHub's signature must be verified as well.
+          if [ "$PR_AUTHOR" = 'dependabot[bot]' ]; then
+            if ! commits=$(gh api --paginate "repos/$REPO/pulls/$PR_NUMBER/commits" --jq '.[] | if .author.login == "dependabot[bot]" and .committer.login == "web-flow" and .commit.verification.verified then "dependabot" else "other " + .sha end'); then
+              echo "::error::Could not list this PR's commits - refusing to classify the change."
+              exit 1
+            fi
+            if ! commit_count=$(gh api "repos/$REPO/pulls/$PR_NUMBER" --jq '.commits'); then
+              echo "::error::Could not read the PR's commit count - refusing to classify the change."
+              exit 1
+            fi
+            own=$(printf '%s\n' "$commits" | grep -c '^dependabot$' || true)
+            if [ "$own" -gt 0 ] && [ "$own" -eq "$commit_count" ]; then
+              echo "✅ Dependabot PR: all $own commit(s) are Dependabot's own."
+              exit 0
+            fi
+            echo "::notice::This Dependabot PR has commits Dependabot didn't make, so it is checked like any other PR. Comment '@dependabot recreate' to drop them."
+            printf '%s\n' "$commits" | grep '^other' || true
+          fi
+
           # Every file the PR adds, modifies, renames, copies or deletes — the API's view of
           # the PR diff against its merge base, so a PR that is merely behind main is not
           # blamed for files main changed since it branched.
