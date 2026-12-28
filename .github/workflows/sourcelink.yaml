@@ -37,8 +37,8 @@ jobs:
   sourcelink:
     name: Verify SourceLink
     runs-on: ubuntu-latest
-    # Room for the rate-limit retries below (up to 6 minutes of waiting).
-    timeout-minutes: 20
+    # Room for the retries below: up to 6 minutes of waiting for each of the three PDBs.
+    timeout-minutes: 30
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -101,8 +101,8 @@ jobs:
             exit 0
           fi
           # The tool fetches every source file from raw.githubusercontent.com, which can
-          # answer 429 under load. Only that is retried: a wrong checksum or a missing
-          # file is a real SourceLink failure and fails on the first attempt.
+          # answer 429 or 503 under load. Only those are retried: a wrong checksum or a
+          # missing file is a real SourceLink failure and fails on the first attempt.
           max_attempts=4
           failed=0
           for pdb in "${pdbs[@]}"; do
@@ -114,13 +114,13 @@ jobs:
               if [ "$rc" -eq 0 ]; then
                 break
               fi
-              if [ "$attempt" -eq "$max_attempts" ] || ! grep -q 'TooManyRequests' <<<"$output"; then
+              if [ "$attempt" -eq "$max_attempts" ] || ! grep -qE 'TooManyRequests|ServiceUnavailable' <<<"$output"; then
                 echo "::error::SourceLink verification failed for $pdb — a debugger would fall back to decompiled source."
                 failed=1
                 break
               fi
               delay=$((attempt * 60))
-              echo "::warning::Rate limited verifying $pdb (attempt $attempt of $max_attempts); retrying in ${delay}s."
+              echo "::warning::GitHub refused requests verifying $pdb (attempt $attempt of $max_attempts); retrying in ${delay}s."
               sleep "$delay"
             done
           done
