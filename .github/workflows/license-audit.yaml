@@ -3,7 +3,8 @@ name: License Audit
 # License audit of transitive dependencies. Validates every src/ project's full
 # (direct + transitive) dependency closure against an allow-list of OSI-permissive
 # licenses using the `nuget-license` tool, and FAILS if any dependency's license is
-# not allowed (e.g. a copyleft or non-OSI license slipping in via a bump).
+# not allowed (e.g. a copyleft or non-OSI license slipping in via a bump). It is not a
+# required status check in the main ruleset, so a red run does not block the merge by itself.
 #
 # Config lives in .github/license-audit/:
 #  - allowed-licenses.json     — the licenses we accept: OSI-permissive ones plus one

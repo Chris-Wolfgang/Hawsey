@@ -11,6 +11,9 @@ name: Cross-Platform Differential
 #
 # Platform-specific tests, if any are ever needed, carry
 # [Trait("Category", "PlatformSpecific")] and are excluded from the diff.
+#
+# Path-filtered, so it cannot be a required status check: a red diff does not block the
+# merge by itself.
 
 on:
   pull_request:
