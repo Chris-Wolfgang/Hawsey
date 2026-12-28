@@ -20,7 +20,7 @@ public class GameViewModelHawseyExchangeTests
 
     public GameViewModelHawseyExchangeTests()
     {
-        _vm = new GameViewModel(_session, _dispatcher);
+        _vm = new GameViewModel(_session, _dispatcher, TestHouseRules.Create());
     }
 
 
@@ -155,7 +155,7 @@ public class GameViewModelHawseyExchangeTests
         // exchange still shows with two cards picked; the session refuses the stale move.
         var session = TestGameSessions.Unpaced();
         var dispatcher = new DeferredDispatcher();
-        var vm = new GameViewModel(session, dispatcher);
+        var vm = new GameViewModel(session, dispatcher, TestHouseRules.Create());
         vm.NewGameCommand.Execute(null);
         vm.PlaceBidCommand.Execute("hawsey");
         vm.SelectTrumpCommand.Execute("spades");

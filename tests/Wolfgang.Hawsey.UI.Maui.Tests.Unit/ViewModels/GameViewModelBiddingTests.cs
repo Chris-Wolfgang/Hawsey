@@ -36,7 +36,7 @@ public class GameViewModelBiddingTests
     private static (GameViewModel Vm, GameSession Session) Table(IPlayerStrategy? ai = null)
     {
         var session = TestGameSessions.Unpaced(ai: ai);
-        return (new GameViewModel(session, new ImmediateDispatcher()), session);
+        return (new GameViewModel(session, new ImmediateDispatcher(), TestHouseRules.Create()), session);
     }
 
 

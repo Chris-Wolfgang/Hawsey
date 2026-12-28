@@ -22,7 +22,7 @@ public class GameViewModelTests
 
     public GameViewModelTests()
     {
-        _vm = new GameViewModel(_session, _dispatcher);
+        _vm = new GameViewModel(_session, _dispatcher, TestHouseRules.Create());
     }
 
 
@@ -85,7 +85,7 @@ public class GameViewModelTests
     [Fact]
     public void Constructor_when_the_game_session_is_null_throws()
     {
-        var ex = Assert.Throws<ArgumentNullException>(() => new GameViewModel(null!, _dispatcher));
+        var ex = Assert.Throws<ArgumentNullException>(() => new GameViewModel(null!, _dispatcher, TestHouseRules.Create()));
 
         Assert.Equal("gameService", ex.ParamName);
     }
@@ -95,7 +95,7 @@ public class GameViewModelTests
     [Fact]
     public void Constructor_when_the_dispatcher_is_null_throws()
     {
-        var ex = Assert.Throws<ArgumentNullException>(() => new GameViewModel(_session, null!));
+        var ex = Assert.Throws<ArgumentNullException>(() => new GameViewModel(_session, null!, TestHouseRules.Create()));
 
         Assert.Equal("dispatcher", ex.ParamName);
     }
@@ -436,7 +436,7 @@ public class GameViewModelTests
         // The first New Game's AI loop is paused when the second starts; the session tells
         // it to stand down (WaitingFor.Nothing), and only the second game's turn shows.
         var session = TestGameSessions.Paced();
-        var vm = new GameViewModel(session, new ImmediateDispatcher());
+        var vm = new GameViewModel(session, new ImmediateDispatcher(), TestHouseRules.Create());
 
         vm.NewGameCommand.Execute(null);
         vm.NewGameCommand.Execute(null);

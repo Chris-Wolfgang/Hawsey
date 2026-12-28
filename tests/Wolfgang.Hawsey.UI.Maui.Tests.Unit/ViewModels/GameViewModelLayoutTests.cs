@@ -10,7 +10,7 @@ namespace Wolfgang.Hawsey.UI.Maui.Tests.Unit.ViewModels;
 /// </summary>
 public class GameViewModelLayoutTests
 {
-    private readonly GameViewModel _vm = new(TestGameSessions.Unpaced(), new ImmediateDispatcher());
+    private readonly GameViewModel _vm = new(TestGameSessions.Unpaced(), new ImmediateDispatcher(), TestHouseRules.Create());
 
 
 

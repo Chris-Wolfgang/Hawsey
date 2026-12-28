@@ -7,7 +7,6 @@ using Wolfgang.Hawsey.Engine.Bidding;
 using Wolfgang.Hawsey.Engine.Cards;
 using Wolfgang.Hawsey.Engine.Game;
 using Wolfgang.Hawsey.Engine.Players;
-using Wolfgang.Hawsey.Engine.Rules;
 using Wolfgang.Hawsey.UI.Maui.Threading;
 using Wolfgang.Hawsey.UI.Maui.Views;
 
@@ -27,9 +26,6 @@ namespace Wolfgang.Hawsey.UI.Maui.ViewModels;
 public partial class GameViewModel : INotifyPropertyChanged
 {
     private const string NoCard = "—";
-
-    // The house rules of the table this game is built for (docs/adr/0004).
-    private static readonly HouseRules TableRules = new() { MustBeat = true };
 
     private readonly GameSession _gameService;
     private readonly IUiDispatcher _dispatcher;
@@ -69,13 +65,15 @@ public partial class GameViewModel : INotifyPropertyChanged
 
 
 
-    public GameViewModel(GameSession gameService, IUiDispatcher dispatcher)
+    public GameViewModel(GameSession gameService, IUiDispatcher dispatcher, HouseRulesViewModel houseRules)
     {
         ArgumentNullException.ThrowIfNull(gameService);
         ArgumentNullException.ThrowIfNull(dispatcher);
+        ArgumentNullException.ThrowIfNull(houseRules);
 
         _gameService = gameService;
         _dispatcher = dispatcher;
+        HouseRulesPanel = houseRules;
         _gameService.StateChanged += OnStateChanged;
 
         // Command takes Action/Action<T>; an `async () => await ...` lambda would be
@@ -88,6 +86,10 @@ public partial class GameViewModel : INotifyPropertyChanged
         PlayCardCommand = new Command<CardViewModel>(c => Run(() => PlayCardAsync(c)));
         ToggleLogCommand = new Command(() => IsLogVisible = !IsLogVisible);
         ToggleLayoutCommand = new Command(ToggleLayout);
+        OpenHouseRulesCommand = new Command
+        (
+            () => HouseRulesPanel.Open(isGameInProgress: _gameService.CurrentState is { Phase: not GamePhase.GameOver })
+        );
         _confirmHawseyExchangeCommand = new Command
         (
             () => Run(ConfirmHawseyExchangeAsync),
@@ -99,6 +101,11 @@ public partial class GameViewModel : INotifyPropertyChanged
 
     /// <summary>The human discards two cards in a Hawsey exchange.</summary>
     public const int HawseyDiscardCount = 2;
+
+
+
+    /// <summary>The house-rules panel, and the rules the next new game is played by.</summary>
+    public HouseRulesViewModel HouseRulesPanel { get; }
 
 
 
@@ -419,6 +426,8 @@ public partial class GameViewModel : INotifyPropertyChanged
 
     /// <summary>Flips between the table and the compact layout, whatever the page's size.</summary>
     public ICommand ToggleLayoutCommand { get; }
+    /// <summary>Opens the house-rules panel.</summary>
+    public ICommand OpenHouseRulesCommand { get; }
 
 
 
@@ -524,7 +533,7 @@ public partial class GameViewModel : INotifyPropertyChanged
         RoundSummary = null;
         _handOrder = null;
         _discardIndexes.Clear();
-        _gameService.StartNewGame(TableRules);
+        _gameService.StartNewGame(HouseRulesPanel.Current);
         return AdvanceGameAsync();
     }
 
