@@ -35,7 +35,7 @@ You and the player across from you are partners. The other two players are a tea
 
 1. **Bid.** Starting at the dealer's left and going once around the table, each player either passes or bids how many of the 12 tricks their team will win. The dealer bids last. The lowest bid is 6 and the highest is 11, or you can call **Hawsey**, explained below. If nobody has bid by the time it reaches the dealer, the dealer is *stuck* and must bid 6 or call Hawsey.
 2. **Pick trump.** Whoever wins the bidding picks a trump suit, or plays **Ace High**, where nothing is trump.
-3. **Play the tricks.** The bid winner leads the first card, and each player plays one card in turn. You must follow the suit that was led if you can. A trick goes to the highest trump played, or to the highest card of the suit led if nobody played trump. Whoever wins a trick leads the next one.
+3. **Play the tricks.** The bid winner leads the first card, and each player plays one card in turn. You must follow the suit that was led if you can. When you follow suit you must also beat the card that is winning the trick if you can, even if it is your partner's. A trick goes to the highest trump played, or to the highest card of the suit led if nobody played trump. Whoever wins a trick leads the next one.
 
 ### The two Jacks (bowers)
 
@@ -164,7 +164,7 @@ The engine does no I/O. On `net10.0` and `net11.0` it is marked trim- and Native
 
 ## 🃏 Rules in the Engine
 
-The rules are described for players in [How to Play](#-how-to-play) above. In code, `HouseRules` covers the variants the engine supports: must-beat, must-trump, the minimum bid and the points needed to win (`PointsToWin`, default 62). The browser game uses `HouseRules.Default`.
+The rules are described for players in [How to Play](#-how-to-play) above. In code, `HouseRules` covers the variants the engine supports: must-beat, must-trump, the minimum bid and the points needed to win (`PointsToWin`, default 62). Must-beat is on by default (see [ADR 0008](docs/adr/0008-must-beat-by-default.md)), and both apps play the default rules.
 
 ---
 
