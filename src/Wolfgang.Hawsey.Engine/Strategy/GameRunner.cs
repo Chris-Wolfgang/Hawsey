@@ -29,6 +29,14 @@ public sealed class GameRunner
     /// <summary>
     /// Runs a complete game of Hawsey from start to finish.
     /// </summary>
+    /// <remarks>
+    /// There is no limit on the number of rounds: the game ends only when a team reaches
+    /// <see cref="HouseRules.PointsToWin"/>. A strategy that makes only legal moves but keeps
+    /// bidding more than it can win may never let either team get there, and this method then
+    /// never returns. To limit a strategy you don't trust, count its calls to
+    /// <see cref="IPlayerStrategy.DecideBid"/> and throw from it past your limit; the exception
+    /// reaches the caller of this method.
+    /// </remarks>
     /// <param name="strategy">The strategy to use for all player decisions.</param>
     /// <param name="rules">The house rules.</param>
     /// <param name="firstDealer">The first dealer's position.</param>
