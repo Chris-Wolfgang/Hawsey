@@ -11,6 +11,11 @@
 # policy and the CI scripts pr.yaml and license-audit.yaml run.
 # Because pr.yaml runs on the PR's own copies of those files, a mixed PR would otherwise
 # be able to weaken a gate and pass it in the same change.
+#
+# It runs only for PRs into main. PRs into develop and dev/maui get pr.yaml's gates but not
+# this guard, so a protected change can sit there beside other files. It is reviewed on the
+# way to main: the PR that merges the branch into main is classified here, and if it mixes
+# protected files with others it fails until they go to main in a PR of their own.
 name: Protected Files
 
 on:
