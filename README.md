@@ -164,7 +164,7 @@ The engine does no I/O. On `net10.0` and `net11.0` it is marked trim- and Native
 
 ## 🃏 Rules in the Engine
 
-The rules are described for players in [How to Play](#-how-to-play) above. In code, `HouseRules` covers the variants the engine supports: must-beat, must-trump, the minimum bid and the points needed to win (`PointsToWin`, default 62). The browser game plays must-beat (`new HouseRules { MustBeat = true }`) and otherwise uses the defaults.
+The rules are described for players in [How to Play](#-how-to-play) above. In code, `HouseRules` covers the variants the engine supports: must-beat, must-trump, the minimum bid and the points needed to win (`PointsToWin`, default 62). Must-beat is on by default (see [ADR 0008](docs/adr/0008-must-beat-by-default.md)), and both apps play the default rules.
 
 ---
 

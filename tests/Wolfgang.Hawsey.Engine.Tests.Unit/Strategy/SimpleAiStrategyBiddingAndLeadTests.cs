@@ -25,6 +25,11 @@ public class SimpleAiStrategyBiddingAndLeadTests
 
 
 
+    /// <summary>Without must-beat, which would force a player who can to overtake their partner.</summary>
+    private static HouseRules MayDuck => new() { MustBeat = false };
+
+
+
     private static Card C(Rank rank, Suit suit) => new(rank, suit);
 
 
@@ -69,7 +74,8 @@ public class SimpleAiStrategyBiddingAndLeadTests
         Trick? currentTrick,
         List<TrickResult> completedTricks,
         int highBid = 0,
-        PlayerPosition? highBidder = null
+        PlayerPosition? highBidder = null,
+        HouseRules? rules = null
     )
     {
         var hands = Seats.ToDictionary(p => p, _ => new List<Card>());
@@ -87,7 +93,7 @@ public class SimpleAiStrategyBiddingAndLeadTests
             currentTrick,
             northSouthScore: 0,
             eastWestScore: 0,
-            HouseRules.Default,
+            rules ?? HouseRules.Default,
             nextToAct: seat,
             tricksPlayedInRound: completedTricks.Count,
             isHawseyRound: false,
@@ -214,7 +220,7 @@ public class SimpleAiStrategyBiddingAndLeadTests
         trick.Play(PlayerPosition.North, C(Rank.Nine, Suit.Spades));
         Card[] hand = [C(Rank.Ace, Suit.Spades), C(Rank.Ten, Suit.Spades)];
 
-        var play = _ai.DecidePlay(State(GamePhase.TrickPlay, PlayerPosition.East, hand, PlayerPosition.North, Suit.Hearts, trick, []), PlayerPosition.East);
+        var play = _ai.DecidePlay(State(GamePhase.TrickPlay, PlayerPosition.East, hand, PlayerPosition.North, Suit.Hearts, trick, [], rules: MayDuck), PlayerPosition.East);
 
         Assert.Equal(C(Rank.Ten, Suit.Spades), play);
     }
@@ -460,7 +466,7 @@ public class SimpleAiStrategyBiddingAndLeadTests
         Card[] hand = [C(Rank.Ace, Suit.Spades), C(Rank.Nine, Suit.Spades)];
         var trick = TrickOf(Suit.Hearts, (PlayerPosition.North, C(Rank.King, Suit.Spades)), (PlayerPosition.East, C(Rank.King, Suit.Spades)));
 
-        var play = _ai.DecidePlay(State(GamePhase.TrickPlay, PlayerPosition.South, hand, PlayerPosition.West, Suit.Hearts, trick, []), PlayerPosition.South);
+        var play = _ai.DecidePlay(State(GamePhase.TrickPlay, PlayerPosition.South, hand, PlayerPosition.West, Suit.Hearts, trick, [], rules: MayDuck), PlayerPosition.South);
 
         Assert.Equal(C(Rank.Nine, Suit.Spades), play);
     }
