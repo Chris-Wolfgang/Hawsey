@@ -97,6 +97,7 @@ Trigger: a pushed v* tag
 - [ ] For the first release of a calendar year, the `<Copyright>` year range in `Directory.Build.props` ends in that year
   (for example `Copyright (c) 2026-2027 Chris Wolfgang`). It is a literal so that a later rebuild of the tag reproduces it.
 - [ ] `CHANGELOG.md` has the new version section, assembled from the fragments in `changelog/unreleased/` (`pwsh ./scripts/changelog.ps1 assemble`)
+- [ ] The entries in `src/Wolfgang.Hawsey.Engine/PublicAPI.Unshipped.txt` are moved into `PublicAPI.Shipped.txt`, leaving only `#nullable enable`
 - [ ] Local build succeeds: `dotnet build --configuration Release`
 - [ ] Local tests pass: `dotnet test --configuration Release`
 
