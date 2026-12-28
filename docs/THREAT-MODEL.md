@@ -42,12 +42,13 @@ control of the process.
 | I1 | Information disclosure | Any strategy or UI can read **all four hands** from `GameState` (an AI could peek) | None in the engine, by design. The engine is a referee, not a hidden-information server | **Accepted** for local play; a networked host must project per-seat views before sending state |
 | D1 | Denial of service | A strategy that keeps returning illegal moves stalls a game | Illegal moves throw immediately; `GameRunner` has no retry loop | Mitigated |
 | D2 | Denial of service | Oversized inputs | Normal play only ever deals 48 cards. The public API doesn't validate collection sizes, though: a host can pass `Deck.Shuffle` any `IReadOnlyList<Card>` or construct a `GameState` with arbitrarily large hands or trick lists. There's no parsing of external data | **Accepted:** under the trusted-host boundary, the host only affects its own process |
+| D3 | Denial of service | A strategy that makes only legal moves but keeps overbidding stops either team reaching `PointsToWin`, so `GameRunner.RunGame` never returns | Documented on `RunGame` and in the package readme. A host can end the game by throwing from the strategy | **Accepted:** the strategy is the host's own code |
 | E1 | Elevation of privilege | Code execution through the engine | By code review: the engine has no deserialization, `Process`, file access or dynamic code, and its only reflection is `GetType().Name` in a `GameEngine.PlaceBid` error message. The trim/AOT analyzers flag *trim-unsafe* reflection and dynamic code, but no automated control bans the other categories | Not applicable today; re-check at each review |
 | E2 | Elevation / fairness | Shuffles are predictable if the `Random` seed is known | Seeding is the caller's choice: `System.Random` is fine for casual play (S2245 note in `GameSession`) | **Accepted:** anything with stakes must pass a `Random` backed by a cryptographic RNG |
 
 ## Accepted risks
 
-T1, R1, I1, D2 and E2 are accepted because the engine's contract is a *trusted,
+T1, R1, I1, D2, D3 and E2 are accepted because the engine's contract is a *trusted,
 in-process rules referee*. Each one becomes a live risk only if Hawsey is hosted
 for untrusted remote players. That change must revisit this model first. Any
 threat found in a review that is neither mitigated nor accepted here is filed as
