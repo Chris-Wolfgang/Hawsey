@@ -759,13 +759,24 @@ jobs:
             $sbomName = "$($proj.BaseName).bom.json"
             $sbomPath = Join-Path $sbomDir $sbomName
 
+            # A package never ships without its SBOM. The apps aren't packages, so theirs
+            # is best effort.
+            $packable = dotnet msbuild $proj.FullName -nologo -getProperty:IsPackable
+            if ($LASTEXITCODE -ne 0) {
+              Write-Error "❌ Could not evaluate IsPackable for $($proj.Name)"
+              exit 1
+            }
+
             Write-Host "📋 Generating SBOM for $($proj.Name)" -ForegroundColor Cyan
             dotnet CycloneDX $proj.FullName --output $sbomDir --filename $sbomName --json
 
-            if ($LASTEXITCODE -ne 0) {
-              Write-Warning "⚠️ SBOM generation failed for $($proj.Name) - continuing"
-            } else {
+            if ($LASTEXITCODE -eq 0 -and (Test-Path $sbomPath)) {
               Write-Host "✅ SBOM generated: $sbomName" -ForegroundColor Green
+            } elseif ("$packable".Trim() -eq 'false') {
+              Write-Warning "⚠️ SBOM generation failed for $($proj.Name), which is not a package - continuing"
+            } else {
+              Write-Error "❌ SBOM generation failed for $($proj.Name). A package is not released without its SBOM."
+              exit 1
             }
           }
 
