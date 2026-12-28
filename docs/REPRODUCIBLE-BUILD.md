@@ -15,20 +15,23 @@ tagged source compiles to. This guide covers:
   `lib/net10.0/Wolfgang.Hawsey.Engine.dll` and
   `lib/net11.0/Wolfgang.Hawsey.Engine.dll` (from 0.2.0), and their `.pdb` files. CI builds are
   deterministic (`Deterministic` plus `ContinuousIntegrationBuild`, which also
-  normalises source paths to `/_/`). Two independent clones of the same commit at
-  different paths produce identical DLLs and PDBs. CI checks this on every pull
-  request (`reproducible-build.yaml`, the canonical repo-template copy): it packs
-  twice on Linux and fails unless the DLLs and PDBs are byte-identical and the
-  packages match entry by entry, then packs once on Windows and reports the
-  cross-OS comparison in the job summary without failing (#82, #997, #1077).
-- **Any OS works, from the first release built with #997.** MSBuild writes the
-  sources it generates (`AssemblyInfo.cs`, `GlobalUsings.g.cs`, the
+  normalises source paths to `/_/`). CI checks this on every pull request
+  (`reproducible-build.yaml`, the canonical repo-template copy): it packs the same
+  commit twice, in the same folder on the same Linux machine, and fails unless the
+  DLLs and PDBs are byte-identical and the packages match entry by entry
+  (#82, #997, #1077).
+- **Another folder or another OS should match too, but that isn't guaranteed.** No
+  check builds from a second folder. CI also packs once on Windows and reports how
+  it compares with Linux in the job summary, but a difference there doesn't fail
+  anything. Releases are built on Windows, so for the closest comparison rebuild on
+  the OS in the manifest's `os` field.
+- **Another OS can only match from the first release built with #997.** MSBuild
+  writes the sources it generates (`AssemblyInfo.cs`, `GlobalUsings.g.cs`, the
   target-framework attributes) with the OS line ending, CRLF on Windows and LF on
   Linux and macOS. Their checksums go into the PDB, and the DLL records the PDB's
   ID. `Directory.Build.targets` now rewrites those files to LF before compiling,
-  so a Linux and a Windows rebuild of the same commit give the same bytes.
-  Releases built before that change only reproduce on the release OS: Windows
-  (the manifest's `os` field).
+  which removes that difference. Releases built before that change only reproduce
+  on the release OS: Windows (the manifest's `os` field).
 - **Use the manifest's exact SDK, installed privately.** The PDB also records the
   version of the .NET runtime the compiler ran on. A machine-wide install can roll
   the compiler forward to a newer runtime and change the PDB, and with it the DLL.
@@ -151,7 +154,9 @@ unzip -o -q Wolfgang.Hawsey.Engine.0.2.0.nupkg -d published
 sha256sum published/lib/*/Wolfgang.Hawsey.Engine.dll
 ```
 
-All three sets must match: your rebuild, the published package and the manifest.
+The published package and the manifest must always match. Your rebuild must match them
+too when it uses the manifest's SDK and OS. If only the rebuild differs and you built on
+another OS, rebuild on the manifest's OS before reporting a mismatch.
 
 With a `SHA256SUMS.txt` (releases built with #1113 and later), check the
 downloaded packages directly, then compare each rebuilt DLL and PDB against the
@@ -191,5 +196,5 @@ hashes.
   of independent builders publishing signed statements over the same artifact
   hashes.
 - **Mismatch:** file the form with the differing hashes. If you can, also attach
-  both DLLs, or the output of a decompiler diff such as `ilspycmd`. A mismatch on
-  the maintainer's own tooling is treated as a release-blocking bug.
+  both DLLs, or the output of a decompiler diff such as `ilspycmd`. A mismatch with
+  the manifest's SDK and OS is treated as a release-blocking bug.
