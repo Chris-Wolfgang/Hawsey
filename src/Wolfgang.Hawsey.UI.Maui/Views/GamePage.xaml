@@ -217,6 +217,10 @@
                     <Button Text="Layout" Style="{StaticResource TableButton}" Command="{Binding ToggleLayoutCommand}" />
                 </HorizontalStackLayout>
 
+                <!-- Bottom right: a fourth button on the left would run into the status bar -->
+                <Button Text="House rules" Style="{StaticResource TableButton}" Command="{Binding OpenHouseRulesCommand}"
+                        HorizontalOptions="End" VerticalOptions="End" Margin="16" />
+
             </Grid>
         </Border>
 
@@ -393,6 +397,66 @@
                                 IsVisible="{Binding RoundSummary.IsGameOver}"
                                 Command="{Binding NewGameCommand}" />
                     </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+            <!-- House rules: last, so it lies over any other panel, and it takes every tap, so
+                 nothing behind it can be used. It scrolls where a phone is too low for it. -->
+            <Grid BindingContext="{Binding HouseRulesPanel}" x:DataType="vm:HouseRulesViewModel"
+                  IsVisible="{Binding IsVisible}" BackgroundColor="#8C000000">
+                <Border Style="{StaticResource ModalCard}" VerticalOptions="Center" WidthRequest="440">
+                    <ScrollView>
+                        <VerticalStackLayout>
+                            <Label Text="House rules" Style="{StaticResource ModalTitle}" />
+                            <Label Text="This game keeps its rules. Changes start with the next new game." Style="{StaticResource ModalSub}"
+                                   IsVisible="{Binding IsGameInProgress}" />
+
+                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="16" RowSpacing="4">
+                                <Grid.Resources>
+                                    <Style TargetType="Label">
+                                        <Setter Property="TextColor" Value="{StaticResource TextLight}" />
+                                        <Setter Property="FontSize" Value="15" />
+                                        <Setter Property="VerticalOptions" Value="Center" />
+                                    </Style>
+                                    <Style TargetType="Switch">
+                                        <Setter Property="OnColor" Value="{StaticResource Gold}" />
+                                        <Setter Property="HorizontalOptions" Value="End" />
+                                    </Style>
+                                </Grid.Resources>
+
+                                <Label Grid.Row="0" Text="Must beat the winning card" />
+                                <Switch Grid.Row="0" Grid.Column="1" IsToggled="{Binding MustBeat}"
+                                        SemanticProperties.Description="Must beat the winning card" />
+
+                                <Label Grid.Row="1" Text="Must trump when you can't follow suit" />
+                                <Switch Grid.Row="1" Grid.Column="1" IsToggled="{Binding MustTrump}"
+                                        SemanticProperties.Description="Must trump when you can't follow suit" />
+
+                                <Label Grid.Row="2" Text="Minimum bid" />
+                                <Picker Grid.Row="2" Grid.Column="1" WidthRequest="90"
+                                        ItemsSource="{Binding MinimumBidChoices}" SelectedIndex="{Binding MinimumBidIndex}"
+                                        TextColor="{StaticResource TextLight}" BackgroundColor="#FF10261A"
+                                        SemanticProperties.Description="Minimum bid" />
+
+                                <Label Grid.Row="3" Text="Points to win" />
+                                <Entry Grid.Row="3" Grid.Column="1" WidthRequest="90" Keyboard="Numeric"
+                                       Text="{Binding PointsToWin}"
+                                       TextColor="{StaticResource TextLight}" BackgroundColor="#FF10261A"
+                                       SemanticProperties.Description="Points to win" />
+                            </Grid>
+
+                            <Label Text="{Binding Message}" Style="{StaticResource ModalSub}" TextColor="#FFFFB0B0" Margin="0,8" />
+
+                            <HorizontalStackLayout Spacing="6" HorizontalOptions="Center">
+                                <Button HeightRequest="{StaticResource TouchTarget}" Text="Save" Style="{StaticResource PrimaryButton}"
+                                        Command="{Binding SaveCommand}" />
+                                <Button HeightRequest="{StaticResource TouchTarget}" Text="Reset to defaults" Style="{StaticResource TableButton}"
+                                        Command="{Binding ResetCommand}" />
+                                <Button HeightRequest="{StaticResource TouchTarget}" Text="Close" Style="{StaticResource TableButton}"
+                                        Command="{Binding CloseCommand}" />
+                            </HorizontalStackLayout>
+                        </VerticalStackLayout>
+                    </ScrollView>
                 </Border>
             </Grid>
 

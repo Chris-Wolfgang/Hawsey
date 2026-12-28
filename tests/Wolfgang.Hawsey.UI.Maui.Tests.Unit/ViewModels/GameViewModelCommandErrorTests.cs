@@ -24,7 +24,7 @@ public class GameViewModelCommandErrorTests
     [Fact]
     public void NewGameCommand_when_the_move_throws_reports_the_failure_in_the_status()
     {
-        var vm = new GameViewModel(TestGameSessions.Unpaced(ai: new FailingAi()), new ImmediateDispatcher());
+        var vm = new GameViewModel(TestGameSessions.Unpaced(ai: new FailingAi()), new ImmediateDispatcher(), TestHouseRules.Create());
 
         vm.NewGameCommand.Execute(null);
 

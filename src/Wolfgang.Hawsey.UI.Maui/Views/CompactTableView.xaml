@@ -47,6 +47,8 @@
                 <Button Text="&#9776; NEW GAME" Style="{StaticResource CompactButton}" Command="{Binding NewGameCommand}" />
                 <Button Text="Log" Style="{StaticResource CompactButton}" Command="{Binding ToggleLogCommand}" />
                 <Button Text="Layout" Style="{StaticResource CompactButton}" Command="{Binding ToggleLayoutCommand}" />
+                <Button Text="Rules" Style="{StaticResource CompactButton}" Command="{Binding OpenHouseRulesCommand}"
+                        SemanticProperties.Description="House rules" />
             </HorizontalStackLayout>
 
             <VerticalStackLayout Grid.Column="1" HorizontalOptions="Center" VerticalOptions="Center">

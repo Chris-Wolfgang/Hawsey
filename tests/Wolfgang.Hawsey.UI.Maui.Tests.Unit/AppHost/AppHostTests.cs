@@ -53,7 +53,7 @@ public sealed class AppHostTests : IDisposable
         NoDispatchNeeded.Install();
         Application.Current = new App();
 
-        var vm = new GameViewModel(TestGameSessions.Unpaced(), new ImmediateDispatcher());
+        var vm = new GameViewModel(TestGameSessions.Unpaced(), new ImmediateDispatcher(), TestHouseRules.Create());
 
         var page = new GamePage(vm);
 
@@ -105,7 +105,7 @@ public sealed class AppHostTests : IDisposable
         NoDispatchNeeded.Install();
         Application.Current = new App();
 
-        var vm = new GameViewModel(TestGameSessions.Unpaced(), new ImmediateDispatcher());
+        var vm = new GameViewModel(TestGameSessions.Unpaced(), new ImmediateDispatcher(), TestHouseRules.Create());
         var page = CreateAndDropPage(vm);
 
         GC.Collect();

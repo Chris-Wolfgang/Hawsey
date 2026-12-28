@@ -71,7 +71,7 @@ public sealed class TableScaleTests : IDisposable
         // The page's XAML reads the app's resources, and its bindings need a dispatcher.
         NoDispatchNeeded.Install();
         Application.Current = new App();
-        var page = new GamePage(new GameViewModel(TestGameSessions.Unpaced(), new ImmediateDispatcher()));
+        var page = new GamePage(new GameViewModel(TestGameSessions.Unpaced(), new ImmediateDispatcher(), TestHouseRules.Create()));
         var host = Assert.IsType<AbsoluteLayout>(page.Content);
         var table = Assert.IsAssignableFrom<VisualElement>(host.Children[0]);
 
@@ -131,7 +131,7 @@ public sealed class TableScaleTests : IDisposable
         // The page's XAML reads the app's resources, and its bindings need a dispatcher.
         NoDispatchNeeded.Install();
         Application.Current = new App();
-        var page = new GamePage(new GameViewModel(TestGameSessions.Unpaced(), new ImmediateDispatcher()));
+        var page = new GamePage(new GameViewModel(TestGameSessions.Unpaced(), new ImmediateDispatcher(), TestHouseRules.Create()));
         var host = Assert.IsType<AbsoluteLayout>(page.Content);
 
         IView view = host;

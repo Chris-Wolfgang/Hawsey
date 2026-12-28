@@ -1,4 +1,5 @@
 using Wolfgang.Hawsey.Engine.Game;
+using Wolfgang.Hawsey.UI.Maui.Settings;
 using Wolfgang.Hawsey.UI.Maui.Threading;
 using Wolfgang.Hawsey.UI.Maui.ViewModels;
 using Wolfgang.Hawsey.UI.Maui.Views;
@@ -17,6 +18,9 @@ public static class MauiProgram
 
         builder.Services.AddSingleton<IUiDispatcher, MainThreadDispatcher>();
         builder.Services.AddSingleton<GameSession>();
+        builder.Services.AddSingleton<IPreferences>(_ => Preferences.Default);
+        builder.Services.AddSingleton<HouseRulesStore>();
+        builder.Services.AddSingleton<HouseRulesViewModel>();
 
         // One view model for the one session: it subscribes to the session's StateChanged
         // for good, so a view model per page would keep every old page's alive. A page
