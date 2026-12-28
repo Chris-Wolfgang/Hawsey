@@ -39,60 +39,6 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Validate release tag matches csproj version
-        shell: pwsh
-        env:
-          RELEASE_TAG_NAME: ${{ github.event.release.tag_name }}
-        run: |
-          # Strip leading 'v' or 'v.' from the tag (v0.3.0 -> 0.3.0, v.0.1.0 -> 0.1.0)
-          $tagName = $env:RELEASE_TAG_NAME
-          $tagVersion = $tagName -replace '^v\.?', ''
-          Write-Host "Release tag:      $tagName" -ForegroundColor Cyan
-          Write-Host "Expected version: $tagVersion" -ForegroundColor Cyan
-          Write-Host ""
-
-          $srcCsprojs = @(Get-ChildItem -Path './src' -Recurse -Filter '*.csproj' -ErrorAction SilentlyContinue)
-          if ($srcCsprojs.Count -eq 0) {
-            Write-Warning "No src csprojs found - skipping version validation"
-            exit 0
-          }
-
-          # Collect <Version> and <PackageVersion> values from every src csproj
-          $found = @()
-          foreach ($proj in $srcCsprojs) {
-            try {
-              [xml]$xml = Get-Content $proj.FullName -Raw
-              $nodes = $xml.SelectNodes('//Version | //PackageVersion')
-              foreach ($node in $nodes) {
-                $v = $node.InnerText.Trim()
-                if ($v) {
-                  $found += [pscustomobject]@{ Project = $proj.Name; Version = $v }
-                }
-              }
-            } catch {
-              Write-Warning "Failed to parse $($proj.Name): $($_.Exception.Message)"
-            }
-          }
-
-          Write-Host "Versions found in src csprojs:" -ForegroundColor Cyan
-          foreach ($f in $found) {
-            Write-Host "  $($f.Project): $($f.Version)" -ForegroundColor DarkGray
-          }
-          Write-Host ""
-
-          if ($found.Count -eq 0) {
-            Write-Error "No <Version> or <PackageVersion> found in any src csproj"
-            exit 1
-          }
-
-          if ($found.Version -contains $tagVersion) {
-            Write-Host "Release tag matches at least one src csproj version" -ForegroundColor Green
-          } else {
-            $allVersions = ($found.Version | Sort-Object -Unique) -join ', '
-            Write-Error "Release tag '$tagName' (version '$tagVersion') does not match any src csproj version. Found: $allVersions. Bump the csproj <Version> or correct the release tag before re-running."
-            exit 1
-          }
-
       - name: Setup .NET
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73  # v6.1.0
         with:
@@ -105,6 +51,56 @@ jobs:
             9.0.x
             10.0.x
             11.0.x
+
+      - name: Validate release tag matches every package version
+        shell: pwsh
+        env:
+          RELEASE_TAG_NAME: ${{ github.event.release.tag_name }}
+        run: |
+          # Strip leading 'v' or 'v.' from the tag (v0.3.0 -> 0.3.0, v.0.1.0 -> 0.1.0)
+          $tagName = $env:RELEASE_TAG_NAME
+          $tagVersion = $tagName -replace '^v\.?', ''
+          Write-Host "Release tag '$tagName', so every package must be version '$tagVersion'."
+
+          $srcCsprojs = @(Get-ChildItem -Path './src' -Recurse -Filter '*.csproj' -ErrorAction SilentlyContinue)
+          if ($srcCsprojs.Count -eq 0) {
+            Write-Warning "No src csprojs found - skipping version validation"
+            exit 0
+          }
+
+          # Ask MSBuild rather than reading the XML: the values can come from an import or a
+          # default. Every packable project must match. One that matches is not enough: the
+          # publish step skips a version NuGet already has, so a package whose bump was
+          # forgotten would release nothing and still go green.
+          $packable = 0
+          $wrong = @()
+          foreach ($proj in $srcCsprojs) {
+            $json = dotnet msbuild $proj.FullName -nologo -getProperty:IsPackable -getProperty:PackageVersion
+            if ($LASTEXITCODE -ne 0) {
+              $json | Out-Host
+              Write-Error "Could not evaluate $($proj.Name), so its version is unchecked."
+              exit 1
+            }
+            $properties = ($json | Out-String | ConvertFrom-Json).Properties
+            if ($properties.IsPackable -ne 'true') {
+              Write-Host "  $($proj.Name): not packed"
+              continue
+            }
+            $packable++
+            Write-Host "  $($proj.Name): $($properties.PackageVersion)"
+            if ($properties.PackageVersion -ne $tagVersion) {
+              $wrong += "$($proj.Name) is $($properties.PackageVersion)"
+            }
+          }
+
+          if ($packable -eq 0) {
+            Write-Error "No packable project in src/, so there is nothing to release."
+            exit 1
+          }
+          if ($wrong) {
+            Write-Error "Release tag '$tagName' does not match: $($wrong -join '; '). Bump the csproj <Version> or correct the tag before re-running."
+            exit 1
+          }
 
       - name: Restore dependencies
         run: dotnet restore
@@ -429,6 +425,8 @@ jobs:
       - name: Pack NuGet packages
         id: check-packages
         shell: pwsh
+        env:
+          RELEASE_TAG_NAME: ${{ github.event.release.tag_name }}
         run: |
           # Create output directory for NuGet packages
           $packagesPath = Join-Path $PWD 'nuget-packages'
@@ -467,6 +465,14 @@ jobs:
             Write-Warning "No .nupkg files were produced during packing - downstream publish and release jobs will be skipped"
             "has-packages=false" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
             exit 0
+          }
+
+          # What was built must carry the tag's version too.
+          $tagVersion = $env:RELEASE_TAG_NAME -replace '^v\.?', ''
+          $wrong = @($packages | Where-Object { $_.Name -notlike "*.$tagVersion.nupkg" })
+          if ($wrong) {
+            Write-Error "Packed for release '$tagVersion' but got: $($wrong.Name -join ', ')"
+            exit 1
           }
 
           # At least one package was created successfully
