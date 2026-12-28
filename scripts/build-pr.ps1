@@ -307,6 +307,28 @@ if (-not $SkipTests -and -not $SkipCoverage -and $failed.Count -eq 0) {
                 }
             }
 
+            # Mirrors pr.yaml's Stage 1: a src assembly no test project references has no row
+            # in the report, so nothing above checked it. Only projects with no framework
+            # coverage is collected on (net4x or platform-only) are skipped.
+            $reported = @(Get-Content "CoverageReport/Summary.txt" | Where-Object { $_ -match '^\S' } | ForEach-Object { ($_ -split '\s+')[0] })
+            foreach ($srcProj in @(Get-ChildItem -Path 'src' -Recurse -File -Include *.csproj,*.vbproj,*.fsproj -ErrorAction SilentlyContinue)) {
+                $srcTfms = ''
+                foreach ($prop in 'TargetFrameworks', 'TargetFramework') {
+                    if (-not $srcTfms) {
+                        $srcTfms = "$(dotnet msbuild $srcProj.FullName -noLogo "-getProperty:$prop")" -replace '\s', ''
+                        if ($LASTEXITCODE -ne 0) { $srcTfms = ''; $failedProjects += "$($srcProj.BaseName) (MSBuild could not evaluate $prop)"; break }
+                    }
+                }
+                if (-not ($srcTfms -split ';' | Where-Object { $_ -match '^(net([5-9]|[1-9][0-9]+)\.[0-9]+|netcoreapp[0-9.]+|netstandard[0-9.]+)$' })) { continue }
+
+                $m = [regex]::Match((Get-Content $srcProj.FullName -Raw), '<AssemblyName>([^<]+)</AssemblyName>')
+                $srcAssembly = $(if ($m.Success) { $m.Groups[1].Value.Trim() } else { $srcProj.BaseName })
+                if ($reported -notcontains $srcAssembly) {
+                    Write-Fail "  $srcAssembly — no coverage data: no test project loads this assembly"
+                    $failedProjects += "$srcAssembly (no coverage data)"
+                }
+            }
+
             if ($matched -eq 0) {
                 # Mirror pr.yaml: a parser/format drift that matches zero modules
                 # must fail loudly, not silently pass the gate.

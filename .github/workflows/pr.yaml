@@ -798,6 +798,9 @@ jobs:
             echo "❌ Tests ran but produced no coverage files - the coverage gate cannot be evaluated. Test assemblies that ran:"
             cat "$RUNNER_TEMP/stage1-ran-test-assemblies.txt"
             exit 1
+          elif [ -d src ] && find src -type f \( -name '*.csproj' -o -name '*.vbproj' -o -name '*.fsproj' \) | grep -q .; then
+            echo "❌ No test ran on this stage's frameworks, but src/ has projects - the coverage gate cannot be evaluated."
+            exit 1
           else
             echo "has-coverage=false" >> "$GITHUB_OUTPUT"
             echo "ℹ️  No coverage files found - skipping coverage report generation"
@@ -928,6 +931,35 @@ jobs:
               fi
             done < <(sort -u "$ran_assemblies_file")
           fi
+
+          # Every src assembly must appear in the report too. One that no test project
+          # references is never instrumented, so it has no row and nothing above checked it.
+          # Only this stage checks: a gap found here stops the later stages from running.
+          # Projects with no framework that can load here (net4x or platform-only) are skipped.
+          while IFS= read -r -d '' proj; do
+            tfm_raw=""
+            for prop in TargetFrameworks TargetFramework; do
+              if ! tfm_out=$(dotnet msbuild "$proj" -noLogo "-getProperty:$prop" < /dev/null); then
+                echo "::error file=$proj::MSBuild evaluation of $prop failed for $proj"
+                exit 1
+              fi
+              tfm_raw=$(printf '%s' "$tfm_out" | tr -d '[:space:]')
+              if [ -n "$tfm_raw" ]; then break; fi
+            done
+            if ! printf '%s' "$tfm_raw" | tr ';' '\n' | grep -qE '^(net([5-9]|[1-9][0-9]+)\.[0-9]+|netcoreapp[0-9.]+|netstandard[0-9.]+)$'; then
+              echo "⊘ $proj: no framework this stage can measure ($tfm_raw)"
+              continue
+            fi
+            asm=$(grep -oE '<AssemblyName>[^<]+' "$proj" 2>/dev/null | head -1 | cut -d'>' -f2 || true)
+            if [ -z "$asm" ]; then
+              asm=$(basename "$proj"); asm="${asm%.*}"
+            fi
+            if ! awk -v asm="$asm" '/^[^ ]/ && $1 == asm { found = 1 } END { exit !found }' CoverageReport/Summary.txt; then
+              echo "Checking src module: '$asm' - Coverage: none collected"
+              echo "  ❌ FAIL: no test project loads this assembly, so nothing measured it"
+              failed_projects="$failed_projects $asm (no coverage data)"
+            fi
+          done < <(find ./src -type f \( -name '*.csproj' -o -name '*.vbproj' -o -name '*.fsproj' \) -print0 2>/dev/null)
 
           if [ -n "$failed_projects" ]; then
             echo ""
