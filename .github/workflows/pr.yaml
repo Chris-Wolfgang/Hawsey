@@ -88,7 +88,7 @@ jobs:
         # update scripts/build-pr.ps1 to the same version.
         run: |
           GITLEAKS_VERSION="8.30.1"
-          GITLEAKS_SHA256="551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+          GITLEAKS_SHA256="551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"  # DevSkim: ignore DS173237 - a published checksum
           mkdir -p "$HOME/.local/bin"
           TARBALL="$(mktemp)"
           curl -sSfL -o "$TARBALL" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
@@ -2377,32 +2377,38 @@ jobs:
 
       - name: Run DevSkim security scan
         run: |
-          dotnet devskim analyze \
-            --source-code . \
-            --file-format text \
-            --output-file devskim-results.txt \
+          # Mirrored in scripts/build-pr.ps1.
+          # url-license-mappings.json maps license URLs, http:// ones included, to SPDX ids.
+          skip="**/.git/**,**/bin/**,**/obj/**,**/api/**,**/CoverageReport/**,**/TestResults/**,**/url-license-mappings.json"
+          rm -f devskim-shipped.txt devskim-support.txt devskim-results.txt
+          dotnet devskim analyze --source-code . --file-format text \
+            --output-file devskim-shipped.txt \
             --ignore-rule-ids DS176209 \
-            --ignore-globs "**/api/**,**/CoverageReport/**,**/TestResults/**"
+            --ignore-globs "$skip,**/tests/**,**/examples/**,**/benchmarks/**"
+          # DS148264 (non-cryptographic random numbers) is off here only: tests, examples
+          # and benchmarks deal seeded cards on purpose, so their games repeat.
+          dotnet devskim analyze --source-code . --file-format text \
+            --output-file devskim-support.txt \
+            --ignore-rule-ids DS176209,DS148264 \
+            --include-globs "**/tests/**,**/examples/**,**/benchmarks/**" \
+            --ignore-globs "$skip"
+          # Fails here (bash -e) if either scan wrote no file.
+          cat devskim-shipped.txt devskim-support.txt > devskim-results.txt
 
       - name: Display security scan results
         if: always()
         run: |
-          if [ -f devskim-results.txt ]; then
-            echo "=========================================="
-            echo "DevSkim Security Scan Results"
-            echo "=========================================="
-            cat devskim-results.txt
-            echo ""
-
-            if grep -qi "error\|critical\|high" devskim-results.txt; then
-              echo "❌ Security issues detected - review required"
-              exit 1
-            else
-              echo "✅ No critical security issues found"
-            fi
-          else
-            echo "✅ No security issues found"
+          # Any finding fails, whatever its severity: DevSkim itself exits 0 with findings.
+          if [ ! -f devskim-results.txt ]; then
+            echo "::error::DevSkim wrote no results file, so nothing was checked."
+            exit 1
           fi
+          if grep -q '[^[:space:]]' devskim-results.txt; then
+            cat devskim-results.txt
+            echo "::error::DevSkim reported findings (listed above)."
+            exit 1
+          fi
+          echo "✅ DevSkim found nothing"
 
       - name: Upload security scan results
         if: always()
