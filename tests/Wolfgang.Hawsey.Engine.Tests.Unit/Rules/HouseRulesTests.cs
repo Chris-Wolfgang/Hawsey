@@ -12,7 +12,7 @@ public class HouseRulesTests
     {
         var rules = HouseRules.Default;
 
-        Assert.False(rules.MustBeat);
+        Assert.True(rules.MustBeat);
         Assert.False(rules.MustTrump);
         Assert.Equal(6, rules.MinimumBid);
         Assert.Equal(62, rules.PointsToWin);
@@ -25,13 +25,13 @@ public class HouseRulesTests
     {
         var rules = new HouseRules
         {
-            MustBeat = true,
+            MustBeat = false,
             MustTrump = true,
             MinimumBid = 7,
             PointsToWin = 100
         };
 
-        Assert.True(rules.MustBeat);
+        Assert.False(rules.MustBeat);
         Assert.True(rules.MustTrump);
         Assert.Equal(7, rules.MinimumBid);
         Assert.Equal(100, rules.PointsToWin);
