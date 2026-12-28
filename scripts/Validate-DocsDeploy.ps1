@@ -6,8 +6,8 @@
 .DESCRIPTION
     Checks that the root of origin/gh-pages contains index.html, versions.json and
     .nojekyll, that versions.json is correctly structured, that every referenced
-    version folder exists with an index.html, and that no known stale DocFX root
-    artifacts remain.
+    version folder exists with an index.html, and that the version
+    picker is there.
 
     Inspects a detached temporary worktree of origin/gh-pages so it validates what
     is actually deployed, not a stale local branch.
@@ -278,25 +278,18 @@ try {
     }
 
     # ------------------------------------------------------------------
-    # 5. Check for known stale DocFX root artifacts
+    # 5. Check the version picker at the root
     # ------------------------------------------------------------------
     Write-Host ""
-    Write-Host "5. Checking for stale DocFX root artifacts..."
+    Write-Host "5. Checking the version picker at the root..."
 
-    # 'public/' is a DocFX build artifact that should never appear at the
-    # gh-pages root; its presence means a previous deploy did not clean up.
-    # A hard failure (the .sh this replaced only warned): a botched deploy
-    # must not validate as good.
-    $stalePatterns = @('public')
-    $foundStale = $false
-    foreach ($p in $stalePatterns) {
-        if (Test-Path (Join-Path $workDir $p)) {
-            Write-Fail "Stale DocFX artifact at the gh-pages root: '$p' - a previous deploy did not clean up"
-            $foundStale = $true
-        }
+    # docfx.yaml copies _site/public/ to the gh-pages root on purpose: every page, in every
+    # version, loads the picker from there (docfx_project/docfx.json).
+    if (Test-Path (Join-Path $workDir 'public/version-picker.js')) {
+        Write-Pass "public/version-picker.js exists at the root"
     }
-    if (-not $foundStale) {
-        Write-Pass "No known stale DocFX artifacts found at root"
+    else {
+        Write-Fail "public/version-picker.js is missing at the gh-pages root - no docs page can show the version picker"
     }
 }
 finally {
