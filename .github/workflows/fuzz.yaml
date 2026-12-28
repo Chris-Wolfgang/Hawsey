@@ -62,7 +62,9 @@ jobs:
           set -o pipefail
           mkdir -p fuzz-results
           echo "Cases per property: $HAWSEY_FUZZ_MAX_TEST"
-          dotnet test tests/Wolfgang.Hawsey.Engine.Tests.Unit/Wolfgang.Hawsey.Engine.Tests.Unit.csproj \
+          # The job's own timeout would end it as cancelled, and the report job below runs
+          # only after a failure. This one fails the step instead.
+          timeout 50m dotnet test tests/Wolfgang.Hawsey.Engine.Tests.Unit/Wolfgang.Hawsey.Engine.Tests.Unit.csproj \
             -c Release -f net10.0 \
             --filter "FullyQualifiedName~PropertyBased" \
             --logger "trx;LogFileName=fuzz.trx" \
