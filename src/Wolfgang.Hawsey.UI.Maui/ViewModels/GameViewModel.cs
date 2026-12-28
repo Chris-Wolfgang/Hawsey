@@ -394,7 +394,7 @@ public partial class GameViewModel : INotifyPropertyChanged
 
 
     /// <summary>The Hawsey button's text, with the points from the engine (<see cref="BidText.Hawsey"/>).</summary>
-    public string HawseyBidText => BidText.Hawsey;
+    public static string HawseyBidText => BidText.Hawsey;
 
 
 
@@ -946,16 +946,9 @@ public partial class GameViewModel : INotifyPropertyChanged
         }
 
         var remaining = new List<Card>(hand);
-        var order = new List<Card>(hand.Count);
 
-        foreach (var card in _handOrder)
-        {
-            if (remaining.Remove(card))
-            {
-                order.Add(card);
-            }
-        }
-
+        // Each card kept is taken out of remaining, which leaves the cards that arrived.
+        var order = _handOrder.Where(remaining.Remove).ToList();
         remaining.Sort(CompareForDisplay);
         order.AddRange(remaining);
         _handOrder = order;

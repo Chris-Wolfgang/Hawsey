@@ -9,6 +9,7 @@ namespace Wolfgang.Hawsey.UI.Maui.ViewModels;
 /// </summary>
 public sealed class CardViewModel
 {
+    /// <summary>Describes <paramref name="card"/> as the table shows it now.</summary>
     /// <param name="card">The card.</param>
     /// <param name="isLegal">Whether the human may play it now.</param>
     /// <param name="isSelected">Whether it is picked as a Hawsey-exchange discard.</param>

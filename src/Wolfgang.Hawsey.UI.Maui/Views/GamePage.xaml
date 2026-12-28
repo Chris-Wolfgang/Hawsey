@@ -152,7 +152,7 @@
                 </Grid>
 
                 <!-- The human's hand: fanned, sorted by suit, rearranged by dragging -->
-                <HorizontalStackLayout x:Name="Hand" Spacing="-22" HeightRequest="130"
+                <HorizontalStackLayout Spacing="-22" HeightRequest="130"
                                        HorizontalOptions="Center" VerticalOptions="End" Margin="0,0,0,12"
                                        BindableLayout.ItemsSource="{Binding HumanCards}">
                     <BindableLayout.ItemTemplate>
@@ -274,7 +274,7 @@
                             </BindableLayout.ItemTemplate>
                         </FlexLayout>
                         <HorizontalStackLayout Spacing="6" HorizontalOptions="Center" Margin="0,6,0,0">
-                            <Button HeightRequest="{StaticResource TouchTarget}" Text="{Binding HawseyBidText}" Style="{StaticResource RedButton}"
+                            <Button HeightRequest="{StaticResource TouchTarget}" Text="{x:Static vm:GameViewModel.HawseyBidText}" Style="{StaticResource RedButton}"
                                     Command="{Binding PlaceBidCommand}" CommandParameter="hawsey" />
                             <Button HeightRequest="{StaticResource TouchTarget}" Text="Pass" Style="{StaticResource TableButton}" IsVisible="{Binding CanPass}"
                                     Command="{Binding PlaceBidCommand}" CommandParameter="pass" />

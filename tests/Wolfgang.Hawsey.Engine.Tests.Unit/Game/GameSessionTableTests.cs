@@ -190,7 +190,7 @@ public class GameSessionTableTests
         await playing;
 
         // The loop did not clear the lead away: it played the AI seats' answers to it.
-        var state = session.CurrentState!;
+        var state = session.CurrentState;
         var secondTrick = state.CompletedTricks.Count > 1 ? state.CompletedTricks[1].Cards : state.CurrentTrick!.Plays;
         Assert.Equal(lead, secondTrick[0].Card);
         Assert.True(secondTrick.Count > 1);
