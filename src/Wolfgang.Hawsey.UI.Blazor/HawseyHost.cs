@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using Wolfgang.Hawsey.Engine.Game;
+using Wolfgang.Hawsey.UI.Shared.Settings;
 
 namespace Wolfgang.Hawsey.UI.Blazor;
 
@@ -23,5 +24,7 @@ internal static class HawseyHost
 
         // The engine's game session: the same game logic every Hawsey UI uses (ADR 0007).
         services.AddScoped<GameSession>();
+
+        services.AddScoped<HouseRulesStore>();
     }
 }

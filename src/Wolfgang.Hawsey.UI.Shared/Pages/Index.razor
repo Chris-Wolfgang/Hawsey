@@ -1,5 +1,6 @@
 @page "/"
 @inject GameSession Game
+@inject HouseRulesStore RulesStore
 @implements IDisposable
 
 <PageTitle>Hawsey</PageTitle>
@@ -170,6 +171,7 @@
     <div class="controls left">
         <button class="btn" @onclick="StartNewGameAsync">&#9776; NEW GAME</button>
         <button class="btn" @onclick="() => _logVisible = !_logVisible">Game log</button>
+        <button class="btn rules" @ref="_rulesButtonRef" @onclick="OpenRulesAsync">House rules</button>
     </div>
 
     @if (_logVisible)
@@ -188,7 +190,17 @@
         </div>
     }
 
-    @if (_trumpPickerVisible)
+    @* The game's own dialogs wait behind this one, so only one is open at a time. *@
+    @if (_rulesVisible)
+    {
+        <HouseRulesDialog Rules="_rules!"
+                          GameInProgress="@(State is { Phase: not GamePhase.GameOver })"
+                          SaveFailed="_rulesSaveFailed"
+                          OnSave="SaveRulesAsync"
+                          OnClose="CloseRules" />
+    }
+
+    @if (_trumpPickerVisible && !_rulesVisible)
     {
         <div class="modal-backdrop">
             <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="trump-picker-title" tabindex="-1" @ref="_dialogRef">
@@ -204,7 +216,7 @@
         </div>
     }
 
-    @if (_roundSummary is { } rs)
+    @if (_roundSummary is { } rs && !_rulesVisible)
     {
         <div class="modal-backdrop">
             <div class="modal-card round-summary" role="dialog" aria-modal="true" aria-labelledby="round-summary-title" tabindex="-1" @ref="_dialogRef">
@@ -256,7 +268,7 @@
         </div>
     }
 
-    @if (_hawseyExchangeVisible)
+    @if (_hawseyExchangeVisible && !_rulesVisible)
     {
         <div class="modal-backdrop bid-mode">
             @* Not aria-modal: the player picks the discards from the hand outside this dialog. *@
@@ -275,7 +287,7 @@
         </div>
     }
 
-    @if (_bidPickerVisible)
+    @if (_bidPickerVisible && !_rulesVisible)
     {
         <div class="modal-backdrop bid-mode">
             <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="bid-picker-title" tabindex="-1" @ref="_dialogRef">
@@ -331,10 +343,17 @@
     private bool _logVisible;
     private RoundSummarySnapshot? _roundSummary;
 
+    // The rules for the next new game; null until they are first needed.
+    private HouseRules? _rules;
+    private bool _rulesVisible;
+    private bool _rulesSaveFailed;
+    private ElementReference _rulesButtonRef;
+
     // The open dialog's container, and which dialog last received focus, so focus moves
     // into a dialog once when it opens rather than on every render.
     private ElementReference _dialogRef;
     private string? _focusedDialog;
+    private const string RulesDialog = "house-rules";
     private string _statusMessage = "Welcome to Hawsey. Click NEW GAME to start.";
 
     private sealed record RoundSummarySnapshot
@@ -684,6 +703,11 @@
 
     private string? OpenDialog()
     {
+        if (_rulesVisible)
+        {
+            return RulesDialog;
+        }
+
         if (_trumpPickerVisible)
         {
             return "trump";
@@ -710,10 +734,22 @@
             return;
         }
 
+        var closed = _focusedDialog;
         _focusedDialog = open;
+
+        if (open == RulesDialog)
+        {
+            // It takes the focus itself.
+            return;
+        }
+
         if (open is not null)
         {
             await _dialogRef.FocusAsync();
+        }
+        else if (closed == RulesDialog)
+        {
+            await _rulesButtonRef.FocusAsync();
         }
     }
 
@@ -752,8 +788,26 @@
         };
     }
 
+    private async Task OpenRulesAsync()
+    {
+        _rules ??= await RulesStore.LoadAsync();
+        _rulesSaveFailed = false;
+        _rulesVisible = true;
+    }
+
+    private void CloseRules() => _rulesVisible = false;
+
+    private async Task SaveRulesAsync(HouseRules rules)
+    {
+        // Kept here too, so they count for this visit even if the browser won't store them.
+        _rules = rules;
+        _rulesSaveFailed = !await RulesStore.SaveAsync(rules);
+        _rulesVisible = _rulesSaveFailed;
+    }
+
     private async Task StartNewGameAsync()
     {
+        _rules ??= await RulesStore.LoadAsync();
         _bidPickerVisible = false;
         _trumpPickerVisible = false;
         _hawseyExchangeVisible = false;
@@ -761,7 +815,7 @@
         _roundSummary = null;
         _customOrder = null;
         _dragIndex = null;
-        Game.StartNewGame();
+        Game.StartNewGame(_rules);
         await DriveLoopAsync();
     }
 

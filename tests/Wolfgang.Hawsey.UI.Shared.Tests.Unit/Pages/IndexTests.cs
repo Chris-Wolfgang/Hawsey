@@ -7,6 +7,7 @@ using Wolfgang.Hawsey.Engine.Game;
 using Wolfgang.Hawsey.Engine.Players;
 using Wolfgang.Hawsey.Engine.Strategy;
 using Wolfgang.Hawsey.UI.Shared.Layout;
+using Wolfgang.Hawsey.UI.Shared.Settings;
 using IndexPage = Wolfgang.Hawsey.UI.Shared.Pages.Index;
 
 namespace Wolfgang.Hawsey.UI.Shared.Tests.Unit.Pages;
@@ -34,6 +35,8 @@ public sealed class IndexTests : BunitContext
         );
 
         Services.AddSingleton(session);
+        Services.AddScoped<HouseRulesStore>();
+        JSInterop.Setup<string?>("localStorage.getItem", _ => true).SetResult(null);
 
         return session;
     }
