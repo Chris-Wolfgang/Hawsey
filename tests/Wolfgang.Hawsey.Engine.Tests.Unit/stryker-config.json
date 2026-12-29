@@ -1,11 +1,11 @@
 {
-  "_comment": "Mutation-testing gate. Measured 92.42% at Standard level locally (net10.0, 2026-09-25; was 82.30% on 2026-09-22). Surviving mutants are triaged in docs/MUTATION-TESTING.md. 'break' fails the run below this score; it sits a few points under the measured score so CI timeout-mutant variance cannot flake it. Ratchet it up, never down. Run from this directory: `dotnet tool restore && dotnet stryker`.",
+  "_comment": "Mutation-testing gate. Measured 98.70% to 99.39% at Standard level over seven CI runs (net10.0, 2026-12-27 and 2026-12-28). Surviving mutants are triaged in docs/MUTATION-TESTING.md. 'break' fails the run below this score; it sits a few points under the measured score so CI timeout-mutant variance cannot flake it. Ratchet it up, never down. Run from this directory: `dotnet tool restore && dotnet stryker`.",
   "stryker-config": {
     "project": "Wolfgang.Hawsey.Engine.csproj",
     "target-framework": "net10.0",
     "concurrency": 4,
     "mutation-level": "Standard",
-    "thresholds": { "high": 95, "low": 90, "break": 90 },
+    "thresholds": { "high": 98, "low": 96, "break": 96 },
     "reporters": ["html", "json", "cleartext"]
   }
 }

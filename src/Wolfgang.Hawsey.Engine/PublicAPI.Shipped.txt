@@ -1,0 +1,232 @@
+#nullable enable
+const Wolfgang.Hawsey.Engine.Cards.CardRanking.LeftBowerRank = 15 -> int
+const Wolfgang.Hawsey.Engine.Cards.CardRanking.RightBowerRank = 16 -> int
+const Wolfgang.Hawsey.Engine.Cards.Deck.CardCount = 48 -> int
+const Wolfgang.Hawsey.Engine.Game.GameSession.HumanPosition = Wolfgang.Hawsey.Engine.Players.PlayerPosition.South -> Wolfgang.Hawsey.Engine.Players.PlayerPosition
+const Wolfgang.Hawsey.Engine.Game.GameState.HawseyBidAmount = 24 -> int
+const Wolfgang.Hawsey.Engine.Game.GameState.HawseyExchangeCardCount = 2 -> int
+const Wolfgang.Hawsey.Engine.Game.GameState.MaximumBid = 11 -> int
+const Wolfgang.Hawsey.Engine.Game.GameState.TricksPerRound = 12 -> int
+override Wolfgang.Hawsey.Engine.Bidding.BidAction.NumberBid.Equals(object? obj) -> bool
+override Wolfgang.Hawsey.Engine.Bidding.BidAction.NumberBid.GetHashCode() -> int
+override Wolfgang.Hawsey.Engine.Bidding.PlacedBid.Equals(object? obj) -> bool
+override Wolfgang.Hawsey.Engine.Bidding.PlacedBid.GetHashCode() -> int
+override Wolfgang.Hawsey.Engine.Bidding.PlacedBid.ToString() -> string!
+override Wolfgang.Hawsey.Engine.Cards.Card.GetHashCode() -> int
+override Wolfgang.Hawsey.Engine.Cards.Card.ToString() -> string!
+static Wolfgang.Hawsey.Engine.Bidding.BidAction.HawseyBid.Instance.get -> Wolfgang.Hawsey.Engine.Bidding.BidAction.HawseyBid!
+static Wolfgang.Hawsey.Engine.Bidding.BidAction.PassBid.Instance.get -> Wolfgang.Hawsey.Engine.Bidding.BidAction.PassBid!
+static Wolfgang.Hawsey.Engine.Bidding.PlacedBid.operator !=(Wolfgang.Hawsey.Engine.Bidding.PlacedBid? left, Wolfgang.Hawsey.Engine.Bidding.PlacedBid? right) -> bool
+static Wolfgang.Hawsey.Engine.Bidding.PlacedBid.operator ==(Wolfgang.Hawsey.Engine.Bidding.PlacedBid? left, Wolfgang.Hawsey.Engine.Bidding.PlacedBid? right) -> bool
+static Wolfgang.Hawsey.Engine.Cards.Card.operator !=(Wolfgang.Hawsey.Engine.Cards.Card left, Wolfgang.Hawsey.Engine.Cards.Card right) -> bool
+static Wolfgang.Hawsey.Engine.Cards.Card.operator ==(Wolfgang.Hawsey.Engine.Cards.Card left, Wolfgang.Hawsey.Engine.Cards.Card right) -> bool
+static Wolfgang.Hawsey.Engine.Cards.CardRanking.GetEffectiveRank(Wolfgang.Hawsey.Engine.Cards.Card card, Wolfgang.Hawsey.Engine.Cards.Suit? trumpSuit) -> int
+static Wolfgang.Hawsey.Engine.Cards.CardRanking.GetEffectiveSuit(Wolfgang.Hawsey.Engine.Cards.Card card, Wolfgang.Hawsey.Engine.Cards.Suit? trumpSuit) -> Wolfgang.Hawsey.Engine.Cards.Suit
+static Wolfgang.Hawsey.Engine.Cards.CardRanking.IsLeftBower(Wolfgang.Hawsey.Engine.Cards.Card card, Wolfgang.Hawsey.Engine.Cards.Suit trumpSuit) -> bool
+static Wolfgang.Hawsey.Engine.Cards.CardRanking.IsRightBower(Wolfgang.Hawsey.Engine.Cards.Card card, Wolfgang.Hawsey.Engine.Cards.Suit trumpSuit) -> bool
+static Wolfgang.Hawsey.Engine.Cards.CardRanking.IsTrump(Wolfgang.Hawsey.Engine.Cards.Card card, Wolfgang.Hawsey.Engine.Cards.Suit? trumpSuit) -> bool
+static Wolfgang.Hawsey.Engine.Cards.Deck.CreatePinochleDeck() -> System.Collections.Generic.IReadOnlyList<Wolfgang.Hawsey.Engine.Cards.Card>!
+static Wolfgang.Hawsey.Engine.Cards.Deck.Shuffle(System.Collections.Generic.IReadOnlyList<Wolfgang.Hawsey.Engine.Cards.Card>! cards, System.Random! random) -> System.Collections.Generic.IReadOnlyList<Wolfgang.Hawsey.Engine.Cards.Card>!
+static Wolfgang.Hawsey.Engine.Cards.SuitExtensions.GetSameColorSuit(this Wolfgang.Hawsey.Engine.Cards.Suit suit) -> Wolfgang.Hawsey.Engine.Cards.Suit
+static Wolfgang.Hawsey.Engine.Cards.SuitExtensions.IsBlack(this Wolfgang.Hawsey.Engine.Cards.Suit suit) -> bool
+static Wolfgang.Hawsey.Engine.Cards.SuitExtensions.IsRed(this Wolfgang.Hawsey.Engine.Cards.Suit suit) -> bool
+static Wolfgang.Hawsey.Engine.Players.PlayerPositionExtensions.GetTeam(this Wolfgang.Hawsey.Engine.Players.PlayerPosition position) -> Wolfgang.Hawsey.Engine.Players.Team
+static Wolfgang.Hawsey.Engine.Players.PlayerPositionExtensions.NextClockwise(this Wolfgang.Hawsey.Engine.Players.PlayerPosition position) -> Wolfgang.Hawsey.Engine.Players.PlayerPosition
+static Wolfgang.Hawsey.Engine.Players.PlayerPositionExtensions.Partner(this Wolfgang.Hawsey.Engine.Players.PlayerPosition position) -> Wolfgang.Hawsey.Engine.Players.PlayerPosition
+static Wolfgang.Hawsey.Engine.Rules.HouseRules.Default.get -> Wolfgang.Hawsey.Engine.Rules.HouseRules!
+static Wolfgang.Hawsey.Engine.TrickPlay.FollowSuitValidator.GetLegalPlays(System.Collections.Generic.IReadOnlyList<Wolfgang.Hawsey.Engine.Cards.Card>! hand, Wolfgang.Hawsey.Engine.Cards.Suit? ledSuit, Wolfgang.Hawsey.Engine.Cards.Suit? trumpSuit, Wolfgang.Hawsey.Engine.Rules.HouseRules! rules, Wolfgang.Hawsey.Engine.Cards.Card? currentWinningCard) -> System.Collections.Generic.IReadOnlyList<Wolfgang.Hawsey.Engine.Cards.Card>!
+Wolfgang.Hawsey.Engine.Bidding.BidAction
+Wolfgang.Hawsey.Engine.Bidding.BidAction.HawseyBid
+Wolfgang.Hawsey.Engine.Bidding.BidAction.HawseyBid.HawseyBid() -> void
+Wolfgang.Hawsey.Engine.Bidding.BidAction.NumberBid
+Wolfgang.Hawsey.Engine.Bidding.BidAction.NumberBid.Amount.get -> int
+Wolfgang.Hawsey.Engine.Bidding.BidAction.NumberBid.Equals(Wolfgang.Hawsey.Engine.Bidding.BidAction.NumberBid? other) -> bool
+Wolfgang.Hawsey.Engine.Bidding.BidAction.NumberBid.NumberBid(int amount) -> void
+Wolfgang.Hawsey.Engine.Bidding.BidAction.PassBid
+Wolfgang.Hawsey.Engine.Bidding.BidAction.PassBid.PassBid() -> void
+Wolfgang.Hawsey.Engine.Bidding.BiddingResult
+Wolfgang.Hawsey.Engine.Bidding.BiddingResult.BidAmount.get -> int
+Wolfgang.Hawsey.Engine.Bidding.BiddingResult.BiddingResult(Wolfgang.Hawsey.Engine.Players.PlayerPosition winner, int bidAmount, bool isHawsey, bool isStuck) -> void
+Wolfgang.Hawsey.Engine.Bidding.BiddingResult.IsHawsey.get -> bool
+Wolfgang.Hawsey.Engine.Bidding.BiddingResult.IsStuck.get -> bool
+Wolfgang.Hawsey.Engine.Bidding.BiddingResult.Winner.get -> Wolfgang.Hawsey.Engine.Players.PlayerPosition
+Wolfgang.Hawsey.Engine.Bidding.PlacedBid
+Wolfgang.Hawsey.Engine.Bidding.PlacedBid.<Clone>$() -> Wolfgang.Hawsey.Engine.Bidding.PlacedBid!
+Wolfgang.Hawsey.Engine.Bidding.PlacedBid.Action.get -> Wolfgang.Hawsey.Engine.Bidding.BidAction!
+Wolfgang.Hawsey.Engine.Bidding.PlacedBid.Action.init -> void
+Wolfgang.Hawsey.Engine.Bidding.PlacedBid.Deconstruct(out Wolfgang.Hawsey.Engine.Players.PlayerPosition Player, out Wolfgang.Hawsey.Engine.Bidding.BidAction! Action) -> void
+Wolfgang.Hawsey.Engine.Bidding.PlacedBid.Equals(Wolfgang.Hawsey.Engine.Bidding.PlacedBid? other) -> bool
+Wolfgang.Hawsey.Engine.Bidding.PlacedBid.PlacedBid(Wolfgang.Hawsey.Engine.Players.PlayerPosition Player, Wolfgang.Hawsey.Engine.Bidding.BidAction! Action) -> void
+Wolfgang.Hawsey.Engine.Bidding.PlacedBid.Player.get -> Wolfgang.Hawsey.Engine.Players.PlayerPosition
+Wolfgang.Hawsey.Engine.Bidding.PlacedBid.Player.init -> void
+Wolfgang.Hawsey.Engine.Cards.Card
+Wolfgang.Hawsey.Engine.Cards.Card.Card() -> void
+Wolfgang.Hawsey.Engine.Cards.Card.Card(Wolfgang.Hawsey.Engine.Cards.Rank Rank, Wolfgang.Hawsey.Engine.Cards.Suit Suit) -> void
+Wolfgang.Hawsey.Engine.Cards.Card.Deconstruct(out Wolfgang.Hawsey.Engine.Cards.Rank Rank, out Wolfgang.Hawsey.Engine.Cards.Suit Suit) -> void
+Wolfgang.Hawsey.Engine.Cards.Card.Equals(Wolfgang.Hawsey.Engine.Cards.Card other) -> bool
+Wolfgang.Hawsey.Engine.Cards.Card.Rank.get -> Wolfgang.Hawsey.Engine.Cards.Rank
+Wolfgang.Hawsey.Engine.Cards.Card.Rank.init -> void
+Wolfgang.Hawsey.Engine.Cards.Card.Suit.get -> Wolfgang.Hawsey.Engine.Cards.Suit
+Wolfgang.Hawsey.Engine.Cards.Card.Suit.init -> void
+Wolfgang.Hawsey.Engine.Cards.CardComparer
+Wolfgang.Hawsey.Engine.Cards.CardComparer.CardComparer(Wolfgang.Hawsey.Engine.Cards.Suit? trumpSuit, Wolfgang.Hawsey.Engine.Cards.Suit ledSuit) -> void
+Wolfgang.Hawsey.Engine.Cards.CardComparer.Compare(Wolfgang.Hawsey.Engine.Cards.Card x, Wolfgang.Hawsey.Engine.Cards.Card y) -> int
+Wolfgang.Hawsey.Engine.Cards.CardRanking
+Wolfgang.Hawsey.Engine.Cards.Deck
+Wolfgang.Hawsey.Engine.Cards.Rank
+Wolfgang.Hawsey.Engine.Cards.Rank.Ace = 14 -> Wolfgang.Hawsey.Engine.Cards.Rank
+Wolfgang.Hawsey.Engine.Cards.Rank.Jack = 11 -> Wolfgang.Hawsey.Engine.Cards.Rank
+Wolfgang.Hawsey.Engine.Cards.Rank.King = 13 -> Wolfgang.Hawsey.Engine.Cards.Rank
+Wolfgang.Hawsey.Engine.Cards.Rank.Nine = 9 -> Wolfgang.Hawsey.Engine.Cards.Rank
+Wolfgang.Hawsey.Engine.Cards.Rank.Queen = 12 -> Wolfgang.Hawsey.Engine.Cards.Rank
+Wolfgang.Hawsey.Engine.Cards.Rank.Ten = 10 -> Wolfgang.Hawsey.Engine.Cards.Rank
+Wolfgang.Hawsey.Engine.Cards.Suit
+Wolfgang.Hawsey.Engine.Cards.Suit.Clubs = 2 -> Wolfgang.Hawsey.Engine.Cards.Suit
+Wolfgang.Hawsey.Engine.Cards.Suit.Diamonds = 1 -> Wolfgang.Hawsey.Engine.Cards.Suit
+Wolfgang.Hawsey.Engine.Cards.Suit.Hearts = 0 -> Wolfgang.Hawsey.Engine.Cards.Suit
+Wolfgang.Hawsey.Engine.Cards.Suit.Spades = 3 -> Wolfgang.Hawsey.Engine.Cards.Suit
+Wolfgang.Hawsey.Engine.Cards.SuitExtensions
+Wolfgang.Hawsey.Engine.Game.GameEngine
+Wolfgang.Hawsey.Engine.Game.GameEngine.ExchangeHawseyCards(Wolfgang.Hawsey.Engine.Game.GameState! state, Wolfgang.Hawsey.Engine.Cards.Card[]! cardsToDiscard, Wolfgang.Hawsey.Engine.Cards.Card[]! cardsFromPartner) -> Wolfgang.Hawsey.Engine.Game.GameState!
+Wolfgang.Hawsey.Engine.Game.GameEngine.GameEngine() -> void
+Wolfgang.Hawsey.Engine.Game.GameEngine.PlaceBid(Wolfgang.Hawsey.Engine.Game.GameState! state, Wolfgang.Hawsey.Engine.Players.PlayerPosition player, Wolfgang.Hawsey.Engine.Bidding.BidAction! action) -> Wolfgang.Hawsey.Engine.Game.GameState!
+Wolfgang.Hawsey.Engine.Game.GameEngine.PlayCard(Wolfgang.Hawsey.Engine.Game.GameState! state, Wolfgang.Hawsey.Engine.Players.PlayerPosition player, Wolfgang.Hawsey.Engine.Cards.Card card) -> Wolfgang.Hawsey.Engine.Game.GameState!
+Wolfgang.Hawsey.Engine.Game.GameEngine.SelectTrump(Wolfgang.Hawsey.Engine.Game.GameState! state, Wolfgang.Hawsey.Engine.Cards.Suit? trumpSuit) -> Wolfgang.Hawsey.Engine.Game.GameState!
+Wolfgang.Hawsey.Engine.Game.GameEngine.StartGame(Wolfgang.Hawsey.Engine.Rules.HouseRules! rules, Wolfgang.Hawsey.Engine.Players.PlayerPosition firstDealer, System.Random! random) -> Wolfgang.Hawsey.Engine.Game.GameState!
+Wolfgang.Hawsey.Engine.Game.GameEngine.StartNextRound(Wolfgang.Hawsey.Engine.Game.GameState! state, System.Random! random) -> Wolfgang.Hawsey.Engine.Game.GameState!
+Wolfgang.Hawsey.Engine.Game.GameOverEventArgs
+Wolfgang.Hawsey.Engine.Game.GameOverEventArgs.GameOverEventArgs(Wolfgang.Hawsey.Engine.Players.Team winner) -> void
+Wolfgang.Hawsey.Engine.Game.GameOverEventArgs.Winner.get -> Wolfgang.Hawsey.Engine.Players.Team
+Wolfgang.Hawsey.Engine.Game.GamePhase
+Wolfgang.Hawsey.Engine.Game.GamePhase.Bidding = 0 -> Wolfgang.Hawsey.Engine.Game.GamePhase
+Wolfgang.Hawsey.Engine.Game.GamePhase.GameOver = 5 -> Wolfgang.Hawsey.Engine.Game.GamePhase
+Wolfgang.Hawsey.Engine.Game.GamePhase.HawseyExchange = 2 -> Wolfgang.Hawsey.Engine.Game.GamePhase
+Wolfgang.Hawsey.Engine.Game.GamePhase.RoundScoring = 4 -> Wolfgang.Hawsey.Engine.Game.GamePhase
+Wolfgang.Hawsey.Engine.Game.GamePhase.TrickPlay = 3 -> Wolfgang.Hawsey.Engine.Game.GamePhase
+Wolfgang.Hawsey.Engine.Game.GamePhase.TrumpSelection = 1 -> Wolfgang.Hawsey.Engine.Game.GamePhase
+Wolfgang.Hawsey.Engine.Game.GameSession
+Wolfgang.Hawsey.Engine.Game.GameSession.AdvanceAiBiddingAsync() -> System.Threading.Tasks.Task<bool>!
+Wolfgang.Hawsey.Engine.Game.GameSession.AdvanceAiPlaysAsync() -> System.Threading.Tasks.Task<bool>!
+Wolfgang.Hawsey.Engine.Game.GameSession.AdvanceAsync() -> System.Threading.Tasks.Task<Wolfgang.Hawsey.Engine.Game.WaitingFor>!
+Wolfgang.Hawsey.Engine.Game.GameSession.Bids.get -> System.Collections.Generic.IReadOnlyList<Wolfgang.Hawsey.Engine.Bidding.PlacedBid!>!
+Wolfgang.Hawsey.Engine.Game.GameSession.CurrentState.get -> Wolfgang.Hawsey.Engine.Game.GameState?
+Wolfgang.Hawsey.Engine.Game.GameSession.GameOver -> System.EventHandler<Wolfgang.Hawsey.Engine.Game.GameOverEventArgs!>?
+Wolfgang.Hawsey.Engine.Game.GameSession.GameSession() -> void
+Wolfgang.Hawsey.Engine.Game.GameSession.HandleHawseyExchangeAsync() -> System.Threading.Tasks.Task<bool>!
+Wolfgang.Hawsey.Engine.Game.GameSession.HandleTrumpSelectionAsync() -> System.Threading.Tasks.Task<bool>!
+Wolfgang.Hawsey.Engine.Game.GameSession.IsHumanTurn.get -> bool
+Wolfgang.Hawsey.Engine.Game.GameSession.PauseBeforeNextRoundAsync() -> System.Threading.Tasks.Task!
+Wolfgang.Hawsey.Engine.Game.GameSession.PerformHawseyExchange(Wolfgang.Hawsey.Engine.Cards.Card[]! discard, Wolfgang.Hawsey.Engine.Cards.Card[]! fromPartner) -> bool
+Wolfgang.Hawsey.Engine.Game.GameSession.PerformHumanHawseyExchange(Wolfgang.Hawsey.Engine.Cards.Card[]! discard) -> bool
+Wolfgang.Hawsey.Engine.Game.GameSession.PlaceHumanBid(Wolfgang.Hawsey.Engine.Bidding.BidAction! action) -> bool
+Wolfgang.Hawsey.Engine.Game.GameSession.PlayHumanCard(Wolfgang.Hawsey.Engine.Cards.Card card) -> bool
+Wolfgang.Hawsey.Engine.Game.GameSession.RoundCompleted -> System.EventHandler?
+Wolfgang.Hawsey.Engine.Game.GameSession.SelectTrump(Wolfgang.Hawsey.Engine.Cards.Suit? trumpSuit) -> bool
+Wolfgang.Hawsey.Engine.Game.GameSession.StartNewGame(Wolfgang.Hawsey.Engine.Rules.HouseRules? rules = null) -> void
+Wolfgang.Hawsey.Engine.Game.GameSession.StartNextRound() -> void
+Wolfgang.Hawsey.Engine.Game.GameSession.StateChanged -> System.EventHandler?
+Wolfgang.Hawsey.Engine.Game.GameSession.TrickCompleted -> System.EventHandler<Wolfgang.Hawsey.Engine.Game.TrickCompletedEventArgs!>?
+Wolfgang.Hawsey.Engine.Game.GameState
+Wolfgang.Hawsey.Engine.Game.GameState.BiddingResult.get -> Wolfgang.Hawsey.Engine.Bidding.BiddingResult?
+Wolfgang.Hawsey.Engine.Game.GameState.CompletedTricks.get -> System.Collections.Generic.List<Wolfgang.Hawsey.Engine.TrickPlay.TrickResult!>!
+Wolfgang.Hawsey.Engine.Game.GameState.CurrentTrick.get -> Wolfgang.Hawsey.Engine.TrickPlay.Trick?
+Wolfgang.Hawsey.Engine.Game.GameState.Dealer.get -> Wolfgang.Hawsey.Engine.Players.PlayerPosition
+Wolfgang.Hawsey.Engine.Game.GameState.EastWestScore.get -> int
+Wolfgang.Hawsey.Engine.Game.GameState.GameState(Wolfgang.Hawsey.Engine.Game.GamePhase phase, Wolfgang.Hawsey.Engine.Players.PlayerPosition dealer, System.Collections.Generic.Dictionary<Wolfgang.Hawsey.Engine.Players.PlayerPosition, System.Collections.Generic.List<Wolfgang.Hawsey.Engine.Cards.Card>!>! hands, Wolfgang.Hawsey.Engine.Cards.Suit? trumpSuit, Wolfgang.Hawsey.Engine.Rules.TrumpMode trumpMode, Wolfgang.Hawsey.Engine.Bidding.BiddingResult? biddingResult, System.Collections.Generic.List<Wolfgang.Hawsey.Engine.TrickPlay.TrickResult!>! completedTricks, Wolfgang.Hawsey.Engine.TrickPlay.Trick? currentTrick, int northSouthScore, int eastWestScore, Wolfgang.Hawsey.Engine.Rules.HouseRules! rules, Wolfgang.Hawsey.Engine.Players.PlayerPosition? nextToAct, int tricksPlayedInRound, bool isHawseyRound, Wolfgang.Hawsey.Engine.Players.PlayerPosition? hawseyBidder, int highBid = 0, Wolfgang.Hawsey.Engine.Players.PlayerPosition? highBidder = null, Wolfgang.Hawsey.Engine.Scoring.RoundScore? roundScore = null) -> void
+Wolfgang.Hawsey.Engine.Game.GameState.GetLegalPlays() -> System.Collections.Generic.IReadOnlyList<Wolfgang.Hawsey.Engine.Cards.Card>!
+Wolfgang.Hawsey.Engine.Game.GameState.Hands.get -> System.Collections.Generic.Dictionary<Wolfgang.Hawsey.Engine.Players.PlayerPosition, System.Collections.Generic.List<Wolfgang.Hawsey.Engine.Cards.Card>!>!
+Wolfgang.Hawsey.Engine.Game.GameState.HawseyBidder.get -> Wolfgang.Hawsey.Engine.Players.PlayerPosition?
+Wolfgang.Hawsey.Engine.Game.GameState.HighBid.get -> int
+Wolfgang.Hawsey.Engine.Game.GameState.HighBidder.get -> Wolfgang.Hawsey.Engine.Players.PlayerPosition?
+Wolfgang.Hawsey.Engine.Game.GameState.IsHawseyRound.get -> bool
+Wolfgang.Hawsey.Engine.Game.GameState.IsNextBidderStuck.get -> bool
+Wolfgang.Hawsey.Engine.Game.GameState.MinimumLegalBid.get -> int
+Wolfgang.Hawsey.Engine.Game.GameState.NextToAct.get -> Wolfgang.Hawsey.Engine.Players.PlayerPosition?
+Wolfgang.Hawsey.Engine.Game.GameState.NorthSouthScore.get -> int
+Wolfgang.Hawsey.Engine.Game.GameState.Phase.get -> Wolfgang.Hawsey.Engine.Game.GamePhase
+Wolfgang.Hawsey.Engine.Game.GameState.RoundScore.get -> Wolfgang.Hawsey.Engine.Scoring.RoundScore?
+Wolfgang.Hawsey.Engine.Game.GameState.Rules.get -> Wolfgang.Hawsey.Engine.Rules.HouseRules!
+Wolfgang.Hawsey.Engine.Game.GameState.TableCards.get -> System.Collections.Generic.IReadOnlyList<Wolfgang.Hawsey.Engine.TrickPlay.PlayedCard!>!
+Wolfgang.Hawsey.Engine.Game.GameState.TableWinningCard.get -> Wolfgang.Hawsey.Engine.Cards.Card?
+Wolfgang.Hawsey.Engine.Game.GameState.TricksPlayedInRound.get -> int
+Wolfgang.Hawsey.Engine.Game.GameState.TrumpMode.get -> Wolfgang.Hawsey.Engine.Rules.TrumpMode
+Wolfgang.Hawsey.Engine.Game.GameState.TrumpSuit.get -> Wolfgang.Hawsey.Engine.Cards.Suit?
+Wolfgang.Hawsey.Engine.Game.GameState.Winner.get -> Wolfgang.Hawsey.Engine.Players.Team?
+Wolfgang.Hawsey.Engine.Game.TrickCompletedEventArgs
+Wolfgang.Hawsey.Engine.Game.TrickCompletedEventArgs.TrickCompletedEventArgs(Wolfgang.Hawsey.Engine.Players.PlayerPosition winner) -> void
+Wolfgang.Hawsey.Engine.Game.TrickCompletedEventArgs.Winner.get -> Wolfgang.Hawsey.Engine.Players.PlayerPosition
+Wolfgang.Hawsey.Engine.Game.WaitingFor
+Wolfgang.Hawsey.Engine.Game.WaitingFor.GameOver = 6 -> Wolfgang.Hawsey.Engine.Game.WaitingFor
+Wolfgang.Hawsey.Engine.Game.WaitingFor.HumanBid = 1 -> Wolfgang.Hawsey.Engine.Game.WaitingFor
+Wolfgang.Hawsey.Engine.Game.WaitingFor.HumanCard = 4 -> Wolfgang.Hawsey.Engine.Game.WaitingFor
+Wolfgang.Hawsey.Engine.Game.WaitingFor.HumanHawseyExchange = 3 -> Wolfgang.Hawsey.Engine.Game.WaitingFor
+Wolfgang.Hawsey.Engine.Game.WaitingFor.HumanTrump = 2 -> Wolfgang.Hawsey.Engine.Game.WaitingFor
+Wolfgang.Hawsey.Engine.Game.WaitingFor.NextRound = 5 -> Wolfgang.Hawsey.Engine.Game.WaitingFor
+Wolfgang.Hawsey.Engine.Game.WaitingFor.Nothing = 0 -> Wolfgang.Hawsey.Engine.Game.WaitingFor
+Wolfgang.Hawsey.Engine.Players.PlayerPosition
+Wolfgang.Hawsey.Engine.Players.PlayerPosition.East = 1 -> Wolfgang.Hawsey.Engine.Players.PlayerPosition
+Wolfgang.Hawsey.Engine.Players.PlayerPosition.North = 0 -> Wolfgang.Hawsey.Engine.Players.PlayerPosition
+Wolfgang.Hawsey.Engine.Players.PlayerPosition.South = 2 -> Wolfgang.Hawsey.Engine.Players.PlayerPosition
+Wolfgang.Hawsey.Engine.Players.PlayerPosition.West = 3 -> Wolfgang.Hawsey.Engine.Players.PlayerPosition
+Wolfgang.Hawsey.Engine.Players.PlayerPositionExtensions
+Wolfgang.Hawsey.Engine.Players.Team
+Wolfgang.Hawsey.Engine.Players.Team.EastWest = 1 -> Wolfgang.Hawsey.Engine.Players.Team
+Wolfgang.Hawsey.Engine.Players.Team.NorthSouth = 0 -> Wolfgang.Hawsey.Engine.Players.Team
+Wolfgang.Hawsey.Engine.Rules.HouseRules
+Wolfgang.Hawsey.Engine.Rules.HouseRules.HouseRules() -> void
+Wolfgang.Hawsey.Engine.Rules.HouseRules.MinimumBid.get -> int
+Wolfgang.Hawsey.Engine.Rules.HouseRules.MinimumBid.init -> void
+Wolfgang.Hawsey.Engine.Rules.HouseRules.MustBeat.get -> bool
+Wolfgang.Hawsey.Engine.Rules.HouseRules.MustBeat.init -> void
+Wolfgang.Hawsey.Engine.Rules.HouseRules.MustTrump.get -> bool
+Wolfgang.Hawsey.Engine.Rules.HouseRules.MustTrump.init -> void
+Wolfgang.Hawsey.Engine.Rules.HouseRules.PointsToWin.get -> int
+Wolfgang.Hawsey.Engine.Rules.HouseRules.PointsToWin.init -> void
+Wolfgang.Hawsey.Engine.Rules.TrumpMode
+Wolfgang.Hawsey.Engine.Rules.TrumpMode.AceHigh = 1 -> Wolfgang.Hawsey.Engine.Rules.TrumpMode
+Wolfgang.Hawsey.Engine.Rules.TrumpMode.Suited = 0 -> Wolfgang.Hawsey.Engine.Rules.TrumpMode
+Wolfgang.Hawsey.Engine.Scoring.RoundScore
+Wolfgang.Hawsey.Engine.Scoring.RoundScore.BidAmount.get -> int
+Wolfgang.Hawsey.Engine.Scoring.RoundScore.BiddingTeam.get -> Wolfgang.Hawsey.Engine.Players.Team
+Wolfgang.Hawsey.Engine.Scoring.RoundScore.BiddingTeamDelta.get -> int
+Wolfgang.Hawsey.Engine.Scoring.RoundScore.BiddingTeamTricks.get -> int
+Wolfgang.Hawsey.Engine.Scoring.RoundScore.DefendingTeamDelta.get -> int
+Wolfgang.Hawsey.Engine.Scoring.RoundScore.DefendingTeamTricks.get -> int
+Wolfgang.Hawsey.Engine.Scoring.RoundScore.DeltaFor(Wolfgang.Hawsey.Engine.Players.Team team) -> int
+Wolfgang.Hawsey.Engine.Scoring.RoundScore.IsHawsey.get -> bool
+Wolfgang.Hawsey.Engine.Scoring.RoundScore.RoundScore(Wolfgang.Hawsey.Engine.Players.Team biddingTeam, int bidAmount, int biddingTeamTricks, int defendingTeamTricks, bool isHawsey) -> void
+Wolfgang.Hawsey.Engine.Scoring.RoundScore.TricksFor(Wolfgang.Hawsey.Engine.Players.Team team) -> int
+Wolfgang.Hawsey.Engine.Strategy.GameRunner
+Wolfgang.Hawsey.Engine.Strategy.GameRunner.GameRunner() -> void
+Wolfgang.Hawsey.Engine.Strategy.GameRunner.RunGame(Wolfgang.Hawsey.Engine.Strategy.IPlayerStrategy! strategy, Wolfgang.Hawsey.Engine.Rules.HouseRules! rules, Wolfgang.Hawsey.Engine.Players.PlayerPosition firstDealer, System.Random! random) -> Wolfgang.Hawsey.Engine.Game.GameState!
+Wolfgang.Hawsey.Engine.Strategy.IPlayerStrategy
+Wolfgang.Hawsey.Engine.Strategy.IPlayerStrategy.DecideBid(Wolfgang.Hawsey.Engine.Game.GameState! state, Wolfgang.Hawsey.Engine.Players.PlayerPosition player) -> Wolfgang.Hawsey.Engine.Bidding.BidAction!
+Wolfgang.Hawsey.Engine.Strategy.IPlayerStrategy.DecideHawseyExchange(Wolfgang.Hawsey.Engine.Game.GameState! state, Wolfgang.Hawsey.Engine.Players.PlayerPosition bidder, out Wolfgang.Hawsey.Engine.Cards.Card[]! cardsToDiscard, out Wolfgang.Hawsey.Engine.Cards.Card[]! cardsFromPartner) -> void
+Wolfgang.Hawsey.Engine.Strategy.IPlayerStrategy.DecidePlay(Wolfgang.Hawsey.Engine.Game.GameState! state, Wolfgang.Hawsey.Engine.Players.PlayerPosition player) -> Wolfgang.Hawsey.Engine.Cards.Card
+Wolfgang.Hawsey.Engine.Strategy.IPlayerStrategy.DecideTrump(Wolfgang.Hawsey.Engine.Game.GameState! state, Wolfgang.Hawsey.Engine.Players.PlayerPosition player) -> Wolfgang.Hawsey.Engine.Cards.Suit?
+Wolfgang.Hawsey.Engine.Strategy.SimpleAiStrategy
+Wolfgang.Hawsey.Engine.Strategy.SimpleAiStrategy.DecideBid(Wolfgang.Hawsey.Engine.Game.GameState! state, Wolfgang.Hawsey.Engine.Players.PlayerPosition player) -> Wolfgang.Hawsey.Engine.Bidding.BidAction!
+Wolfgang.Hawsey.Engine.Strategy.SimpleAiStrategy.DecideHawseyExchange(Wolfgang.Hawsey.Engine.Game.GameState! state, Wolfgang.Hawsey.Engine.Players.PlayerPosition bidder, out Wolfgang.Hawsey.Engine.Cards.Card[]! cardsToDiscard, out Wolfgang.Hawsey.Engine.Cards.Card[]! cardsFromPartner) -> void
+Wolfgang.Hawsey.Engine.Strategy.SimpleAiStrategy.DecidePlay(Wolfgang.Hawsey.Engine.Game.GameState! state, Wolfgang.Hawsey.Engine.Players.PlayerPosition player) -> Wolfgang.Hawsey.Engine.Cards.Card
+Wolfgang.Hawsey.Engine.Strategy.SimpleAiStrategy.DecideTrump(Wolfgang.Hawsey.Engine.Game.GameState! state, Wolfgang.Hawsey.Engine.Players.PlayerPosition player) -> Wolfgang.Hawsey.Engine.Cards.Suit?
+Wolfgang.Hawsey.Engine.Strategy.SimpleAiStrategy.SimpleAiStrategy() -> void
+Wolfgang.Hawsey.Engine.TrickPlay.FollowSuitValidator
+Wolfgang.Hawsey.Engine.TrickPlay.PlayedCard
+Wolfgang.Hawsey.Engine.TrickPlay.PlayedCard.Card.get -> Wolfgang.Hawsey.Engine.Cards.Card
+Wolfgang.Hawsey.Engine.TrickPlay.PlayedCard.PlayedCard(Wolfgang.Hawsey.Engine.Cards.Card card, Wolfgang.Hawsey.Engine.Players.PlayerPosition player, int playOrder) -> void
+Wolfgang.Hawsey.Engine.TrickPlay.PlayedCard.Player.get -> Wolfgang.Hawsey.Engine.Players.PlayerPosition
+Wolfgang.Hawsey.Engine.TrickPlay.PlayedCard.PlayOrder.get -> int
+Wolfgang.Hawsey.Engine.TrickPlay.Trick
+Wolfgang.Hawsey.Engine.TrickPlay.Trick.CurrentWinningPlay.get -> Wolfgang.Hawsey.Engine.TrickPlay.PlayedCard?
+Wolfgang.Hawsey.Engine.TrickPlay.Trick.GetCurrentWinner() -> Wolfgang.Hawsey.Engine.Cards.Card?
+Wolfgang.Hawsey.Engine.TrickPlay.Trick.GetResult() -> Wolfgang.Hawsey.Engine.TrickPlay.TrickResult!
+Wolfgang.Hawsey.Engine.TrickPlay.Trick.IsComplete.get -> bool
+Wolfgang.Hawsey.Engine.TrickPlay.Trick.LedSuit.get -> Wolfgang.Hawsey.Engine.Cards.Suit?
+Wolfgang.Hawsey.Engine.TrickPlay.Trick.Play(Wolfgang.Hawsey.Engine.Players.PlayerPosition player, Wolfgang.Hawsey.Engine.Cards.Card card) -> void
+Wolfgang.Hawsey.Engine.TrickPlay.Trick.Plays.get -> System.Collections.Generic.IReadOnlyList<Wolfgang.Hawsey.Engine.TrickPlay.PlayedCard!>!
+Wolfgang.Hawsey.Engine.TrickPlay.Trick.Trick(Wolfgang.Hawsey.Engine.Cards.Suit? trumpSuit, int expectedPlays = 4) -> void
+Wolfgang.Hawsey.Engine.TrickPlay.TrickResult
+Wolfgang.Hawsey.Engine.TrickPlay.TrickResult.Cards.get -> System.Collections.Generic.IReadOnlyList<Wolfgang.Hawsey.Engine.TrickPlay.PlayedCard!>!
+Wolfgang.Hawsey.Engine.TrickPlay.TrickResult.TrickResult(Wolfgang.Hawsey.Engine.Players.PlayerPosition winner, System.Collections.Generic.IReadOnlyList<Wolfgang.Hawsey.Engine.TrickPlay.PlayedCard!>! cards) -> void
+Wolfgang.Hawsey.Engine.TrickPlay.TrickResult.Winner.get -> Wolfgang.Hawsey.Engine.Players.PlayerPosition
+~override Wolfgang.Hawsey.Engine.Cards.Card.Equals(object obj) -> bool

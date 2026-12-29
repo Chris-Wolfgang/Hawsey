@@ -6,10 +6,16 @@
 #   - only protected files changed   -> pass with a notice; a maintainer reviews the diff
 #   - protected files + anything else -> FAIL, and nothing can bypass it: split the PR
 # "Protected" is every file that shapes what CI checks: the workflows, analyzer config,
-# build props, coverage config, the gitleaks config, the CI tool manifest, the
-# license-audit policy and the CI scripts pr.yaml and license-audit.yaml run.
+# build props, the SDK pin (global.json), coverage config, the mutation-score floor
+# (stryker-config.json), the gitleaks config, the CI tool manifest, the license-audit
+# policy and the CI scripts pr.yaml and license-audit.yaml run.
 # Because pr.yaml runs on the PR's own copies of those files, a mixed PR would otherwise
 # be able to weaken a gate and pass it in the same change.
+#
+# It runs only for PRs into main. PRs into develop and dev/maui get pr.yaml's gates but not
+# this guard, so a protected change can sit there beside other files. It is reviewed on the
+# way to main: the PR that merges the branch into main is classified here, and if it mixes
+# protected files with others it fails until they go to main in a PR of their own.
 name: Protected Files
 
 on:
@@ -30,9 +36,6 @@ jobs:
   guard:
     name: "Protected Files Guard"
     runs-on: ubuntu-latest
-    # Dependabot's bumps to protected files (e.g. Directory.Build.props) are legitimate;
-    # its identity is GitHub-controlled and not spoofable.
-    if: github.event.pull_request.user.login != 'dependabot[bot]'
     timeout-minutes: 5
     steps:
       - name: Classify the PR's changed files
@@ -40,9 +43,32 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
         shell: bash
         run: |
           set -euo pipefail
+          # Dependabot's bumps to protected files (e.g. Directory.Build.props) are legitimate, so
+          # its PRs are exempt while every commit is its own. Who opened the PR is not enough:
+          # anyone with write access can push to a Dependabot branch. Nor is a commit's author
+          # alone, which git lets anyone set, so GitHub's signature must be verified as well.
+          if [ "$PR_AUTHOR" = 'dependabot[bot]' ]; then
+            if ! commits=$(gh api --paginate "repos/$REPO/pulls/$PR_NUMBER/commits" --jq '.[] | if .author.login == "dependabot[bot]" and .committer.login == "web-flow" and .commit.verification.verified then "dependabot" else "other " + .sha end'); then
+              echo "::error::Could not list this PR's commits - refusing to classify the change."
+              exit 1
+            fi
+            if ! commit_count=$(gh api "repos/$REPO/pulls/$PR_NUMBER" --jq '.commits'); then
+              echo "::error::Could not read the PR's commit count - refusing to classify the change."
+              exit 1
+            fi
+            own=$(printf '%s\n' "$commits" | grep -c '^dependabot$' || true)
+            if [ "$own" -gt 0 ] && [ "$own" -eq "$commit_count" ]; then
+              echo "✅ Dependabot PR: all $own commit(s) are Dependabot's own."
+              exit 0
+            fi
+            echo "::notice::This Dependabot PR has commits Dependabot didn't make, so it is checked like any other PR. Comment '@dependabot recreate' to drop them."
+            printf '%s\n' "$commits" | grep '^other' || true
+          fi
+
           # Every file the PR adds, modifies, renames, copies or deletes — the API's view of
           # the PR diff against its merge base, so a PR that is merely behind main is not
           # blamed for files main changed since it branched.
@@ -51,11 +77,12 @@ jobs:
           # paginated `gh api` would leave all_changed empty and this guard would cheerfully
           # report "no protected files changed". A guard that cannot list the diff must fail
           # closed, not open.
-          if ! changed_raw=$(gh api --paginate "repos/$REPO/pulls/$PR_NUMBER/files" --jq '.[] | .filename, (.previous_filename // empty)'); then
+          if ! changed_raw=$(gh api --paginate "repos/$REPO/pulls/$PR_NUMBER/files" --jq '.[] | "new\t" + .filename, (.previous_filename // empty | "old\t" + .)'); then
             echo "::error::Could not list this PR's changed files - refusing to classify the change."
             exit 1
           fi
-          mapfile -t all_changed < <(printf '%s' "$changed_raw")
+          mapfile -t all_changed < <(printf '%s' "$changed_raw" | cut -f2-)
+          listed=$(printf '%s\n' "$changed_raw" | grep -c $'^new\t' || true)
           if [ ${#all_changed[@]} -eq 0 ]; then
             echo "::error::The PR's changed-file list came back empty, which cannot be true for a pull request - refusing to classify."
             exit 1
@@ -64,14 +91,14 @@ jobs:
           # requested, so --paginate alone cannot prove the list is complete. A PR above the cap
           # could hide a protected file outside the returned set and be classified on the rest.
           # Compare against the PR's own changed_files count and refuse if anything is missing.
-          # all_changed also carries previous_filename for renames, so it may legitimately exceed
-          # that count - only a SHORTFALL means truncation.
+          # Only current names count: a rename adds its old name to all_changed as well, and
+          # counting those could hide a shortfall.
           if ! expected=$(gh api "repos/$REPO/pulls/$PR_NUMBER" --jq '.changed_files'); then
             echo "::error::Could not read the PR's changed_files count - refusing to classify."
             exit 1
           fi
-          if [ "${#all_changed[@]}" -lt "$expected" ]; then
-            echo "::error::Listed ${#all_changed[@]} changed files but the PR reports $expected - the listing is truncated (the endpoint caps at 3000). Refusing to classify."
+          if [ "$listed" -lt "$expected" ]; then
+            echo "::error::Listed $listed changed files but the PR reports $expected - the listing is truncated (the endpoint caps at 3000). Refusing to classify."
             exit 1
           fi
           protected=(); other=()
@@ -82,7 +109,9 @@ jobs:
             # resolve those paths case-insensitively, so the renamed file is still the one
             # MSBuild imports.
             lower=$(printf '%s' "$file" | tr '[:upper:]' '[:lower:]')
-            case "$lower" in              .editorconfig|directory.build.props|directory.build.targets|bannedsymbols.txt|coverlet.runsettings|.config/dotnet-tools.json|.gitleaks.toml|scripts/changelog.ps1|scripts/tfm-parity.ps1|scripts/build-pr.ps1|scripts/third-party-notices.ps1) protected+=("$file") ;;
+            case "$lower" in              .editorconfig|directory.build.props|directory.build.targets|bannedsymbols.txt|coverlet.runsettings|.config/dotnet-tools.json|.gitleaks.toml|scripts/changelog.ps1|scripts/tfm-parity.ps1|scripts/build-pr.ps1|scripts/third-party-notices.ps1|global.json) protected+=("$file") ;;
+              # The mutation-score floor, read from the PR's own copy by stryker.yaml.
+              stryker-config.json|*/stryker-config.json) protected+=("$file") ;;
               # MSBuild imports Directory.Build.props/.targets by DIRECTORY, so a nested copy
               # (src/Directory.Build.props and friends) shapes the build exactly as the root one
               # does. Matching only the root names let a mixed PR change one of those unnoticed.

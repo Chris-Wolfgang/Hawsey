@@ -19,10 +19,34 @@ public class FuzzPropertyAttributeTests
     [InlineData("250", 250)]
     [InlineData(null, 100)]
     [InlineData("", 100)]
-    [InlineData("not-a-number", 100)]
-    [InlineData("0", 100)]
-    [InlineData("-5", 100)]
-    public void Ctor_reads_MaxTest_from_the_environment_or_falls_back_to_100(string? value, int expected)
+    public void Ctor_reads_MaxTest_from_the_environment_or_uses_100_when_it_is_not_set(string? value, int expected)
+    {
+        WithMaxTest(value, () => Assert.Equal(expected, new FuzzPropertyAttribute().MaxTest));
+    }
+
+
+
+    [Theory]
+    [InlineData("not-a-number")]
+    [InlineData("1,000,000")]
+    [InlineData("1e6")]
+    [InlineData(" 200000")]
+    [InlineData("99999999999")]
+    [InlineData("0")]
+    [InlineData("-5")]
+    public void Ctor_throws_when_the_environment_holds_no_positive_whole_number(string value)
+    {
+        WithMaxTest(value, () =>
+        {
+            var exception = Assert.Throws<InvalidOperationException>(() => new FuzzPropertyAttribute());
+
+            Assert.Contains($"'{value}'", exception.Message, StringComparison.Ordinal);
+        });
+    }
+
+
+
+    private static void WithMaxTest(string? value, Action test)
     {
         var original = Environment.GetEnvironmentVariable(FuzzPropertyAttribute.MaxTestVariable);
 
@@ -30,9 +54,7 @@ public class FuzzPropertyAttributeTests
         {
             Environment.SetEnvironmentVariable(FuzzPropertyAttribute.MaxTestVariable, value);
 
-            var attribute = new FuzzPropertyAttribute();
-
-            Assert.Equal(expected, attribute.MaxTest);
+            test();
         }
         finally
         {

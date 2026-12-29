@@ -23,6 +23,7 @@ dotnet tool restore && dotnet stryker
 | 2026-10-18 | 91.76% | 88 | Weekly run on `main` (ecf84fa); one more gap killed, one new equivalent (#875) |
 | 2026-11-05 | 91.78% | 88 | Run on `main` (7a35852); one more gap killed (#875) |
 | 2026-11-06 | 91.94% | 90 | The floor rises, after scores of 91.5% or better since 2026-09-28 |
+| 2026-12-28 | 98.70% to 99.39% | 96 | The floor rises: the range is over seven runs on 2026-12-27 and 2026-12-28, after the equivalent mutants were marked (#1207) |
 
 ## Triage of the surviving mutants (2026-09-25)
 

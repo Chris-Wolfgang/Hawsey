@@ -11,23 +11,27 @@ tagged source compiles to. This guide covers:
 ## What is reproducible, and what isn't
 
 - **The assemblies and symbols are reproducible:**
-  `lib/netstandard2.0/Wolfgang.Hawsey.Engine.dll` and
-  `lib/net10.0/Wolfgang.Hawsey.Engine.dll`, and their `.pdb` files. CI builds are
+  `lib/netstandard2.0/Wolfgang.Hawsey.Engine.dll`,
+  `lib/net10.0/Wolfgang.Hawsey.Engine.dll` and
+  `lib/net11.0/Wolfgang.Hawsey.Engine.dll` (from 0.2.0), and their `.pdb` files. CI builds are
   deterministic (`Deterministic` plus `ContinuousIntegrationBuild`, which also
-  normalises source paths to `/_/`). Two independent clones of the same commit at
-  different paths produce identical DLLs and PDBs. CI checks this on every pull
-  request (`reproducible-build.yaml`, the canonical repo-template copy): it packs
-  twice on Linux and fails unless the DLLs and PDBs are byte-identical and the
-  packages match entry by entry, then packs once on Windows and reports the
-  cross-OS comparison in the job summary without failing (#82, #997, #1077).
-- **Any OS works, from the first release built with #997.** MSBuild writes the
-  sources it generates (`AssemblyInfo.cs`, `GlobalUsings.g.cs`, the
+  normalises source paths to `/_/`). CI checks this on every pull request
+  (`reproducible-build.yaml`, the canonical repo-template copy): it packs the same
+  commit twice, in the same folder on the same Linux machine, and fails unless the
+  DLLs and PDBs are byte-identical and the packages match entry by entry
+  (#82, #997, #1077).
+- **Another folder or another OS should match too, but that isn't guaranteed.** No
+  check builds from a second folder. CI also packs once on Windows and reports how
+  it compares with Linux in the job summary, but a difference there doesn't fail
+  anything. Releases are built on Windows, so for the closest comparison rebuild on
+  the OS in the manifest's `os` field.
+- **Another OS can only match from the first release built with #997.** MSBuild
+  writes the sources it generates (`AssemblyInfo.cs`, `GlobalUsings.g.cs`, the
   target-framework attributes) with the OS line ending, CRLF on Windows and LF on
   Linux and macOS. Their checksums go into the PDB, and the DLL records the PDB's
   ID. `Directory.Build.targets` now rewrites those files to LF before compiling,
-  so a Linux and a Windows rebuild of the same commit give the same bytes.
-  Releases built before that change only reproduce on the release OS: Windows
-  (the manifest's `os` field).
+  which removes that difference. Releases built before that change only reproduce
+  on the release OS: Windows (the manifest's `os` field).
 - **Use the manifest's exact SDK, installed privately.** The PDB also records the
   version of the .NET runtime the compiler ran on. A machine-wide install can roll
   the compiler forward to a newer runtime and change the PDB, and with it the DLL.
@@ -49,12 +53,13 @@ called `manifest.json`:
   "package": "Wolfgang.Hawsey.Engine",
   "version": "0.2.0",
   "commit": "<40-char commit SHA the tag points at>",
-  "sdk": "10.0.400",
+  "sdk": "11.0.100",
   "os": "windows",
   "copyright": "Copyright (c) 2026 Chris Wolfgang",
   "assemblies": {
-    "lib/netstandard2.0/Wolfgang.Hawsey.Engine.dll": "<sha256>",
-    "lib/net10.0/Wolfgang.Hawsey.Engine.dll": "<sha256>"
+    "lib/net10.0/Wolfgang.Hawsey.Engine.dll": "<sha256>",
+    "lib/net11.0/Wolfgang.Hawsey.Engine.dll": "<sha256>",
+    "lib/netstandard2.0/Wolfgang.Hawsey.Engine.dll": "<sha256>"
   }
 }
 ```
@@ -73,8 +78,12 @@ From the first release built with #1113, the release also attaches
 ```text
 <sha256>  Wolfgang.Hawsey.Engine.0.2.0.nupkg
 <sha256>  Wolfgang.Hawsey.Engine.0.2.0.nupkg/lib/net10.0/Wolfgang.Hawsey.Engine.dll
+<sha256>  Wolfgang.Hawsey.Engine.0.2.0.nupkg/lib/net11.0/Wolfgang.Hawsey.Engine.dll
+<sha256>  Wolfgang.Hawsey.Engine.0.2.0.nupkg/lib/netstandard2.0/Wolfgang.Hawsey.Engine.dll
 <sha256>  Wolfgang.Hawsey.Engine.0.2.0.snupkg
 <sha256>  Wolfgang.Hawsey.Engine.0.2.0.snupkg/lib/net10.0/Wolfgang.Hawsey.Engine.pdb
+<sha256>  Wolfgang.Hawsey.Engine.0.2.0.snupkg/lib/net11.0/Wolfgang.Hawsey.Engine.pdb
+<sha256>  Wolfgang.Hawsey.Engine.0.2.0.snupkg/lib/netstandard2.0/Wolfgang.Hawsey.Engine.pdb
 ```
 
 Its DLL lines carry the same hashes as the manifest's `assemblies`; its PDB lines
@@ -124,7 +133,8 @@ CI=true dotnet build src/Wolfgang.Hawsey.Engine -c Release \
   -p:Copyright="<copyright from the manifest>"
 
 sha256sum src/Wolfgang.Hawsey.Engine/bin/Release/netstandard2.0/Wolfgang.Hawsey.Engine.dll \
-          src/Wolfgang.Hawsey.Engine/bin/Release/net10.0/Wolfgang.Hawsey.Engine.dll
+          src/Wolfgang.Hawsey.Engine/bin/Release/net10.0/Wolfgang.Hawsey.Engine.dll \
+          src/Wolfgang.Hawsey.Engine/bin/Release/net11.0/Wolfgang.Hawsey.Engine.dll
 ```
 
 On Windows (PowerShell) the install step is:
@@ -144,7 +154,9 @@ unzip -o -q Wolfgang.Hawsey.Engine.0.2.0.nupkg -d published
 sha256sum published/lib/*/Wolfgang.Hawsey.Engine.dll
 ```
 
-All three sets must match: your rebuild, the published package and the manifest.
+The published package and the manifest must always match. Your rebuild must match them
+too when it uses the manifest's SDK and OS. If only the rebuild differs and you built on
+another OS, rebuild on the manifest's OS before reporting a mismatch.
 
 With a `SHA256SUMS.txt` (releases built with #1113 and later), check the
 downloaded packages directly, then compare each rebuilt DLL and PDB against the
@@ -152,7 +164,9 @@ line for its entry:
 
 ```bash
 grep -E 'pkg$' SHA256SUMS.txt | sha256sum -c      # the .nupkg and .snupkg you downloaded
-for tfm in netstandard2.0 net10.0; do
+# Every target framework in the package, so a new one is never skipped.
+for dir in published/lib/*/; do
+  tfm=$(basename "$dir")
   for ext in dll pdb; do
     pkg=$([ "$ext" = dll ] && echo nupkg || echo snupkg)
     want=$(grep " Wolfgang.Hawsey.Engine.0.2.0.$pkg/lib/$tfm/Wolfgang.Hawsey.Engine.$ext\$" SHA256SUMS.txt | cut -d' ' -f1)
@@ -182,5 +196,5 @@ hashes.
   of independent builders publishing signed statements over the same artifact
   hashes.
 - **Mismatch:** file the form with the differing hashes. If you can, also attach
-  both DLLs, or the output of a decompiler diff such as `ilspycmd`. A mismatch on
-  the maintainer's own tooling is treated as a release-blocking bug.
+  both DLLs, or the output of a decompiler diff such as `ilspycmd`. A mismatch with
+  the manifest's SDK and OS is treated as a release-blocking bug.

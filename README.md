@@ -13,7 +13,7 @@ It's free, with nothing to install and no account to make. It works on a compute
 - You sit at the bottom of the table. Your partner sits across from you at the top, and the computer opponents sit on the left and right.
 - To play a card, click or tap it. To rearrange your hand, drag the cards.
 - You can also play with the keyboard: press Tab to move between your cards, then Enter or Space to play one.
-- **NEW GAME** starts over. **Game log** shows what everyone has played.
+- **NEW GAME** starts over. **Game log** shows what everyone has bid and who won each trick.
 
 ### On Android
 
@@ -35,7 +35,7 @@ You and the player across from you are partners. The other two players are a tea
 
 1. **Bid.** Starting at the dealer's left and going once around the table, each player either passes or bids how many of the 12 tricks their team will win. The dealer bids last. The lowest bid is 6 and the highest is 11, or you can call **Hawsey**, explained below. If nobody has bid by the time it reaches the dealer, the dealer is *stuck* and must bid 6 or call Hawsey.
 2. **Pick trump.** Whoever wins the bidding picks a trump suit, or plays **Ace High**, where nothing is trump.
-3. **Play the tricks.** The bid winner leads the first card, and each player plays one card in turn. You must follow the suit that was led if you can. A trick goes to the highest trump played, or to the highest card of the suit led if nobody played trump. Whoever wins a trick leads the next one.
+3. **Play the tricks.** The bid winner leads the first card, and each player plays one card in turn. You must follow the suit that was led if you can. When you follow suit you must also beat the card that is winning the trick if you can, even if it is your partner's. A trick goes to the highest trump played, or to the highest card of the suit led if nobody played trump. Whoever wins a trick leads the next one.
 
 ### The two Jacks (bowers)
 
@@ -53,6 +53,19 @@ In an Ace High hand there is no trump, so the Jacks are ordinary cards.
 - If it falls short, it is **bucked**: it loses as many points as it bid.
 - The other team always scores the tricks it won.
 - **The first team to reach 62 points wins.**
+
+### House rules
+
+In the browser game, click **House rules** to play the way your table does:
+
+| Setting | Starts as |
+|---|---|
+| Must beat the winning card when you follow suit | On |
+| Must trump when you can't follow suit | Off |
+| Minimum bid | 6 |
+| Points to win | 62 |
+
+Changes start with the next new game. Your browser remembers them, so they are still there next time. They stay in that browser; nothing is sent anywhere.
 
 ### The Hawsey bid
 
@@ -164,7 +177,7 @@ The engine does no I/O. On `net10.0` and `net11.0` it is marked trim- and Native
 
 ## 🃏 Rules in the Engine
 
-The rules are described for players in [How to Play](#-how-to-play) above. In code, `HouseRules` covers the variants the engine supports: must-beat, must-trump, the minimum bid and the points needed to win (`PointsToWin`, default 62). The browser game uses `HouseRules.Default`.
+The rules are described for players in [How to Play](#-how-to-play) above. In code, `HouseRules` covers the variants the engine supports: must-beat, must-trump, the minimum bid and the points needed to win (`PointsToWin`, default 62). Must-beat is on by default (see [ADR 0008](docs/adr/0008-must-beat-by-default.md)), and both apps start from the default rules. In the browser game players can change them.
 
 ---
 
@@ -319,7 +332,7 @@ gh attestation verify Wolfgang.Hawsey.Engine.X.Y.Z.nupkg \
 
 `--repo` restricts the lookup to this repository's attestations and `--signer-workflow` requires that the signing workflow was this repository's `release.yaml`; with both, the command fails if the package was built anywhere else or was modified after the build. A CycloneDX SBOM (`*.bom.json`) listing the package's full dependency closure is attached to each GitHub Release alongside the package.
 
-Each release also attaches `Wolfgang.Hawsey.Engine.<version>.reproducible-build-manifest.json`, which lists the expected SHA-256 of every assembly in the package. You can rebuild from the tagged commit and confirm the published DLLs are byte-identical. The procedure, and how to report a match or mismatch as an independent verifier, is in [docs/REPRODUCIBLE-BUILD.md](docs/REPRODUCIBLE-BUILD.md).
+Each release also attaches `Wolfgang.Hawsey.Engine.<version>.reproducible-build-manifest.json`, which lists the expected SHA-256 of every assembly in the package. You can rebuild from the tagged commit, with the same SDK and OS, and confirm the published DLLs are byte-identical. The procedure, and how to report a match or mismatch as an independent verifier, is in [docs/REPRODUCIBLE-BUILD.md](docs/REPRODUCIBLE-BUILD.md).
 
 ---
 

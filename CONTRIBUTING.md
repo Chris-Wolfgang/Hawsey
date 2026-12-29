@@ -237,6 +237,7 @@ View the complete configuration in [.editorconfig](.editorconfig).
 - Reference related issues in your pull request description.
 - Keep changes focused and atomic - one feature/fix per PR.
 - Update documentation if you change public APIs.
+- If you add, change or remove a public member of the engine, record it in `src/Wolfgang.Hawsey.Engine/PublicAPI.Unshipped.txt`; the Release build fails (RS0016 or RS0017) until you do. The error message holds the exact line to add. For a member that has already shipped, add its line from `PublicAPI.Shipped.txt` with `*REMOVED*` in front.
 - If your PR changes `src/`, add a changelog fragment under `changelog/unreleased/` (see [changelog/unreleased/README.md](changelog/unreleased/README.md)). The *Changelog Fragment Check* job fails without one.
 - Put changes to protected configuration files (workflows, `.editorconfig`, `Directory.Build.props`, `BannedSymbols.txt`, and the others listed in `.github/workflows/protected-files.yaml`) in their own PR. The *Protected Files Guard* fails a PR that mixes them with other changes.
 

@@ -15,7 +15,7 @@ public class SimpleAiStrategyTests
 
 
     [Fact]
-    public void DecideTrump_when_called_returns_the_suit_with_most_cards()
+    public void DecideTrump_names_a_suit()
     {
         var engine = new GameEngine();
         var state = engine.StartGame(HouseRules.Default, PlayerPosition.North, new Random(42));
@@ -52,7 +52,7 @@ public class SimpleAiStrategyTests
 
 
     [Fact]
-    public void DecidePlay_when_only_one_legal_returns_it()
+    public void DecidePlay_returns_a_legal_card_turn_after_turn()
     {
         var engine = new GameEngine();
         var state = engine.StartGame(HouseRules.Default, PlayerPosition.North, new Random(42));

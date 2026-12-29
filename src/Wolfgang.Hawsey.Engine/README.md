@@ -76,6 +76,8 @@ var state = engine.StartGame(HouseRules.Default, PlayerPosition.South, new Rando
 
 Implement `IPlayerStrategy` (bid, name trump, make the Hawsey exchange, play a card) and `GameRunner.RunGame` plays a complete game with it, for AI-against-AI simulations or tests. `SimpleAiStrategy` is the engine's own AI.
 
+A game has no round limit. If a strategy keeps bidding more than it can win, no team may ever reach `PointsToWin` and `RunGame` never returns, so make a strategy you don't trust throw after a set number of bids.
+
 ```csharp
 using Wolfgang.Hawsey.Engine.Strategy;
 

@@ -93,6 +93,11 @@ jobs:
           if grep -qs '<UnitTestResult[^>]*outcome="Failed"' coyote-results/coyote.trx; then
             echo "test-failed=true" >> "$GITHUB_OUTPUT"
           fi
+          if [ "$status" -eq 0 ] && ! grep -qiE "total( tests)?:[[:space:]]*[1-9][0-9]*" coyote-results/coyote.log; then
+            # dotnet test exits 0 when it finds no tests at all.
+            echo "::error::No Coyote test ran."
+            status=1
+          fi
           exit "$status"
 
       - name: Upload results

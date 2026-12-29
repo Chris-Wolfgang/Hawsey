@@ -44,6 +44,8 @@ It runs from `main`, so a PR cannot edit it. It never checks out or executes PR 
 - `coverlet.runsettings`
 - `.config/dotnet-tools.json`
 - `.gitleaks.toml`
+- `global.json`
+- `stryker-config.json`, in any folder
 - `.github/workflows/*.yml` and `.github/workflows/*.yaml`
 - `.github/license-audit/*.json`
 - `.github/requirements/*`
@@ -51,7 +53,9 @@ It runs from `main`, so a PR cannot edit it. It never checks out or executes PR 
 
 Names match case-insensitively, because Windows and macOS resolve `directory.build.props` to the same file.
 
-Dependabot PRs are exempt; their bumps to files such as `Directory.Build.props` are legitimate.
+The guard runs only for PRs into `main`. PRs into `develop` and `dev/maui` run the checks in `pr.yaml` but not the guard, so protected changes made on those branches are reviewed when they go to `main`, in a PR of their own.
+
+Dependabot PRs are exempt while every commit is Dependabot's own and signed by GitHub; their bumps to files such as `Directory.Build.props` are legitimate. Once anyone else pushes to the branch, or merges `main` into it, the PR is checked like any other. Comment `@dependabot recreate` to get back to Dependabot's own commits.
 
 ### 3. Credential Protection
 

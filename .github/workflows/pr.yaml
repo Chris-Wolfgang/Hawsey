@@ -1,5 +1,5 @@
 # Sequential PR validation workflow with coverage gating
-# Stage 1: Linux tests with 90% coverage requirement
+# Stage 1: Linux tests with the coverage gate (thresholds: CODECOV_MINIMUM and CODECOV_TEST_MINIMUM below)
 # Stage 2: Windows .NET (5.0-10.0) and .NET Framework (4.6.2-4.8.1) tests (only if Linux passes)
 # Stage 3: macOS tests (only if Stage 2 passes)
 #
@@ -12,7 +12,7 @@
 # - Gate integrity lives in protected-files.yaml: a separate `pull_request_target` workflow that
 #   never checks out PR code, lists the PR's changed files through the API, and fails any PR that
 #   mixes a protected file (this workflow, .editorconfig, Directory.Build.props, .globalconfig,
-#   .DotSettings, BannedSymbols.txt, coverlet.runsettings, .gitleaks.toml, the CI scripts it runs)
+#   .DotSettings, BannedSymbols.txt, coverlet.runsettings, .gitleaks.toml, global.json, stryker-config.json, the CI scripts it runs)
 #   with other changes. A PR therefore cannot weaken the checks it is subject to without either
 #   failing that guard or being a configuration-only PR that a maintainer reviews on its own.
 # - The only write scope in this file is `security-events: write` on inspectcode-upload, a job
@@ -46,6 +46,10 @@ on:
   pull_request:
     branches:
       - main
+      # The Protected Files guard doesn't run for develop or dev/maui, only for main:
+      # protected changes made there are reviewed when they go to main (protected-files.yaml).
+      # Integration branch: its PRs get the same gates before develop merges to main.
+      - develop
       # The MAUI app's development branch: its PRs get the same gates as main's, so
       # the app is tested and coverage-gated before dev/maui merges to main.
       - dev/maui
@@ -86,7 +90,7 @@ jobs:
         # update scripts/build-pr.ps1 to the same version.
         run: |
           GITLEAKS_VERSION="8.30.1"
-          GITLEAKS_SHA256="551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+          GITLEAKS_SHA256="551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"  # DevSkim: ignore DS173237 - a published checksum
           mkdir -p "$HOME/.local/bin"
           TARBALL="$(mktemp)"
           curl -sSfL -o "$TARBALL" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
@@ -196,7 +200,9 @@ jobs:
 
   # ============================================================================
   # CHANGELOG: every PR that touches src/ must add a fragment under
-  # changelog/unreleased/ (or carry the `no-changelog` label). The script is a
+  # changelog/unreleased/ (or carry the `no-changelog` label). The job goes red without
+  # one, but it is not a required status check in the main ruleset, so it does not block
+  # the merge by itself. The script is a
   # protected file (protected-files.yaml), so a PR cannot quietly weaken its own
   # check; the fragments and the diff come from the PR. See changelog/unreleased/README.md.
   # ============================================================================
@@ -459,8 +465,10 @@ jobs:
   # ============================================================================
   test-linux-core:
     name: "Stage 1: Linux Tests (.NET 5.0-10.0) + Coverage Gate"
-    # Pinned to 24.04: on ubuntu-latest (26.04) the netcoreapp3.1 test host finds no ICU it can
-    # load and aborts. Keep the pin until the netcoreapp3.1 slot is handled another way.
+    # Pinned to 24.04 because the netcoreapp3.1 test host found no ICU it could load on
+    # ubuntu-latest (26.04). That slot is gone, so the pin can go once a run on 26.04 passes.
+    # The .NET range in the name is out of date (11.0 runs too), but this is a required
+    # check: rename it only together with the ruleset.
     runs-on: ubuntu-24.04
     needs: detect-projects
     if: github.repository != 'Chris-Wolfgang/repo-template' && needs.detect-projects.outputs.has-projects == 'true'
@@ -592,7 +600,7 @@ jobs:
             # Evaluate first, filter second. A failed evaluation (broken csproj, missing SDK)
             # must fail the step. A single-TFM project sets <TargetFramework>, not
             # <TargetFrameworks>, so the first query legitimately prints nothing; grep -v then
-            # selects no lines and exits 1, which under this step's `bash -eo pipefail` would
+            # selects no lines and exits 1, which in a step that runs under pipefail would
             # kill the step before the <TargetFramework> fallback runs. The `|| true` therefore
             # covers only the text filter, never the msbuild call.
             if ! tfm_out=$(dotnet msbuild "$proj" -noLogo -getProperty:TargetFrameworks 2>"$RUNNER_TEMP/msbuild-eval.err"); then
@@ -700,7 +708,7 @@ jobs:
             # Evaluate first, filter second. A failed evaluation (broken csproj, missing SDK)
             # must fail the step. A single-TFM project sets <TargetFramework>, not
             # <TargetFrameworks>, so the first query legitimately prints nothing; grep -v then
-            # selects no lines and exits 1, which under this step's `bash -eo pipefail` would
+            # selects no lines and exits 1, which in a step that runs under pipefail would
             # kill the step before the <TargetFramework> fallback runs. The `|| true` therefore
             # covers only the text filter, never the msbuild call.
             if ! tfm_out=$(dotnet msbuild "$test_proj" -noLogo -getProperty:TargetFrameworks 2>"$RUNNER_TEMP/msbuild-eval.err"); then
@@ -791,6 +799,9 @@ jobs:
           elif [ -s "$RUNNER_TEMP/stage1-ran-test-assemblies.txt" ]; then
             echo "❌ Tests ran but produced no coverage files - the coverage gate cannot be evaluated. Test assemblies that ran:"
             cat "$RUNNER_TEMP/stage1-ran-test-assemblies.txt"
+            exit 1
+          elif [ -d src ] && find src -type f \( -name '*.csproj' -o -name '*.vbproj' -o -name '*.fsproj' \) | grep -q .; then
+            echo "❌ No test ran on this stage's frameworks, but src/ has projects - the coverage gate cannot be evaluated."
             exit 1
           else
             echo "has-coverage=false" >> "$GITHUB_OUTPUT"
@@ -922,6 +933,35 @@ jobs:
               fi
             done < <(sort -u "$ran_assemblies_file")
           fi
+
+          # Every src assembly must appear in the report too. One that no test project
+          # references is never instrumented, so it has no row and nothing above checked it.
+          # Only this stage checks: a gap found here stops the later stages from running.
+          # Projects with no framework that can load here (net4x or platform-only) are skipped.
+          while IFS= read -r -d '' proj; do
+            tfm_raw=""
+            for prop in TargetFrameworks TargetFramework; do
+              if ! tfm_out=$(dotnet msbuild "$proj" -noLogo "-getProperty:$prop" < /dev/null); then
+                echo "::error file=$proj::MSBuild evaluation of $prop failed for $proj"
+                exit 1
+              fi
+              tfm_raw=$(printf '%s' "$tfm_out" | tr -d '[:space:]')
+              if [ -n "$tfm_raw" ]; then break; fi
+            done
+            if ! printf '%s' "$tfm_raw" | tr ';' '\n' | grep -qE '^(net([5-9]|[1-9][0-9]+)\.[0-9]+|netcoreapp[0-9.]+|netstandard[0-9.]+)$'; then
+              echo "⊘ $proj: no framework this stage can measure ($tfm_raw)"
+              continue
+            fi
+            asm=$(grep -oE '<AssemblyName>[^<]+' "$proj" 2>/dev/null | head -1 | cut -d'>' -f2 || true)
+            if [ -z "$asm" ]; then
+              asm=$(basename "$proj"); asm="${asm%.*}"
+            fi
+            if ! awk -v asm="$asm" '/^[^ ]/ && $1 == asm { found = 1 } END { exit !found }' CoverageReport/Summary.txt; then
+              echo "Checking src module: '$asm' - Coverage: none collected"
+              echo "  ❌ FAIL: no test project loads this assembly, so nothing measured it"
+              failed_projects="$failed_projects $asm (no coverage data)"
+            fi
+          done < <(find ./src -type f \( -name '*.csproj' -o -name '*.vbproj' -o -name '*.fsproj' \) -print0 2>/dev/null)
 
           if [ -n "$failed_projects" ]; then
             echo ""
@@ -1513,7 +1553,7 @@ jobs:
             # Evaluate first, filter second. A failed evaluation (broken csproj, missing SDK)
             # must fail the step. A single-TFM project sets <TargetFramework>, not
             # <TargetFrameworks>, so the first query legitimately prints nothing; grep -v then
-            # selects no lines and exits 1, which under this step's `bash -eo pipefail` would
+            # selects no lines and exits 1, which in a step that runs under pipefail would
             # kill the step before the <TargetFramework> fallback runs. The `|| true` therefore
             # covers only the text filter, never the msbuild call.
             if ! tfm_out=$(dotnet msbuild "$proj" -noLogo -getProperty:TargetFrameworks 2>"$RUNNER_TEMP/msbuild-eval.err"); then
@@ -1585,14 +1625,14 @@ jobs:
           done < <(find ./tests -type f \( -name "*.csproj" -o -name "*.vbproj" -o -name "*.fsproj" \) -not -name "*.Tests.Integration.*" -print0)
 
           # Report any integration test projects deliberately excluded from the
-          # coverage gate, so the skip is visible rather than silent (they are
-          # expected to run in a separate workflow).
+          # coverage gate, so the skip is visible rather than silent (Stage 1
+          # runs them, with coverage).
           excluded_integration=()
           while IFS= read -r -d '' file; do
             excluded_integration+=("$file")
           done < <(find ./tests -type f \( -name "*.csproj" -o -name "*.vbproj" -o -name "*.fsproj" \) -name "*.Tests.Integration.*" -print0)
           if [ ${#excluded_integration[@]} -gt 0 ]; then
-            echo "::notice::Excluded ${#excluded_integration[@]} integration test project(s) from the coverage gate (expected to run in a separate workflow): ${excluded_integration[*]}"
+            echo "::notice::Excluded ${#excluded_integration[@]} integration test project(s) from this stage (Stage 1 runs them): ${excluded_integration[*]}"
           fi
 
           # Test assemblies that ran (and so collected coverage: every TFM here is
@@ -1628,7 +1668,7 @@ jobs:
             # Evaluate first, filter second. A failed evaluation (broken csproj, missing SDK)
             # must fail the step. A single-TFM project sets <TargetFramework>, not
             # <TargetFrameworks>, so the first query legitimately prints nothing; grep -v then
-            # selects no lines and exits 1, which under this step's `bash -eo pipefail` would
+            # selects no lines and exits 1, which in a step that runs under pipefail would
             # kill the step before the <TargetFramework> fallback runs. The `|| true` therefore
             # covers only the text filter, never the msbuild call.
             if ! tfm_out=$(dotnet msbuild "$test_proj" -noLogo -getProperty:TargetFrameworks 2>"$RUNNER_TEMP/msbuild-eval.err"); then
@@ -1862,6 +1902,7 @@ jobs:
           echo "  - .NET 8.0 ✅"
           echo "  - .NET 9.0 ✅"
           echo "  - .NET 10.0 ✅"
+          echo "  - .NET 11.0 ✅"
           echo ""
           echo ".NET Core 5.0 are tested on Linux and Windows"
           echo ""
@@ -2022,7 +2063,7 @@ jobs:
             # Evaluate first, filter second. A failed evaluation (broken csproj, missing SDK)
             # must fail the step. A single-TFM project sets <TargetFramework>, not
             # <TargetFrameworks>, so the first query legitimately prints nothing; grep -v then
-            # selects no lines and exits 1, which under this step's `bash -eo pipefail` would
+            # selects no lines and exits 1, which in a step that runs under pipefail would
             # kill the step before the <TargetFramework> fallback runs. The `|| true` therefore
             # covers only the text filter, never the msbuild call.
             if ! tfm_out=$(dotnet msbuild "$proj" -noLogo -getProperty:TargetFrameworks 2>"$RUNNER_TEMP/msbuild-eval.err"); then
@@ -2094,14 +2135,14 @@ jobs:
           done < <(find ./tests -type f \( -name "*.csproj" -o -name "*.vbproj" -o -name "*.fsproj" \) -not -name "*.Tests.Integration.*" -print0)
 
           # Report any integration test projects deliberately excluded from the
-          # coverage gate, so the skip is visible rather than silent (they are
-          # expected to run in a separate workflow).
+          # coverage gate, so the skip is visible rather than silent (Stage 1
+          # runs them, with coverage).
           excluded_integration=()
           while IFS= read -r -d '' file; do
             excluded_integration+=("$file")
           done < <(find ./tests -type f \( -name "*.csproj" -o -name "*.vbproj" -o -name "*.fsproj" \) -name "*.Tests.Integration.*" -print0)
           if [ ${#excluded_integration[@]} -gt 0 ]; then
-            echo "::notice::Excluded ${#excluded_integration[@]} integration test project(s) from the coverage gate (expected to run in a separate workflow): ${excluded_integration[*]}"
+            echo "::notice::Excluded ${#excluded_integration[@]} integration test project(s) from this stage (Stage 1 runs them): ${excluded_integration[*]}"
           fi
 
           # Test assemblies that ran (and so collected coverage: every TFM here is
@@ -2137,7 +2178,7 @@ jobs:
             # Evaluate first, filter second. A failed evaluation (broken csproj, missing SDK)
             # must fail the step. A single-TFM project sets <TargetFramework>, not
             # <TargetFrameworks>, so the first query legitimately prints nothing; grep -v then
-            # selects no lines and exits 1, which under this step's `bash -eo pipefail` would
+            # selects no lines and exits 1, which in a step that runs under pipefail would
             # kill the step before the <TargetFramework> fallback runs. The `|| true` therefore
             # covers only the text filter, never the msbuild call.
             if ! tfm_out=$(dotnet msbuild "$test_proj" -noLogo -getProperty:TargetFrameworks 2>"$RUNNER_TEMP/msbuild-eval.err"); then
@@ -2369,38 +2410,50 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Setup .NET
+        # global.json asks for an 11.0 SDK; don't rely on the runner image having one.
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73  # v6.1.0
+        with:
+          dotnet-version: 11.0.x
+
       - name: Restore CI tools (DevSkim CLI)
         # Pinned in .config/dotnet-tools.json (a protected file); never installed unversioned.
         run: dotnet tool restore
 
       - name: Run DevSkim security scan
         run: |
-          dotnet devskim analyze \
-            --source-code . \
-            --file-format text \
-            --output-file devskim-results.txt \
+          # Mirrored in scripts/build-pr.ps1.
+          # url-license-mappings.json maps license URLs, http:// ones included, to SPDX ids.
+          skip="**/.git/**,**/bin/**,**/obj/**,**/api/**,**/CoverageReport/**,**/TestResults/**,**/url-license-mappings.json"
+          rm -f devskim-shipped.txt devskim-support.txt devskim-results.txt
+          dotnet devskim analyze --source-code . --file-format text \
+            --output-file devskim-shipped.txt \
             --ignore-rule-ids DS176209 \
-            --ignore-globs "**/api/**,**/CoverageReport/**,**/TestResults/**"
+            --ignore-globs "$skip,**/tests/**,**/examples/**,**/benchmarks/**"
+          # DS148264 (non-cryptographic random numbers) is off here only: tests, examples
+          # and benchmarks deal seeded cards on purpose, so their games repeat.
+          dotnet devskim analyze --source-code . --file-format text \
+            --output-file devskim-support.txt \
+            --ignore-rule-ids DS176209,DS148264 \
+            --include-globs "**/tests/**,**/examples/**,**/benchmarks/**" \
+            --ignore-globs "$skip"
+          # Fails here (bash -e) if either scan wrote no file.
+          cat devskim-shipped.txt devskim-support.txt > devskim-results.txt
 
       - name: Display security scan results
         if: always()
         run: |
-          if [ -f devskim-results.txt ]; then
-            echo "=========================================="
-            echo "DevSkim Security Scan Results"
-            echo "=========================================="
-            cat devskim-results.txt
-            echo ""
-
-            if grep -qi "error\|critical\|high" devskim-results.txt; then
-              echo "❌ Security issues detected - review required"
-              exit 1
-            else
-              echo "✅ No critical security issues found"
-            fi
-          else
-            echo "✅ No security issues found"
+          # Any finding fails, whatever its severity: DevSkim itself exits 0 with findings.
+          if [ ! -f devskim-results.txt ]; then
+            echo "::error::DevSkim wrote no results file, so nothing was checked."
+            exit 1
           fi
+          if grep -q '[^[:space:]]' devskim-results.txt; then
+            cat devskim-results.txt
+            echo "::error::DevSkim reported findings (listed above)."
+            exit 1
+          fi
+          echo "✅ DevSkim found nothing"
 
       - name: Upload security scan results
         if: always()

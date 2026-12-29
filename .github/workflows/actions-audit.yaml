@@ -3,7 +3,7 @@ name: Actions Audit
 # GitHub Actions workflow security/quality audit (#185).
 #
 #  - actionlint: static checker for workflow YAML + embedded shell (via
-#    shellcheck). Gates the build on findings — workflows should be lint-clean.
+#    shellcheck). The job fails on any finding — workflows should be lint-clean.
 #  - zizmor: security auditor for Actions (injection, unpinned actions,
 #    over-broad permissions, ...). Every finding uploads to the Security tab
 #    (SARIF); High-severity findings also fail the job. Deliberate patterns
@@ -13,9 +13,10 @@ name: Actions Audit
 # wrapper actions, to keep the supply chain small.
 
 on:
-  # Runs on every PR (not path-filtered) so the actionlint job can be a required
-  # status check — a path-filtered required check would hang PRs that don't touch
-  # .github/workflows/**. actionlint/zizmor are cheap (~20s) and idempotent.
+  # Runs on every PR (not path-filtered). Neither job is a required status check in the
+  # main ruleset today, so a red one does not block a merge: look at it before merging.
+  # Keep this unfiltered, because a path-filtered check that became required would hang
+  # PRs that don't touch .github/workflows/**. Both are cheap (~20s) and idempotent.
   pull_request:
   push:
     branches: [main]
@@ -107,7 +108,7 @@ jobs:
       - name: Gate on high-severity findings
         # zizmor maps High severity to SARIF level=error; medium and below
         # upload as warning/note for the Security tab but do not block. A
-        # finding that is deliberate (e.g. pr.yaml's pull_request_target) is
+        # finding that is deliberate (e.g. protected-files.yaml's pull_request_target) is
         # accepted with an inline `# zizmor: ignore[rule]` next to the flagged
         # key — do NOT use a .zizmor.yml at the repo root: zizmor only reads
         # .github/zizmor.yml, so a root file is silently ignored.
