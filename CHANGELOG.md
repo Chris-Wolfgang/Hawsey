@@ -19,6 +19,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+## [0.3.0] - 2026-12-29
+
+### Breaking changes
+
+- `HouseRules.MustBeat` is now `true` by default, so a player who follows suit must beat the winning card if they can. Pass `new HouseRules { MustBeat = false }` to keep the old rule. (#1297)
+
+### Added
+
+- The browser game now plays must-beat: when you follow suit you have to beat the winning card if you can, even your partner's. The computer players follow the same rule. (#1297)
+- The browser game has a House rules dialog for must-beat, must-trump, the minimum bid and the points to win, and remembers the choices in the browser. (#1309)
+
+### Fixed
+
+- The browser game uses ASP.NET Core 10.0.16, which fixes the denial-of-service advisory CVE-2026-136568 (GHSA-rqwp-67g9-2w53). (#1181)
+- In the browser game, a card dragged to the right now takes the place of the card it is dropped on, so it can reach the end of your hand and swap with its neighbour. (#1249)
+- In the browser game, a card you can play rises again when you point at it, and one you cannot play stays still. (#1250)
+- The browser game fits a phone screen, upright or on its side: your whole hand, the current trick and every button stay visible and can be tapped. (#1257)
+- In the browser game, the status line now says what the other players are doing while they bid, choose trump and play, instead of keeping your last prompt. (#1252)
+
+### Documentation
+
+- `GameRunner.RunGame` documents that it has no round limit, so a strategy that keeps overbidding can stop it from ever returning, and how to limit one. (#1201)
+
+### Internal
+
+- The Coyote concurrency tests seed every deal from the trace they report, so a failure can be replayed. (#1268)
+
 ## [0.2.0] - 2026-12-07
 
 ### Breaking changes
