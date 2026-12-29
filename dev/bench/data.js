@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798562013223,
+  "lastUpdate": 1798566085666,
   "repoUrl": "https://github.com/Chris-Wolfgang/Hawsey",
   "entries": {
     "BenchmarkDotNet": [
@@ -1816,6 +1816,60 @@ window.BENCHMARK_DATA = {
             "value": 360235.9625651042,
             "unit": "ns",
             "range": "± 2630.5091825683844"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "distinct": true,
+          "id": "4d097a7a7e3dcfb23c8570ff42d9843070ff7d28",
+          "message": "release: v0.3.0\n\nMINOR bump from v0.2.0 under the 0.x release policy. Includes a breaking\nchange: HouseRules.MustBeat is true by default (#1297). Assembles the 10\nchangelog fragments into CHANGELOG.md and bumps <Version> to 0.3.0 in the\nengine, UI.Blazor and UI.Shared.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-29T12:39:49-05:00",
+          "tree_id": "f387fe44f45c1162aac87748e4a2eab6cb8c970d",
+          "url": "https://github.com/Chris-Wolfgang/Hawsey/commit/4d097a7a7e3dcfb23c8570ff42d9843070ff7d28"
+        },
+        "date": 1798566083851,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Hawsey.Engine.Benchmarks.EngineBenchmarks.Shuffle",
+            "value": 556.3932269414266,
+            "unit": "ns",
+            "range": "± 2.5972561129764347"
+          },
+          {
+            "name": "Wolfgang.Hawsey.Engine.Benchmarks.EngineBenchmarks.GetLegalPlays",
+            "value": 77.68981822331746,
+            "unit": "ns",
+            "range": "± 1.031221807717863"
+          },
+          {
+            "name": "Wolfgang.Hawsey.Engine.Benchmarks.EngineBenchmarks.SortHandByStrength",
+            "value": 250.81514279047647,
+            "unit": "ns",
+            "range": "± 1.8333352949482884"
+          },
+          {
+            "name": "Wolfgang.Hawsey.Engine.Benchmarks.EngineBenchmarks.PlayFullGame",
+            "value": 451780.07796223956,
+            "unit": "ns",
+            "range": "± 3479.938948372414"
+          },
+          {
+            "name": "Wolfgang.Hawsey.Engine.Benchmarks.EngineBenchmarks.PlayFullGameWithSimpleAi",
+            "value": 628295.8561197916,
+            "unit": "ns",
+            "range": "± 217.14045455943128"
           }
         ]
       }
