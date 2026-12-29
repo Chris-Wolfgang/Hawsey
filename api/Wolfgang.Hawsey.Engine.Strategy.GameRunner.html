@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/Chris-Wolfgang/Hawsey/new/v0.2.0/apiSpec/new?filename=Wolfgang_Hawsey_Engine_Strategy_GameRunner.md&amp;value=---%0Auid%3A%20Wolfgang.Hawsey.Engine.Strategy.GameRunner%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">
+      <meta name="docfx:docurl" content="https://github.com/Chris-Wolfgang/Hawsey/new/v0.3.0/apiSpec/new?filename=Wolfgang_Hawsey_Engine_Strategy_GameRunner.md&amp;value=---%0Auid%3A%20Wolfgang.Hawsey.Engine.Strategy.GameRunner%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
@@ -82,7 +82,7 @@
 
   <h1 id="Wolfgang_Hawsey_Engine_Strategy_GameRunner" data-uid="Wolfgang.Hawsey.Engine.Strategy.GameRunner" class="text-break">
     <span dir="auto">Class GameRunner</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Strategy/GameRunner.cs/#L13"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.3.0/src/Wolfgang.Hawsey.Engine/Strategy/GameRunner.cs/#L13"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -148,7 +148,7 @@ using <a class="xref" href="Wolfgang.Hawsey.Engine.Strategy.IPlayerStrategy.html
 
   <h3 id="Wolfgang_Hawsey_Engine_Strategy_GameRunner__ctor" data-uid="Wolfgang.Hawsey.Engine.Strategy.GameRunner.#ctor">
     <span dir="auto">GameRunner()</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Strategy/GameRunner.cs/#L22"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.3.0/src/Wolfgang.Hawsey.Engine/Strategy/GameRunner.cs/#L22"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Initializes a new instance of the <a class="xref" href="Wolfgang.Hawsey.Engine.Strategy.GameRunner.html">GameRunner</a> class.</p>
@@ -179,7 +179,7 @@ using <a class="xref" href="Wolfgang.Hawsey.Engine.Strategy.IPlayerStrategy.html
 
   <h3 id="Wolfgang_Hawsey_Engine_Strategy_GameRunner_RunGame_Wolfgang_Hawsey_Engine_Strategy_IPlayerStrategy_Wolfgang_Hawsey_Engine_Rules_HouseRules_Wolfgang_Hawsey_Engine_Players_PlayerPosition_System_Random_" data-uid="Wolfgang.Hawsey.Engine.Strategy.GameRunner.RunGame(Wolfgang.Hawsey.Engine.Strategy.IPlayerStrategy,Wolfgang.Hawsey.Engine.Rules.HouseRules,Wolfgang.Hawsey.Engine.Players.PlayerPosition,System.Random)">
     <span dir="auto">RunGame(IPlayerStrategy, HouseRules, PlayerPosition, Random)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Strategy/GameRunner.cs/#L38"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.3.0/src/Wolfgang.Hawsey.Engine/Strategy/GameRunner.cs/#L46"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Runs a complete game of Hawsey from start to finish.</p>
@@ -219,6 +219,14 @@ using <a class="xref" href="Wolfgang.Hawsey.Engine.Strategy.IPlayerStrategy.html
 
 
 
+  <h4 class="section" id="Wolfgang_Hawsey_Engine_Strategy_GameRunner_RunGame_Wolfgang_Hawsey_Engine_Strategy_IPlayerStrategy_Wolfgang_Hawsey_Engine_Rules_HouseRules_Wolfgang_Hawsey_Engine_Players_PlayerPosition_System_Random__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>There is no limit on the number of rounds: the game ends only when a team reaches
+<a class="xref" href="Wolfgang.Hawsey.Engine.Rules.HouseRules.html#Wolfgang_Hawsey_Engine_Rules_HouseRules_PointsToWin">PointsToWin</a>. A strategy that makes only legal moves but keeps
+bidding more than it can win may never let either team get there, and this method then
+never returns. To limit a strategy you don't trust, count its calls to
+<a class="xref" href="Wolfgang.Hawsey.Engine.Strategy.IPlayerStrategy.html#Wolfgang_Hawsey_Engine_Strategy_IPlayerStrategy_DecideBid_Wolfgang_Hawsey_Engine_Game_GameState_Wolfgang_Hawsey_Engine_Players_PlayerPosition_">DecideBid(GameState, PlayerPosition)</a> and throw from it past your limit; the exception
+reaches the caller of this method.</p>
+</div>
 
   <h4 class="section">Exceptions</h4>
   <dl class="parameters">
@@ -233,7 +241,7 @@ using <a class="xref" href="Wolfgang.Hawsey.Engine.Strategy.IPlayerStrategy.html
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.2.0/src/Wolfgang.Hawsey.Engine/Strategy/GameRunner.cs/#L13" class="edit-link">Edit this page</a>
+          <a href="https://github.com/Chris-Wolfgang/Hawsey/blob/v0.3.0/src/Wolfgang.Hawsey.Engine/Strategy/GameRunner.cs/#L13" class="edit-link">Edit this page</a>
         </div>
 
 
