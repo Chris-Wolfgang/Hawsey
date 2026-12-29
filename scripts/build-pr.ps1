@@ -45,6 +45,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $failed = @()
+$coverageExpected = $false
 
 function Write-Step($message) {
     Write-Host ""
@@ -223,6 +224,7 @@ if (-not $SkipTests -and $failed.Count -eq 0) {
                     $failed += "Tests (${fw}: zero ran)"
                     break
                 }
+                if ($testArgs -contains '--collect:XPlat Code Coverage') { $coverageExpected = $true }
             }
 
             if ($failed.Count -gt 0) { break }
@@ -242,8 +244,13 @@ if (-not $SkipTests -and -not $SkipCoverage -and $failed.Count -eq 0) {
 
     $coverageFiles = Get-ChildItem -Path TestResults -Recurse -Filter coverage.cobertura.xml -ErrorAction SilentlyContinue
 
-    if (-not $coverageFiles) {
-        Write-Host "No coverage files found — skipping"
+    if (-not $coverageFiles -and $coverageExpected) {
+        # pr.yaml fails this too: the coverage gate has nothing to check.
+        Write-Fail "Tests ran with coverage collection but produced no coverage files (is coverlet.collector missing?)"
+        $failed += "Coverage"
+    }
+    elseif (-not $coverageFiles) {
+        Write-Host "No test ran with coverage collection — skipping"
     }
     else {
         # ReportGenerator is pinned in .config/dotnet-tools.json, exactly as pr.yaml
@@ -300,6 +307,28 @@ if (-not $SkipTests -and -not $SkipCoverage -and $failed.Count -eq 0) {
                 }
             }
 
+            # Mirrors pr.yaml's Stage 1: a src assembly no test project references has no row
+            # in the report, so nothing above checked it. Only projects with no framework
+            # coverage is collected on (net4x or platform-only) are skipped.
+            $reported = @(Get-Content "CoverageReport/Summary.txt" | Where-Object { $_ -match '^\S' } | ForEach-Object { ($_ -split '\s+')[0] })
+            foreach ($srcProj in @(Get-ChildItem -Path 'src' -Recurse -File -Include *.csproj,*.vbproj,*.fsproj -ErrorAction SilentlyContinue)) {
+                $srcTfms = ''
+                foreach ($prop in 'TargetFrameworks', 'TargetFramework') {
+                    if (-not $srcTfms) {
+                        $srcTfms = "$(dotnet msbuild $srcProj.FullName -noLogo "-getProperty:$prop")" -replace '\s', ''
+                        if ($LASTEXITCODE -ne 0) { $srcTfms = ''; $failedProjects += "$($srcProj.BaseName) (MSBuild could not evaluate $prop)"; break }
+                    }
+                }
+                if (-not ($srcTfms -split ';' | Where-Object { $_ -match '^(net([5-9]|[1-9][0-9]+)\.[0-9]+|netcoreapp[0-9.]+|netstandard[0-9.]+)$' })) { continue }
+
+                $m = [regex]::Match((Get-Content $srcProj.FullName -Raw), '<AssemblyName>([^<]+)</AssemblyName>')
+                $srcAssembly = $(if ($m.Success) { $m.Groups[1].Value.Trim() } else { $srcProj.BaseName })
+                if ($reported -notcontains $srcAssembly) {
+                    Write-Fail "  $srcAssembly — no coverage data: no test project loads this assembly"
+                    $failedProjects += "$srcAssembly (no coverage data)"
+                }
+            }
+
             if ($matched -eq 0) {
                 # Mirror pr.yaml: a parser/format drift that matches zero modules
                 # must fail loudly, not silently pass the gate.
@@ -336,38 +365,43 @@ if (-not $SkipSecurity) {
     # "No security issues found". Any failure to run is now a failure.
     $devskimRan = $false
     if (Restore-LocalTools) {
-        dotnet devskim analyze `
-            --source-code . `
-            --file-format text `
-            --output-file devskim-results.txt `
+        # The same two scans as pr.yaml, which explains the exclusions.
+        $skip = '**/.git/**,**/bin/**,**/obj/**,**/api/**,**/CoverageReport/**,**/TestResults/**,**/url-license-mappings.json'
+        $support = '**/tests/**,**/examples/**,**/benchmarks/**'
+        Remove-Item devskim-shipped.txt, devskim-support.txt -ErrorAction SilentlyContinue
+        dotnet devskim analyze --source-code . --file-format text `
+            --output-file devskim-shipped.txt `
             --ignore-rule-ids DS176209 `
-            --ignore-globs "**/api/**,**/CoverageReport/**,**/TestResults/**"
-        # Mirror pr.yaml, where a non-zero exit fails the DevSkim step.
+            --ignore-globs "$skip,$support"
         $devskimExit = $LASTEXITCODE
-        $devskimRan = ($devskimExit -eq 0)
+        if ($devskimExit -eq 0) {
+            dotnet devskim analyze --source-code . --file-format text `
+                --output-file devskim-support.txt `
+                --ignore-rule-ids 'DS176209,DS148264' `
+                --include-globs $support `
+                --ignore-globs $skip
+            $devskimExit = $LASTEXITCODE
+        }
+        # A scan that wrote no file checked nothing, so that is a failure too.
+        $devskimRan = $devskimExit -eq 0 -and (Test-Path devskim-shipped.txt) -and (Test-Path devskim-support.txt)
     }
 
+    $results = @('devskim-shipped.txt', 'devskim-support.txt') | Where-Object { Test-Path $_ } |
+        ForEach-Object { Get-Content $_ } | Where-Object { $_.Trim() }
+    $results | Out-Host
     if (-not $devskimRan) {
-        if (Test-Path "devskim-results.txt") { Get-Content "devskim-results.txt" -Raw | Write-Host }
         Write-Fail "DevSkim did not complete successfully (exit code $devskimExit)"
         $failed += "DevSkim"
-        Remove-Item "devskim-results.txt" -ErrorAction SilentlyContinue
     }
-    elseif (Test-Path "devskim-results.txt") {
-        $results = Get-Content "devskim-results.txt" -Raw
-        if ($results -and $results -match '(?i)(error|critical|high)') {
-            Write-Host $results
-            Write-Fail "DevSkim found security issues"
-            $failed += "DevSkim"
-        }
-        else {
-            Write-Pass "No critical security issues found"
-        }
-        Remove-Item "devskim-results.txt" -ErrorAction SilentlyContinue
+    elseif ($results) {
+        # Any finding fails, whatever its severity, as in pr.yaml.
+        Write-Fail "DevSkim reported findings"
+        $failed += "DevSkim"
     }
     else {
-        Write-Pass "No security issues found"
+        Write-Pass "DevSkim found nothing"
     }
+    Remove-Item devskim-shipped.txt, devskim-support.txt -ErrorAction SilentlyContinue
 }
 
 # ============================================================================
@@ -381,6 +415,22 @@ if (-not $SkipSecurity) {
         Write-Host "gitleaks not found — installing..."
         # Keep in step with GITLEAKS_VERSION in .github/workflows/pr.yaml.
         $version = "8.30.1"
+        # From gitleaks_<version>_checksums.txt on the release page. They are published
+        # checksums, not secrets.
+        $sha256 = @{
+            "gitleaks_${version}_windows_x64.zip" = 'd29144deff3a68aa93ced33dddf84b7fdc26070add4aa0f4513094c8332afc4e'  # DevSkim: ignore DS173237
+            "gitleaks_${version}_darwin_arm64.tar.gz" = 'b40ab0ae55c505963e365f271a8d3846efbc170aa17f2607f13df610a9aeb6a5'  # DevSkim: ignore DS173237
+            "gitleaks_${version}_darwin_x64.tar.gz" = 'dfe101a4db2255fc85120ac7f3d25e4342c3c20cf749f2c20a18081af1952709'  # DevSkim: ignore DS173237
+            "gitleaks_${version}_linux_arm64.tar.gz" = 'e4a487ee7ccd7d3a7f7ec08657610aa3606637dab924210b3aee62570fb4b080'  # DevSkim: ignore DS173237
+            "gitleaks_${version}_linux_x64.tar.gz" = '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb'  # DevSkim: ignore DS173237
+        }
+        function Assert-GitleaksChecksum([string]$Path, [string]$Name) {
+            $actual = (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash
+            if (-not $sha256[$Name] -or $actual -ne $sha256[$Name]) {
+                Remove-Item -LiteralPath $Path -ErrorAction SilentlyContinue
+                throw "The checksum of $Name does not match the pinned one, so it was not installed."
+            }
+        }
         if ($IsWindows -or $env:OS -match 'Windows') {
             $archive = "gitleaks_${version}_windows_x64.zip"
             $url = "https://github.com/gitleaks/gitleaks/releases/download/v${version}/$archive"
@@ -391,6 +441,7 @@ if (-not $SkipSecurity) {
             # default parser uses the IE engine and throws on stock/minimal
             # Windows installs. PowerShell 7+ accepts it as a no-op.
             Invoke-WebRequest -Uri $url -OutFile $zip -UseBasicParsing
+            Assert-GitleaksChecksum $zip $archive
             Expand-Archive -Path $zip -DestinationPath $dest -Force
             Remove-Item $zip -ErrorAction SilentlyContinue
             $env:PATH = "$dest;$env:PATH"
@@ -417,11 +468,12 @@ if (-not $SkipSecurity) {
             # is on PATH by default on most Linux distros and macOS; if not, prepend it.
             $localBin = Join-Path $HOME ".local/bin"
             New-Item -ItemType Directory -Force -Path $localBin | Out-Null
-            # Use 'tar -f -' so extraction reads the gitleaks archive from
-            # stdin. GNU tar without '-f' defaults to /dev/tape (or another
-            # default depending on the TAPE env var), which can hang silently
-            # in CI / fresh shells.
-            curl -sSfL $url | tar -xz -f - -C $localBin gitleaks
+            $tarball = Join-Path ([IO.Path]::GetTempPath()) $archive
+            curl -sSfL -o $tarball $url
+            if ($LASTEXITCODE -ne 0) { throw "Downloading $url failed (curl exit code $LASTEXITCODE)." }
+            Assert-GitleaksChecksum $tarball $archive
+            tar -xzf $tarball -C $localBin gitleaks
+            Remove-Item $tarball -ErrorAction SilentlyContinue
             if (-not ($env:PATH -split [IO.Path]::PathSeparator | Where-Object { $_ -eq $localBin })) {
                 $env:PATH = "$localBin$([IO.Path]::PathSeparator)$env:PATH"
             }

@@ -2,7 +2,7 @@ name: SourceLink
 
 # End-to-end SourceLink verification.
 #
-# Directory.Build.props enables Microsoft.SourceLink.GitHub + EmbedUntrackedSources
+# The .NET SDK supplies SourceLink, Directory.Build.props sets EmbedUntrackedSources,
 # and the release packs .snupkg symbol packages. That embeds, into every PDB, a
 # map from each source document to its raw.githubusercontent.com URL at the build
 # commit. If a release mis-tags the commit or the SourceLink map is wrong, a
@@ -37,8 +37,8 @@ jobs:
   sourcelink:
     name: Verify SourceLink
     runs-on: ubuntu-latest
-    # Room for the rate-limit retries below (up to 6 minutes of waiting).
-    timeout-minutes: 20
+    # Room for the retries below: up to 6 minutes of waiting for each of the three PDBs.
+    timeout-minutes: 30
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -63,26 +63,17 @@ jobs:
             10.0.x
             11.0.x
 
-      # Build each src project (not the whole solution — benchmarks/examples may
-      # target older TFMs only, so `-f net10.0` at the solution level would fail).
+      # Build each packable src project for every framework it ships: each has its own PDB,
+      # and netstandard2.0 also has generated sources the others don't.
       # ContinuousIntegrationBuild=true normalises source paths exactly as a
       # release does, so the PDB embeds the same SourceLink map the shipped
       # package carries.
-      - name: Build src projects (Release, net10.0)
+      - name: Build src projects (Release, every target framework)
         if: steps.detect.outputs.found == 'true'
         run: |
           while IFS= read -r proj; do
-            # Skip projects that don't target net10.0 (e.g. a netstandard2.0-only
-            # Roslyn source generator) — `-f net10.0` would fail NETSDK1005 on them,
-            # and they produce no net10.0 PDB for the SourceLink step to verify.
-            # Exact TFM only: net10.0-android / net10.0-windows10.0.x are platform TFMs that
-            # cannot be built with -f net10.0.
-            if ! grep -qE 'net10\.0([;<"]|$)' "$proj"; then
-              echo "== skip $proj (no net10.0 target) =="
-              continue
-            fi
             # Skip projects that ship no package (<IsPackable>false</IsPackable>, e.g. the
-            # MAUI app, whose net10.0 target exists only for its unit tests): nobody
+            # MAUI app): nobody
             # debugs into their PDBs from a NuGet package, and building them here would
             # need workloads this job does not install.
             if grep -qiE '<IsPackable>[[:space:]]*false[[:space:]]*</IsPackable>' "$proj"; then
@@ -90,7 +81,7 @@ jobs:
               continue
             fi
             echo "== build $proj =="
-            dotnet build "$proj" -c Release -f net10.0 -p:ContinuousIntegrationBuild=true
+            dotnet build "$proj" -c Release -p:ContinuousIntegrationBuild=true
           done < <(git ls-files 'src/**/*.csproj' 'src/*.csproj')
 
       - name: Restore CI tools (sourcelink)
@@ -103,21 +94,23 @@ jobs:
         run: |
           export PATH="$PATH:$HOME/.dotnet/tools"
           shopt -s globstar nullglob
-          pdbs=(src/**/bin/Release/net10.0/*.pdb)
+          pdbs=(src/**/bin/Release/*/*.pdb)
           if [ ${#pdbs[@]} -eq 0 ]; then
-            # Every src project was skipped above (no exact net10.0 target: template
-            # packs, netstandard-only libraries, platform-TFM apps). Nothing to verify
-            # is not a failure; the build step already proved the projects compile.
-            echo "::notice::No src project targets net10.0 - no PDBs to verify; skipping."
+            # Every src project was skipped above (none ships a package).
+            echo "::notice::No packable src project - no PDBs to verify; skipping."
             exit 0
           fi
           # The tool fetches every source file from raw.githubusercontent.com, which can
-          # answer 429 under load. Only that is retried: a wrong checksum or a missing
-          # file is a real SourceLink failure and fails on the first attempt.
+          # answer 429 or 503 under load. Only those are retried: a wrong checksum or a
+          # missing file is a real SourceLink failure and fails on the first attempt.
+          # Each attempt fetches every file again, and under load each one can have another
+          # few refused. So a PDB passes once every file has been verified in some attempt:
+          # "open" holds the files refused in all attempts so far.
           max_attempts=4
           failed=0
           for pdb in "${pdbs[@]}"; do
             echo "== sourcelink test $pdb =="
+            open=""
             for attempt in $(seq 1 "$max_attempts"); do
               rc=0
               output=$(dotnet sourcelink test "$pdb" 2>&1) || rc=$?
@@ -125,13 +118,33 @@ jobs:
               if [ "$rc" -eq 0 ]; then
                 break
               fi
-              if [ "$attempt" -eq "$max_attempts" ] || ! grep -q 'TooManyRequests' <<<"$output"; then
+              # Each failing file is listed as "<checksum> <algorithm> <language> <path>",
+              # its URL, and the error. Anything but a refusal is a real failure, and so is
+              # output that doesn't add up to the number of files the tool says failed.
+              refused=$(awk '/^[0-9a-f]+ [^ ]+ [^ ]+ /{file=$0} /^error: url failed (TooManyRequests|ServiceUnavailable)/{print file}' <<<"$output" | sort -u)
+              count=$(grep -c . <<<"$refused" || true)
+              if [ "$count" -eq 0 ] || ! grep -qxE "$count Documents? with errors:" <<<"$output" || grep -qiE 'without URL' <<<"$output"; then
                 echo "::error::SourceLink verification failed for $pdb — a debugger would fall back to decompiled source."
                 failed=1
                 break
               fi
+              if [ "$attempt" -eq 1 ]; then
+                open=$refused
+              else
+                open=$(comm -12 <(printf '%s\n' "$open") <(printf '%s\n' "$refused"))
+              fi
+              if [ -z "$open" ]; then
+                echo "Every file was verified in one of the $attempt attempts."
+                break
+              fi
+              if [ "$attempt" -eq "$max_attempts" ]; then
+                echo "::error::GitHub refused these files in all $max_attempts attempts for $pdb, so SourceLink is not verified:"
+                printf '%s\n' "$open"
+                failed=1
+                break
+              fi
               delay=$((attempt * 60))
-              echo "::warning::Rate limited verifying $pdb (attempt $attempt of $max_attempts); retrying in ${delay}s."
+              echo "::warning::GitHub refused requests verifying $pdb (attempt $attempt of $max_attempts); retrying in ${delay}s."
               sleep "$delay"
             done
           done
