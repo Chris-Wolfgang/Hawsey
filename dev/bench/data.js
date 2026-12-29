@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798510711366,
+  "lastUpdate": 1798562013223,
   "repoUrl": "https://github.com/Chris-Wolfgang/Hawsey",
   "entries": {
     "BenchmarkDotNet": [
@@ -1762,6 +1762,60 @@ window.BENCHMARK_DATA = {
             "value": 609772.5016276041,
             "unit": "ns",
             "range": "± 407.62400749122367"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "distinct": true,
+          "id": "89a198dcf5078f35b0e9981fbc021e1aca08c0f3",
+          "message": "feat(blazor): let players choose their house rules, and remember them (#1309) (#1315)\n\nCo-authored-by: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-29T11:29:59-05:00",
+          "tree_id": "a0fcfcc6f4b14fb868244f1d0197515ecd7d9dac",
+          "url": "https://github.com/Chris-Wolfgang/Hawsey/commit/89a198dcf5078f35b0e9981fbc021e1aca08c0f3"
+        },
+        "date": 1798562011256,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Hawsey.Engine.Benchmarks.EngineBenchmarks.Shuffle",
+            "value": 438.16219886144,
+            "unit": "ns",
+            "range": "± 1.8756032604715793"
+          },
+          {
+            "name": "Wolfgang.Hawsey.Engine.Benchmarks.EngineBenchmarks.GetLegalPlays",
+            "value": 61.90946080287298,
+            "unit": "ns",
+            "range": "± 0.4299645716952432"
+          },
+          {
+            "name": "Wolfgang.Hawsey.Engine.Benchmarks.EngineBenchmarks.SortHandByStrength",
+            "value": 207.01807387669882,
+            "unit": "ns",
+            "range": "± 1.0803245859942956"
+          },
+          {
+            "name": "Wolfgang.Hawsey.Engine.Benchmarks.EngineBenchmarks.PlayFullGame",
+            "value": 256415.85302734375,
+            "unit": "ns",
+            "range": "± 6365.278792429397"
+          },
+          {
+            "name": "Wolfgang.Hawsey.Engine.Benchmarks.EngineBenchmarks.PlayFullGameWithSimpleAi",
+            "value": 360235.9625651042,
+            "unit": "ns",
+            "range": "± 2630.5091825683844"
           }
         ]
       }
