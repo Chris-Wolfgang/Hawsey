@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796998636727,
+  "lastUpdate": 1798510711366,
   "repoUrl": "https://github.com/Chris-Wolfgang/Hawsey",
   "entries": {
     "BenchmarkDotNet": [
@@ -1708,6 +1708,60 @@ window.BENCHMARK_DATA = {
             "value": 352031.9007161458,
             "unit": "ns",
             "range": "± 5913.797949014493"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "589905bd3f5cd7b1922618b8774803f5c91cc9f9",
+          "message": "ci: bring develop's protected files to main (#1317)\n\nThe 20 files the Protected Files guard keeps apart from other changes, exactly\nas they are on develop (000d256). The rest of develop follows in its own PR.\n\nCo-authored-by: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-28T21:17:01-05:00",
+          "tree_id": "4a0e01cca771026b255442ebbdb7d4f6948bf219",
+          "url": "https://github.com/Chris-Wolfgang/Hawsey/commit/589905bd3f5cd7b1922618b8774803f5c91cc9f9"
+        },
+        "date": 1798510709211,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Hawsey.Engine.Benchmarks.EngineBenchmarks.Shuffle",
+            "value": 523.0675090154012,
+            "unit": "ns",
+            "range": "± 3.049360813690231"
+          },
+          {
+            "name": "Wolfgang.Hawsey.Engine.Benchmarks.EngineBenchmarks.GetLegalPlays",
+            "value": 73.88491547107697,
+            "unit": "ns",
+            "range": "± 0.38355542962047495"
+          },
+          {
+            "name": "Wolfgang.Hawsey.Engine.Benchmarks.EngineBenchmarks.SortHandByStrength",
+            "value": 243.21633545557657,
+            "unit": "ns",
+            "range": "± 1.8203299999341136"
+          },
+          {
+            "name": "Wolfgang.Hawsey.Engine.Benchmarks.EngineBenchmarks.PlayFullGame",
+            "value": 427487.62288411456,
+            "unit": "ns",
+            "range": "± 1010.8960961268003"
+          },
+          {
+            "name": "Wolfgang.Hawsey.Engine.Benchmarks.EngineBenchmarks.PlayFullGameWithSimpleAi",
+            "value": 609772.5016276041,
+            "unit": "ns",
+            "range": "± 407.62400749122367"
           }
         ]
       }
