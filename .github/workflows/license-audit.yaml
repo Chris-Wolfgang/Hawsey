@@ -3,7 +3,8 @@ name: License Audit
 # License audit of transitive dependencies. Validates every src/ project's full
 # (direct + transitive) dependency closure against an allow-list of OSI-permissive
 # licenses using the `nuget-license` tool, and FAILS if any dependency's license is
-# not allowed (e.g. a copyleft or non-OSI license slipping in via a bump).
+# not allowed (e.g. a copyleft or non-OSI license slipping in via a bump). It is not a
+# required status check in the main ruleset, so a red run does not block the merge by itself.
 #
 # Config lives in .github/license-audit/:
 #  - allowed-licenses.json     — the licenses we accept: OSI-permissive ones plus one
@@ -20,8 +21,8 @@ name: License Audit
 #    License, so it imposes no obligation on consumers of the package.
 #
 # On pull requests the four policy files are taken from main (fail closed), so a
-# PR cannot allow a licence or ignore a package for its own audit; pr.yaml's
-# protected-file guard makes such a PR configuration-only (see WORKFLOW_SECURITY.md).
+# PR cannot allow a licence or ignore a package for its own audit; the guard in
+# protected-files.yaml makes such a PR configuration-only (see WORKFLOW_SECURITY.md).
 #
 # Skips automatically when the repo has no src/ project (e.g. the template repo).
 
@@ -56,8 +57,8 @@ jobs:
           persist-credentials: false
 
       # The policy files decide what passes, so a PR must not be able to bring its own:
-      # take them from main (fail closed), the way pr.yaml takes its trusted config.
-      # pr.yaml's protected-file guard lists .github/license-audit/*.json, so a PR that
+      # take them from main (fail closed).
+      # The guard in protected-files.yaml lists .github/license-audit/*.json, so a PR that
       # changes them is either configuration-only (merges on review, audited with the
       # OLD policy) or fails the guard until the policy change is split out.
       - name: Fetch license policy from main
