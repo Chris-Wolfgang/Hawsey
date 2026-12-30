@@ -128,7 +128,7 @@ public sealed class HouseRulesTests : BunitContext
         page.Find("#points-to-win").Input("30");
         Button(page, "Save").Click();
 
-        Assert.Same(before, _session.CurrentState!.Rules);
+        Assert.Same(before, _session.CurrentState.Rules);
 
         Button(page, NewGame).Click();
 
