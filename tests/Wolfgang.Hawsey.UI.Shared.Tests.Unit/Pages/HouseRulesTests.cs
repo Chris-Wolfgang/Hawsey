@@ -132,7 +132,7 @@ public sealed class HouseRulesTests : BunitContext
 
         Button(page, NewGame).Click();
 
-        Assert.Equal(30, _session.CurrentState!.Rules.PointsToWin);
+        Assert.Equal(30, _session.CurrentState.Rules.PointsToWin);
     }
 
 
