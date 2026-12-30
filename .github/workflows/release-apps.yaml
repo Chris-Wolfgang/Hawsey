@@ -104,7 +104,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write  # push play/ to the gh-pages branch (release only)
-    # benchmarks.yaml shares this group. docfx.yaml, stryker.yaml and build-all-versions.yaml
+    # benchmarks.yaml and stryker.yaml share this group. docfx.yaml and build-all-versions.yaml
     # push to gh-pages outside it, so the push below also retries on top of their commits.
     concurrency:
       group: gh-pages

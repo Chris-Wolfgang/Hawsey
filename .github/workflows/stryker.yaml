@@ -17,6 +17,16 @@
 #   `kind:mutation-survives` tracking issue current. The issue is open only while a
 #   mutant survives: a complete run with none closes it.
 #
+# Jobs and token scopes - the mutation run never holds a write scope:
+# - detect: picks the configs and the runner (read-only).
+# - stryker: the mutation run and the gate, on EVERY event including pull_request.
+#   It holds only `contents: read`. A same-repository PR runs this file from its
+#   own head, so this job must have nothing a PR could redirect: it writes its
+#   scores and reports to an artifact and stops.
+# - publish: schedule / workflow_dispatch only (never pull_request). The only job
+#   with `contents: write` (gh-pages chart) and `issues: write` (survivors issue);
+#   it reads the stryker job's artifact and never builds or mutates anything.
+#
 # Configuration discovery - every config found is run, none is skipped:
 # - Root stryker-config.json (umbrella) AND every tests/**/stryker-config.json.
 #   A repo can have both (an umbrella for the main library plus per-suite configs).
@@ -141,9 +151,15 @@ jobs:
     if: needs.detect.outputs.run == 'true'
     runs-on: ${{ needs.detect.outputs.runner }}
     timeout-minutes: 120
+    # Read-only on purpose: this job runs on pull_request from the PR's own copy of
+    # this file. Everything that needs a write scope lives in the publish job, which
+    # pull_request never reaches.
     permissions:
-      contents: write   # publish the score-history chart to gh-pages (non-PR runs only)
-      issues: write     # upsert the single survivors tracking issue (non-PR runs only)
+      contents: read
+    outputs:
+      runs: ${{ steps.run.outputs.runs }}
+      outcome: ${{ steps.run.outcome }}
+      score: ${{ steps.score.outputs.score }}
     steps:
       - name: Check out repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -235,8 +251,9 @@ jobs:
 
       - name: Extract mutation scores
         id: score
-        # always(): publish/track even when the gate FAILED - a low score is exactly
-        # when the trend and the survivor list matter most.
+        # always(): extract (and, on non-PR events, publish/track in the publish job)
+        # even when the gate FAILED - a low score is exactly when the trend and the
+        # survivor list matter most.
         if: always() && steps.run.outputs.runs != ''
         shell: bash
         run: |
@@ -262,10 +279,73 @@ jobs:
           printf '%s\n' "${entries[@]}" | jq -s . > mutation-score.json
           echo "score=$lowest" >> "$GITHUB_OUTPUT"
 
+      - name: Upload Stryker report
+        if: always() && steps.run.outputs.runs != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: stryker-report-${{ github.run_id }}
+          path: |
+            **/StrykerOutput/**
+            stryker-logs/
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Upload publish inputs for the publish job
+        # Hand-off to the publish job (non-PR only): the chart data point and every
+        # mutation-report.json, nothing else. The paths are kept relative to the
+        # workspace so the publish job's globs find them where this job left them.
+        if: always() && steps.run.outputs.runs != '' && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: stryker-publish-inputs-${{ github.run_id }}
+          path: |
+            mutation-score.json
+            **/StrykerOutput/**/reports/mutation-report.json
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    name: Publish mutation score and survivors
+    needs:
+      - detect
+      - stryker
+    # schedule and workflow_dispatch only - pull_request never reaches this job.
+    # always(): publish/track even when the gate FAILED - a low score is exactly
+    # when the trend and the survivor list matter most; the run-count guard skips
+    # this job when the stryker job never got as far as running anything.
+    if: >-
+      always()
+      && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+      && needs.detect.outputs.run == 'true'
+      && needs.stryker.outputs.runs != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Pushes to gh-pages: share the `gh-pages` group with benchmarks.yaml and
+    # release-apps.yaml so they never race into a non-fast-forward push. A running
+    # publish is never cancelled.
+    concurrency:
+      group: gh-pages
+      cancel-in-progress: false
+    permissions:
+      contents: write   # publish the score-history chart to gh-pages
+      issues: write     # upsert or close the single survivors tracking issue
+    steps:
+      - name: Check out repo
+        # The chart action needs the repository checkout to push gh-pages, and the
+        # survivors step reads each stryker-config.json for its break floor.
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download publish inputs from the stryker job
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: stryker-publish-inputs-${{ github.run_id }}
+          path: .
+
       - name: Publish mutation-score history to gh-pages
         # Trend chart under gh-pages /dev/stryker (same action and pin as the BDN
-        # benchmark charts). Non-PR only: one data point per scheduled/manual run.
-        if: always() && steps.run.outputs.runs != '' && github.event_name != 'pull_request'
+        # benchmark charts). One data point per scheduled/manual run.
         uses: benchmark-action/github-action-benchmark@4322e5726e6334590d251fc4f92bec0efafc45dc  # v1.22.2
         with:
           name: Mutation score
@@ -285,12 +365,13 @@ jobs:
         # `kind:mutation-survives` issue up to date (deliberately not one issue per
         # survivor - there are dozens). No survivors: closes the issue instead, or leaves
         # it closed. Best-effort: never fails the run.
-        if: always() && steps.run.outputs.runs != '' && github.event_name != 'pull_request'
+        # always(): a chart that failed to publish must not stop survivor tracking.
+        if: always()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          STRYKER_SCORE: ${{ steps.score.outputs.score }}
-          STRYKER_OUTCOME: ${{ steps.run.outcome }}
-          STRYKER_RUNS: ${{ steps.run.outputs.runs }}
+          STRYKER_SCORE: ${{ needs.stryker.outputs.score }}
+          STRYKER_OUTCOME: ${{ needs.stryker.outputs.outcome }}
+          STRYKER_RUNS: ${{ needs.stryker.outputs.runs }}
           # A schedule only runs on the default branch, and its event may not name it.
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch || github.ref_name }}
         shell: bash
@@ -354,14 +435,3 @@ jobs:
             gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body" \
               --label "kind:mutation-survives" || true
           fi
-
-      - name: Upload Stryker report
-        if: always() && steps.run.outputs.runs != ''
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
-        with:
-          name: stryker-report-${{ github.run_id }}
-          path: |
-            **/StrykerOutput/**
-            stryker-logs/
-          if-no-files-found: ignore
-          retention-days: 30
