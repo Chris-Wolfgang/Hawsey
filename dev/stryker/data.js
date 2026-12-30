@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798352357310,
+  "lastUpdate": 1798604349728,
   "repoUrl": "https://github.com/Chris-Wolfgang/Hawsey",
   "entries": {
     "Mutation score": [
@@ -345,6 +345,33 @@ window.BENCHMARK_DATA = {
           "url": "https://github.com/Chris-Wolfgang/Hawsey/commit/e5ea5cb0ca3279114b574d5c7e287912bffbe435"
         },
         "date": 1798352351687,
+        "tool": "customBiggerIsBetter",
+        "benches": [
+          {
+            "name": "Mutation score (tests/Wolfgang.Hawsey.Engine.Tests.Unit)",
+            "value": 99.39,
+            "unit": "%"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang",
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang",
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com"
+          },
+          "id": "aacf32a06889413cafcd5530d703743bf84e41df",
+          "message": "Leave the survivor issue alone when a mutation report is empty\n\njq accepts an empty file and prints nothing, so an empty report counted as\n0 survivors and could close the issue. Reading it with `input` fails instead.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-30T01:42:57Z",
+          "url": "https://github.com/Chris-Wolfgang/Hawsey/commit/aacf32a06889413cafcd5530d703743bf84e41df"
+        },
+        "date": 1798604343429,
         "tool": "customBiggerIsBetter",
         "benches": [
           {
