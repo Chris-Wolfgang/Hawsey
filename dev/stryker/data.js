@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798604349728,
+  "lastUpdate": 1798645795739,
   "repoUrl": "https://github.com/Chris-Wolfgang/Hawsey",
   "entries": {
     "Mutation score": [
@@ -372,6 +372,33 @@ window.BENCHMARK_DATA = {
           "url": "https://github.com/Chris-Wolfgang/Hawsey/commit/aacf32a06889413cafcd5530d703743bf84e41df"
         },
         "date": 1798604343429,
+        "tool": "customBiggerIsBetter",
+        "benches": [
+          {
+            "name": "Mutation score (tests/Wolfgang.Hawsey.Engine.Tests.Unit)",
+            "value": 99.39,
+            "unit": "%"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang",
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang",
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com"
+          },
+          "id": "d423601e44587c7dcb04de406eb7d6fc20252da6",
+          "message": "Drop a redundant null-forgiving operator from the new-game rules check\n\nInspectCode S8969: the compiler already knows the state isn't null there.\n\nCloses #1326\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+          "timestamp": "2026-12-30T04:05:26Z",
+          "url": "https://github.com/Chris-Wolfgang/Hawsey/commit/d423601e44587c7dcb04de406eb7d6fc20252da6"
+        },
+        "date": 1798645792682,
         "tool": "customBiggerIsBetter",
         "benches": [
           {
