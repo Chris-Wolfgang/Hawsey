@@ -303,9 +303,10 @@ jobs:
             exit 0
           fi
           # Every report of this run; a repo with several configs produces one
-          # report per config.
+          # report per config. `-n` + `input` makes jq fail on an empty file too, which it
+          # would otherwise read as a report without survivors.
           if ! survivors=$(for report in "${reports[@]}"; do
-            jq -r '.files | to_entries[] | .key as $f | .value.mutants[]?
+            jq -nr 'input | .files | to_entries[] | .key as $f | .value.mutants[]?
                    | select(.status=="Survived")
                    | "- `\($f):\(.location.start.line)` - \(.mutatorName)"' "$report" || exit 1
           done | sort -u); then
