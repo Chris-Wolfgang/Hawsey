@@ -13,10 +13,15 @@
     restore and pack and every shipped package carries the attribution of what it
     actually depends on.
 
-    Packages the project references with PrivateAssets="all" (analyzers)
-    are build-time only and never distributed, so they are left out, as are SourceLink
-    packages if a project ever references them (the SDK supplies SourceLink). Anything else
-    in the closure is listed, which errs on the side of extra attribution.
+    Only packages a consumer of the project receives are listed: the ones reachable from a
+    reference that is not PrivateAssets="all", directly or through a project reference.
+    The restore's obj/project.assets.json decides that (suppressParent "All"), so the
+    analyzers are left out and so are the references the SDK adds by itself, which never
+    appear as PackageReference items: Microsoft.NET.ILLink.Tasks, NETStandard.Library and
+    what it brings (Microsoft.NETCore.Platforms), the WebAssembly packs. None of those is
+    a dependency of the packed package. SourceLink packages are left out too if a project
+    ever references them (the SDK supplies SourceLink). A package reachable both ways is
+    listed, which errs on the side of extra attribution.
 
     The output is deterministic (sorted, no timestamp) so two runs on the same
     restore produce the same file. nuget-license comes from .config/dotnet-tools.json;
@@ -81,27 +86,61 @@ function Invoke-MsBuildEval {
     return $out
 }
 
-function Get-Tfms([string]$Path) {
-    $raw = (Invoke-MsBuildEval $Path @('-getProperty:TargetFrameworks') | Where-Object { $_ -and "$_".Trim() } | Select-Object -Last 1)
-    if (-not $raw) {
-        $raw = (Invoke-MsBuildEval $Path @('-getProperty:TargetFramework') | Where-Object { $_ -and "$_".Trim() } | Select-Object -Last 1)
+# Ids of the packages a consumer of the project receives: everything reachable, in any
+# restore target, from a reference that is not PrivateAssets="all" or from a project
+# reference. project.assets.json is the source because it also holds the references the SDK
+# adds by itself (ILLink.Tasks, NETStandard.Library, the WebAssembly packs), which are
+# suppressParent "All" and never show up as evaluated PackageReference items.
+function Get-ShippedPackages([string]$Path) {
+    $assetsFile = "$(Invoke-MsBuildEval $Path @('-getProperty:ProjectAssetsFile') | Where-Object { $_ -and "$_".Trim() } | Select-Object -Last 1)".Trim()
+    if (-not $assetsFile -or -not (Test-Path -LiteralPath $assetsFile)) {
+        throw "No project.assets.json for $Path - restore the project first."
     }
-    $raw = ("$raw" -replace '^TargetFrameworks?[=:]\s*', '') -replace '\s', ''
-    return @($raw -split ';' | Where-Object { $_ })
-}
+    $assets = Get-Content -LiteralPath $assetsFile -Raw | ConvertFrom-Json -AsHashtable
 
-# Direct references marked PrivateAssets="all" on any TFM: build-time only.
-function Get-BuildOnlyPackages([string]$Path) {
-    $ids = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
-    foreach ($tfm in (Get-Tfms $Path)) {
-        $json = (Invoke-MsBuildEval $Path @('-getItem:PackageReference', "-p:TargetFramework=$tfm") | Out-String)
-        if (-not $json.Trim()) { continue }
-        foreach ($item in (ConvertFrom-Json $json).Items.PackageReference) {
-            $private = "$($item.PrivateAssets)".Trim()
-            if ($private -ieq 'all') { [void]$ids.Add($item.Identity) }
+    # Per framework, the direct references that flow to a consumer.
+    $rootsByFramework = @{}
+    $allRoots = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+    foreach ($framework in $assets['project']['frameworks'].GetEnumerator()) {
+        $roots = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+        $dependencies = $framework.Value['dependencies']
+        if ($dependencies) {
+            foreach ($dependency in $dependencies.GetEnumerator()) {
+                if ("$($dependency.Value['suppressParent'])" -ieq 'All') { continue }
+                [void]$roots.Add($dependency.Key)
+                [void]$allRoots.Add($dependency.Key)
+            }
+        }
+        $rootsByFramework[$framework.Key] = $roots
+    }
+
+    $shipped = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+    foreach ($target in $assets['targets'].GetEnumerator()) {
+        # Target keys are '<framework>' or '<framework>/<rid>'. A key that names no framework
+        # of the project falls back to the roots of every framework (extra attribution).
+        $frameworkKey = ($target.Key -split '/')[0]
+        $roots = $allRoots
+        if ($rootsByFramework.ContainsKey($frameworkKey)) { $roots = $rootsByFramework[$frameworkKey] }
+
+        $libraries = [System.Collections.Generic.Dictionary[string, object]]::new([System.StringComparer]::OrdinalIgnoreCase)
+        $queue = [System.Collections.Generic.Queue[string]]::new()
+        foreach ($library in $target.Value.GetEnumerator()) {
+            $id = ($library.Key -split '/')[0]
+            $libraries[$id] = $library.Value
+            # Project references carry their own package references to the consumer.
+            if ($library.Value['type'] -eq 'project' -or $roots.Contains($id)) { $queue.Enqueue($id) }
+        }
+
+        $seen = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+        while ($queue.Count -gt 0) {
+            $id = $queue.Dequeue()
+            if (-not $seen.Add($id) -or -not $libraries.ContainsKey($id)) { continue }
+            if ($libraries[$id]['type'] -ne 'project') { [void]$shipped.Add($id) }
+            $dependencies = $libraries[$id]['dependencies']
+            if ($dependencies) { foreach ($dependencyId in $dependencies.Keys) { $queue.Enqueue($dependencyId) } }
         }
     }
-    return $ids
+    return , $shipped
 }
 
 function Escape-Cell([string]$Text) {
@@ -115,7 +154,7 @@ foreach ($proj in $projects) {
     $target = if ($OutputPath) { $OutputPath } else { Join-Path $projDir 'obj' 'THIRD-PARTY-NOTICES.md' }
     Write-Host "== $name =="
 
-    $buildOnly = Get-BuildOnlyPackages $proj.FullName
+    $shipped = Get-ShippedPackages $proj.FullName
 
     $json = & dotnet nuget-license -i $proj.FullName -t `
         -a (Join-Path $PolicyDirectory 'allowed-licenses.json') `
@@ -135,7 +174,7 @@ foreach ($proj in $projects) {
     # One row per package + license; versions differ per TFM and are merged.
     $rows = @{}
     foreach ($e in $entries) {
-        if ($buildOnly.Contains($e.PackageId)) { continue }
+        if (-not $shipped.Contains($e.PackageId)) { continue }
         # The SDK supplies SourceLink. If a project references its packages after all, they
         # are build tasks and never distributed.
         if ($e.PackageId -like 'Microsoft.SourceLink.*' -or $e.PackageId -eq 'Microsoft.Build.Tasks.Git') { continue }
@@ -157,7 +196,8 @@ foreach ($proj in $projects) {
     $lines.Add('')
     $lines.Add('This package depends on the NuGet packages below (full transitive closure across every')
     $lines.Add('target framework), each distributed under its own license. Build-time-only packages')
-    $lines.Add('(analyzers, SourceLink) are not distributed with this package and are not listed.')
+    $lines.Add('(analyzers, SourceLink and the references the .NET SDK adds for the build) are not')
+    $lines.Add('distributed with this package and are not listed.')
     $lines.Add('Generated by scripts/third-party-notices.ps1 at release time.')
     $lines.Add('')
     if ($rows.Count -eq 0) {
