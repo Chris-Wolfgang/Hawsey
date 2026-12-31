@@ -82,9 +82,27 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          if is_draft=$(gh release view "$GITHUB_REF_NAME" --json isDraft --jq '.isDraft' 2>/dev/null) && [ "$is_draft" = "false" ]; then
+          # Only gh's own "release not found" means there is no release. Any other failure
+          # (5xx, rate limit, network, bad token) says nothing about the release, and reading
+          # it as "none" would let this run build and push to NuGet before failing at the
+          # asset upload - so it stops the run instead.
+          view_err="$RUNNER_TEMP/release-view.err"
+          if is_draft=$(gh release view "$GITHUB_REF_NAME" --json isDraft --jq '.isDraft' 2> "$view_err"); then
+            if [ "$is_draft" = "true" ]; then
+              echo "Release '${GITHUB_REF_NAME}' is a draft; continuing."
+              exit 0
+            fi
+            if [ "$is_draft" != "false" ]; then
+              echo "::error::Could not tell whether release '${GITHUB_REF_NAME}' is a draft (isDraft='${is_draft}') - refusing to continue."
+              exit 1
+            fi
             echo "::error::Release '${GITHUB_REF_NAME}' is already published, so this run cannot attach its assets. It was most likely published directly in the UI."
             echo "::error::Delete the release and the tag, then push the tag again (optionally after saving a DRAFT release in the UI). See repo-template issue #340."
+            exit 1
+          fi
+          if ! grep -qx 'release not found' "$view_err"; then
+            cat "$view_err" >&2
+            echo "::error::Could not check whether release '${GITHUB_REF_NAME}' is already published - refusing to continue. Re-run the job once the GitHub API answers."
             exit 1
           fi
           echo "No published release for ${GITHUB_REF_NAME}; continuing."
@@ -1124,7 +1142,11 @@ jobs:
           prerelease_flag=()
           case "$TAG_NAME" in *-*) prerelease_flag=(--prerelease) ;; esac
 
-          if gh release view "$TAG_NAME" --json databaseId,isDraft,body > release.json; then
+          # Only gh's own "release not found" means there is no release to reuse. Any other
+          # failure must not reach `gh release create` below: a curated UI draft may exist,
+          # and a second draft for the same tag would be published in its place.
+          view_err="$RUNNER_TEMP/release-view.err"
+          if gh release view "$TAG_NAME" --json databaseId,isDraft,body > release.json 2> "$view_err"; then
             if [ "$(jq -r '.isDraft' release.json)" != "true" ]; then
               echo "::error::Release '$TAG_NAME' is already published, so its assets can no longer be changed."
               echo "::error::Create the release as a DRAFT (or let this workflow create it on tag push) - see repo-template issue #340."
@@ -1143,6 +1165,10 @@ jobs:
               cat generated.md >> body.md
               gh api "repos/$GH_REPO/releases/$(jq -r '.databaseId' release.json)" -X PATCH -F body=@body.md > /dev/null
             fi
+          elif ! grep -qx 'release not found' "$view_err"; then
+            cat "$view_err" >&2
+            echo "::error::Could not check for an existing release for '$TAG_NAME' - refusing to create one. Re-run the job once the GitHub API answers."
+            exit 1
           else
             echo "No release for $TAG_NAME yet; creating a draft with ${#files[@]} asset(s)"
             gh release create "$TAG_NAME" "${files[@]}" --draft --title "$TAG_NAME" --generate-notes "${prerelease_flag[@]}"
