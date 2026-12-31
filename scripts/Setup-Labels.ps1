@@ -10,6 +10,9 @@
     Labels created (existing ones are updated to the canonical colour and description):
     - bug, needs-triage        — applied by the bug-report issue form
     - enhancement, feature-request — applied by the feature-request issue form
+    - reproducible-build       (green)  — applied by the reproducible-build report issue form
+    - perf-impact-acknowledged (yellow) — read by pr-benchmarks.yaml: accepts the benchmark regression reported on the PR
+    - kind:mutation-survives   (pale blue) — applied by stryker.yaml to the issue it opens for a surviving mutant
     - dependencies             (blue)   — applied automatically by Dependabot to every update PR
     - no-changelog             (yellow) — waives the changelog-fragment PR check for src/ changes with no user-visible effect
     - maintenance              (steel)  — kind label, applied to the per-repo parent Maintenance issue
