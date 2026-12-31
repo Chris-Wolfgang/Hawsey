@@ -104,11 +104,14 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write  # push play/ to the gh-pages branch (release only)
-    # benchmarks.yaml and stryker.yaml share this group. docfx.yaml and build-all-versions.yaml
-    # push to gh-pages outside it, so the push below also retries on top of their commits.
-    concurrency:
-      group: gh-pages
-      cancel-in-progress: false
+    # Deliberately NOT in the `gh-pages` concurrency group that benchmarks.yaml and stryker.yaml
+    # share. A group keeps one running and ONE pending job: a third job that enters it cancels
+    # the pending one, even with cancel-in-progress: false. In that group a benchmark run could
+    # cancel a release's pending web deploy (and with it the rest of the release), and a PR dry
+    # run, which pushes nothing, could cancel a pending publish. The deploy step below rebases
+    # and retries its push instead, as it already must for docfx.yaml and
+    # build-all-versions.yaml, which push to gh-pages outside any group. Runs for the same tag
+    # or ref are still serialized by the workflow-level group above.
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1

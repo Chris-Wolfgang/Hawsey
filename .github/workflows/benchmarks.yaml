@@ -19,16 +19,18 @@ on:
 permissions:
   contents: read
 
-# Serialize all writes to the gh-pages branch — both within this workflow
-# (two main pushes close together) and across workflows that also publish
-# to gh-pages (release-apps.yaml). The shared `gh-pages` group name
-# means GitHub Actions queues any of those jobs behind the others when
-# they overlap, preventing non-fast-forward push failures and lost
-# updates. cancel-in-progress: false — every merge represents a meaningful
-# data point, so we queue rather than discard.
+# Serialize this workflow's writes to the gh-pages branch — two main pushes
+# close together, and stryker.yaml's publish job, which shares the `gh-pages`
+# group name — so they do not race into a non-fast-forward push.
+# cancel-in-progress: false — a RUNNING publish is never cancelled.
 #
-# NOTE: release-apps.yaml's web job shares this group. docfx.yaml has no
-# `concurrency:` block, so it and release-apps.yaml also rebase and retry a
+# This is not a queue. A group holds one running and ONE pending run: a third
+# run that enters it cancels the pending one. So when three runs overlap (three
+# merges in quick succession, or two merges during the Stryker publish), the
+# middle data point is dropped; re-run the cancelled run to get it back.
+#
+# NOTE: docfx.yaml, build-all-versions.yaml and release-apps.yaml's web job
+# push to gh-pages outside this group. release-apps.yaml rebases and retries a
 # rejected push.
 concurrency:
   group: gh-pages

@@ -320,9 +320,10 @@ jobs:
       && needs.stryker.outputs.runs != ''
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    # Pushes to gh-pages: share the `gh-pages` group with benchmarks.yaml and
-    # release-apps.yaml so they never race into a non-fast-forward push. A running
-    # publish is never cancelled.
+    # Pushes to gh-pages: share the `gh-pages` group with benchmarks.yaml so the two
+    # never race into a non-fast-forward push. A running publish is never cancelled,
+    # but a group keeps only ONE pending job: if this job is waiting behind a benchmark
+    # run and another benchmark run starts, this job is cancelled - re-run it then.
     concurrency:
       group: gh-pages
       cancel-in-progress: false
