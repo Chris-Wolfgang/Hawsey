@@ -28,6 +28,18 @@ internal static class TestGameSessions
     /// </summary>
     public static GameSession Paced(int seed = 42, IPlayerStrategy? ai = null) =>
         new(aiPacing: true, randomFactory: () => new Random(seed), aiStrategy: ai ?? new PassingAi());
+
+
+
+    /// <summary>
+    /// Whether the human played the last card of the newest finished trick.
+    /// </summary>
+    public static bool HumanFinishedLastTrick(GameSession session)
+    {
+        var tricks = session.CurrentState!.CompletedTricks;
+        var cards = tricks[tricks.Count - 1].Cards;
+        return cards[cards.Count - 1].Player == GameSession.HumanPosition;
+    }
 }
 
 
