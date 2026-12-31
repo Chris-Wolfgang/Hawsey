@@ -48,7 +48,7 @@ public sealed class GameSession
 
 
     private readonly GameEngine _engine = new();
-    private readonly bool _aiPacing;
+    private readonly Func<int, Task> _pause;
     private readonly Func<Random> _randomFactory;
     private readonly IPlayerStrategy _aiStrategy;
     // MA0158 (use System.Threading.Lock) is not followed here. The engine also builds for
@@ -69,6 +69,10 @@ public sealed class GameSession
     private Random _random;
     private int _generation;
     private int _loop;
+
+    // The state whose just-finished trick has not had its pause yet. Whoever finished the
+    // trick, the loop shows it for the same time before the game moves on.
+    private GameState? _trickToShow;
 
 
 
@@ -92,8 +96,19 @@ public sealed class GameSession
     /// <see cref="SimpleAiStrategy"/> never chooses (an AI Hawsey bid).
     /// </summary>
     internal GameSession(bool aiPacing, Func<Random> randomFactory, IPlayerStrategy aiStrategy)
+        : this(aiPacing ? milliseconds => Task.Delay(milliseconds) : _ => Task.CompletedTask, randomFactory, aiStrategy)
     {
-        _aiPacing = aiPacing;
+    }
+
+
+
+    /// <summary>
+    /// Test seam: <paramref name="pause"/> runs each pause, given its length in
+    /// milliseconds, so a test can record the pacing without waiting for it.
+    /// </summary>
+    internal GameSession(Func<int, Task> pause, Func<Random> randomFactory, IPlayerStrategy aiStrategy)
+    {
+        _pause = pause;
         _randomFactory = randomFactory;
         _aiStrategy = aiStrategy;
         _random = randomFactory();
@@ -204,6 +219,8 @@ public sealed class GameSession
 
         while (true)
         {
+            // Stryker disable once Boolean : equivalent, the engine and its tests run without a synchronization context, so ConfigureAwait(true) resumes the same way
+            await ShowFinishedTrickAsync(loop).ConfigureAwait(false);
             var state = CurrentState;
 
             // A newer call took over during one of the AI pauses below, or a New Game started.
@@ -589,7 +606,8 @@ public sealed class GameSession
     /// not the human's turn or the card is not a legal play. When the card
     /// completes a trick, a round or the game, the matching events are raised,
     /// exactly as for an AI play: each one only while the game the card was played in
-    /// is still the current one.
+    /// is still the current one. The pause that shows a finished trick is made by the
+    /// next <see cref="AdvanceAsync"/> or <see cref="AdvanceAiPlaysAsync()"/> call.
     /// </summary>
     /// <param name="card">The card the human plays from their hand.</param>
     /// <returns><see langword="true"/> when the card was played.</returns>
@@ -608,6 +626,7 @@ public sealed class GameSession
 
             Volatile.Write(ref _state, state);
             outcome = OutcomeOf(state);
+            _trickToShow = outcome.TrickCompleted != null ? state : null;
             generation = _generation;
         }
 
@@ -650,6 +669,9 @@ public sealed class GameSession
     {
         while (true)
         {
+            // Stryker disable once Boolean : equivalent, the engine and its tests run without a synchronization context, so ConfigureAwait(true) resumes the same way
+            await ShowFinishedTrickAsync(loop).ConfigureAwait(false);
+
             if (NextToPlay(loop) is not { } player)
             {
                 return false;
@@ -682,8 +704,8 @@ public sealed class GameSession
                 }
 
                 TrickCompleted?.Invoke(this, outcome.TrickCompleted);
-                // Stryker disable once Boolean,Statement : equivalent outside timing, ConfigureAwait as above, and the tests run unpaced so only a clock could see the 800 ms gap go
-                await PauseAsync(800).ConfigureAwait(false);
+                // Stryker disable once Boolean : equivalent, the engine and its tests run without a synchronization context, so ConfigureAwait(true) resumes the same way
+                await ShowFinishedTrickAsync(loop).ConfigureAwait(false);
 
                 // New Game during the pause: the finished game's round or game end
                 // must not be announced into the new game. A newer loop of the same game
@@ -694,16 +716,65 @@ public sealed class GameSession
                 }
             }
 
-            if (outcome.RoundCompleted)
+            if (outcome.RoundCompleted || outcome.GameOver != null)
             {
-                RoundCompleted?.Invoke(this, EventArgs.Empty);
+                AnnounceRoundOrGameEnd(outcome);
                 return false;
             }
+        }
+    }
 
-            if (outcome.GameOver != null)
+
+
+    /// <summary>
+    /// Raises <see cref="RoundCompleted"/> or <see cref="GameOver"/> for the AI's card that
+    /// ended the round or the game. Split from <see cref="AdvanceAiPlaysAsync()"/> to keep
+    /// that method within the analyzers' length limit.
+    /// </summary>
+    /// <param name="outcome">The outcome of the AI's card.</param>
+    private void AnnounceRoundOrGameEnd(PlayOutcome outcome)
+    {
+        if (outcome.RoundCompleted)
+        {
+            RoundCompleted?.Invoke(this, EventArgs.Empty);
+        }
+
+        if (outcome.GameOver != null)
+        {
+            GameOver?.Invoke(this, outcome.GameOver);
+        }
+    }
+
+
+
+    /// <summary>
+    /// Pauses on the trick that was just finished, once, so the player can see who won it.
+    /// The human's and the AI's tricks both show for this long, also the last of a round.
+    /// Returns at once when the trick has had its pause, the game has moved on since, or
+    /// <paramref name="loop"/> may no longer act.
+    /// </summary>
+    private async Task ShowFinishedTrickAsync(LoopId loop)
+    {
+        GameState finished;
+
+        lock (_sync)
+        {
+            if (!IsCurrent(loop) || _trickToShow is not { } trick || !ReferenceEquals(_state, trick))
             {
-                GameOver?.Invoke(this, outcome.GameOver);
-                return false;
+                return;
+            }
+
+            finished = trick;
+        }
+
+        // Stryker disable once Boolean : equivalent, the engine and its tests run without a synchronization context, so ConfigureAwait(true) resumes the same way
+        await PauseAsync(800).ConfigureAwait(false);
+
+        lock (_sync)
+        {
+            if (ReferenceEquals(_trickToShow, finished))
+            {
+                _trickToShow = null;
             }
         }
     }
@@ -770,7 +841,9 @@ public sealed class GameSession
             var card = _aiStrategy.DecidePlay(_state, player);
             var state = _engine.PlayCard(_state, player, card);
             Volatile.Write(ref _state, state);
-            return OutcomeOf(state);
+            var outcome = OutcomeOf(state);
+            _trickToShow = outcome.TrickCompleted != null ? state : null;
+            return outcome;
         }
     }
 
@@ -819,8 +892,7 @@ public sealed class GameSession
     /// The pause before an AI move, so a person can follow the play. Skipped when
     /// pacing is off (tests).
     /// </summary>
-    private Task PauseAsync(int milliseconds) =>
-        _aiPacing ? Task.Delay(milliseconds) : Task.CompletedTask;
+    private Task PauseAsync(int milliseconds) => _pause(milliseconds);
 
 
 
