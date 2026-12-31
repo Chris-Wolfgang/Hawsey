@@ -196,5 +196,6 @@ hashes.
   of independent builders publishing signed statements over the same artifact
   hashes.
 - **Mismatch:** file the form with the differing hashes. If you can, also attach
-  both DLLs, or the output of a decompiler diff such as `ilspycmd`. A mismatch with
+  both copies (yours and the published one) of each differing DLL, or the output of
+  a decompiler diff such as `ilspycmd`. A mismatch with
   the manifest's SDK and OS is treated as a release-blocking bug.
