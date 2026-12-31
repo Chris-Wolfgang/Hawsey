@@ -124,17 +124,32 @@ function Get-TemplateFile([string]$Path, [string]$Ref)
     # Raw content at a ref; $null only when the file does not exist there (HTTP 404). Any other
     # failure (rate limit, auth, network) throws: treating it as "absent" would misclassify
     # files as new-in-template or skip them, and -Apply would then advance the stamp past them.
+    #
+    # The file is fetched as base64 and decoded here. Redirecting the raw bytes of a native
+    # command with `>` is byte-exact only from PowerShell 7.4 on: 7.0-7.3 decode them with
+    # [Console]::OutputEncoding (the console code page on Windows) and re-encode, which turns
+    # every emoji, arrow and en-dash in a workflow into mojibake that -Apply would then write.
+    # Base64 is plain ASCII, so it comes through unchanged on every version and code page.
     $tmp = [System.IO.Path]::GetTempFileName()
     $errFile = [System.IO.Path]::GetTempFileName()
     try
     {
-        & gh api "repos/$Template/contents/${Path}?ref=${Ref}" -H 'Accept: application/vnd.github.raw' > $tmp 2> $errFile
+        $out = @(& gh api "repos/$Template/contents/${Path}?ref=${Ref}" --jq '.encoding, .content' 2> $errFile)
         if ($LASTEXITCODE -ne 0)
         {
             $err = Get-Content $errFile -Raw -ErrorAction SilentlyContinue
             if ($err -match 'HTTP 404') { return $null }
             throw "gh api repos/$Template/contents/$Path@$Ref failed (exit $LASTEXITCODE): $err"
         }
+        # Line 1 is the encoding, the rest is the content. The API answers 'none' with no
+        # content for a file over 1 MB; that must not be read as an empty file.
+        if ($out.Count -eq 0 -or "$($out[0])".Trim() -ne 'base64')
+        {
+            throw "gh api repos/$Template/contents/$Path@$Ref returned encoding '$($out | Select-Object -First 1)', expected base64 (a directory, or a file over 1 MB?)"
+        }
+        $base64 = (@($out | Select-Object -Skip 1) -join '')
+        # Through a file so a UTF-8 byte order mark is dropped, as ReadAllText always did here.
+        [System.IO.File]::WriteAllBytes($tmp, [System.Convert]::FromBase64String($base64))
         return [System.IO.File]::ReadAllText($tmp)
     }
     finally { Remove-Item $tmp, $errFile -Force -ErrorAction SilentlyContinue }
