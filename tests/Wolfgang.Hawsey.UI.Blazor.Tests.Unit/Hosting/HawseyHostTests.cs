@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.JSInterop;
 using Wolfgang.Hawsey.Engine.Game;
 using Wolfgang.Hawsey.UI.Shared.Settings;
 
