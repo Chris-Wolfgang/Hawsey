@@ -492,8 +492,9 @@ public class GameSessionConcurrencyTests
 
 
     /// <summary>
-    /// Plays the human seat automatically (passes every bid, names hearts, taps two
-    /// cards at once on every turn to play) until the game is over.
+    /// Runs <see cref="GameSession.AdvanceAsync"/>, the loop every UI runs, and gives it
+    /// what it waits for (passes every bid, names hearts, taps two cards at once on
+    /// every turn to play, deals the next round) until the game is over.
     /// </summary>
     private static async Task PlayToGameOverAsync(GameSession service)
     {
@@ -502,42 +503,33 @@ public class GameSessionConcurrencyTests
         while (true)
         {
             Assert.True(++steps <= 5000, "The game did not finish.");
-            var state = service.CurrentState!;
+            var waitingFor = await service.AdvanceAsync();
 
-            switch (state.Phase)
+            switch (waitingFor)
             {
-                case GamePhase.GameOver:
+                case WaitingFor.GameOver:
                     return;
-                case GamePhase.Bidding:
-                    if (await service.AdvanceAiBiddingAsync())
-                    {
-                        service.PlaceHumanBid(BidAction.PassBid.Instance);
-                    }
-
+                case WaitingFor.HumanBid:
+                    service.PlaceHumanBid(BidAction.PassBid.Instance);
                     break;
-                case GamePhase.TrumpSelection:
-                    // South names hearts only when stuck as dealer, which some games never
-                    // reach: one statement, so the coverage of this line doesn't depend on
-                    // the schedule Coyote explores.
-                    _ = await service.HandleTrumpSelectionAsync() && service.SelectTrump(Suit.Hearts);
-                    break;
-                case GamePhase.TrickPlay:
-                    if (await service.AdvanceAiPlaysAsync())
-                    {
-                        // Two taps racing each other on every human turn, so each
-                        // iteration explores a different order of them. One card is
-                        // played, or two when the first tap wins the trick and the
-                        // second then leads the next: both are legal moves.
-                        var legal = service.CurrentState!.GetLegalPlays();
-                        var first = Task.Run(() => service.PlayHumanCard(legal[0]));
-                        var second = Task.Run(() => service.PlayHumanCard(legal[legal.Count - 1]));
-                        await Task.WhenAll(first, second);
-                    }
-
+                case WaitingFor.HumanCard:
+                    // Two taps racing each other on every human turn, so each
+                    // iteration explores a different order of them. One card is
+                    // played, or two when the first tap wins the trick and the
+                    // second then leads the next: both are legal moves.
+                    var legal = service.CurrentState!.GetLegalPlays();
+                    var first = Task.Run(() => service.PlayHumanCard(legal[0]));
+                    var second = Task.Run(() => service.PlayHumanCard(legal[legal.Count - 1]));
+                    await Task.WhenAll(first, second);
                     break;
                 default:
-                    // Round scored. (No Hawsey exchange: the AI never bids Hawsey and
-                    // South always passes.)
+                    // A scored round, or South stuck as dealer and asked for trump,
+                    // which some games never reach. Each call does nothing in the
+                    // other case, so no line here depends on the deal or the schedule.
+                    // (No Hawsey exchange: the AI never bids Hawsey and South always
+                    // passes.)
+                    Assert.True(waitingFor is WaitingFor.NextRound or WaitingFor.HumanTrump, $"Unexpected wait: {waitingFor}.");
+                    service.SelectTrump(Suit.Hearts);
                     service.StartNextRound();
                     break;
             }

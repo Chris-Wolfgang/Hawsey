@@ -250,6 +250,7 @@ public sealed class IndexTests : BunitContext
 
         Assert.Contains("stuck", page.Find(".modal-sub").TextContent, StringComparison.Ordinal);
         Assert.Equal("Bid 6", Assert.Single(page.FindAll(".bid-buttons button")).TextContent);
+        Assert.True(HasButton(page, "Hawsey (24)"));
         Assert.False(HasButton(page, "Pass"));
 
         PlayUntil(page, "Next round");
