@@ -1,7 +1,10 @@
 name: Release Apps
-# Builds the Hawsey apps for a release. release.yaml calls this workflow on a tag push and
+# Builds the Hawsey apps for a release and publishes nothing itself. release.yaml calls
+# this workflow on a tag push, before the NuGet push, so a failed app build stops the
+# release while nothing is public yet. After the push release.yaml deploys the web app and
 # attaches the APK and the zip to the draft Release before it publishes it:
-#   - web:     the Blazor WebAssembly app, deployed to gh-pages under /play/
+#   - web:     the Blazor WebAssembly app, uploaded as the `hawsey-web` artifact;
+#              release.yaml's deploy-web job pushes it to gh-pages under /play/
 #              (https://chris-wolfgang.github.io/Hawsey/play/)
 #   - android: a signed APK, attached to the Release as Hawsey-android.apk, so
 #              https://github.com/Chris-Wolfgang/Hawsey/releases/latest/download/Hawsey-android.apk
@@ -14,11 +17,12 @@ name: Release Apps
 # 10203, so every later release installs over the previous one.
 #
 # Dry run: pull requests that change this file, and workflow_dispatch, build all
-# three exactly as a release would and upload them as workflow artifacts, but
-# deploy nothing and touch no Release. The Android APK is then signed with the debug key
+# three exactly as a release would and upload them as workflow artifacts. Nothing is
+# deployed and no Release is touched. The Android APK is then signed with the debug key
 # unless the signing secrets are available.
 #
-# Android signing secrets (repository secrets, required for a release):
+# Android signing secrets (repository secrets, required for a release once the MAUI app is
+# in the tree; release.yaml's validate-release job checks them before anything is built):
 #   ANDROID_KEYSTORE_BASE64    the .keystore file, base64-encoded
 #   ANDROID_KEYSTORE_PASSWORD  the keystore password
 #   ANDROID_KEY_ALIAS          the key's alias
