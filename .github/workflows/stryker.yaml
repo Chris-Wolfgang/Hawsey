@@ -320,12 +320,17 @@ jobs:
       && needs.stryker.outputs.runs != ''
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    # Pushes to gh-pages: share the `gh-pages` group with benchmarks.yaml so the two
-    # never race into a non-fast-forward push. A running publish is never cancelled,
-    # but a group keeps only ONE pending job: if this job is waiting behind a benchmark
-    # run and another benchmark run starts, this job is cancelled - re-run it then.
+    # One publish at a time, in a group that is this job's own, so the chart gets its data
+    # points in run order and no other workflow's job can cancel a waiting publish (a group
+    # keeps one running and ONE pending job; a third that enters it cancels the pending
+    # one). A running publish is never cancelled.
+    # The group does not protect the push: benchmarks.yaml, docfx.yaml and release.yaml's
+    # deploy-web job push to gh-pages too, with no shared lock. The chart action below
+    # recovers from a rejected push itself - it drops its commit, pulls gh-pages again,
+    # adds the data point again and pushes, up to 10 more times - and the other writers
+    # own other folders. benchmarks.yaml's concurrency note lists every writer.
     concurrency:
-      group: gh-pages
+      group: stryker-publish
       cancel-in-progress: false
     permissions:
       contents: write   # publish the score-history chart to gh-pages
@@ -347,6 +352,7 @@ jobs:
       - name: Publish mutation-score history to gh-pages
         # Trend chart under gh-pages /dev/stryker (same action and pin as the BDN
         # benchmark charts). One data point per scheduled/manual run.
+        # auto-push: the action retries a rejected push itself (see `concurrency` above).
         uses: benchmark-action/github-action-benchmark@4322e5726e6334590d251fc4f92bec0efafc45dc  # v1.22.2
         with:
           name: Mutation score

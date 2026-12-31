@@ -707,7 +707,8 @@ jobs:
                 Write-Error "❌ git commit failed with exit code $LASTEXITCODE — aborting deploy."
                 throw "git commit failed"
               }
-              # The web app, benchmarks and Stryker push to gh-pages too. They write other
+              # The web app, benchmarks and Stryker push to gh-pages too, and no two writers
+              # share a lock (benchmarks.yaml's concurrency note lists them). They write other
               # folders, so after a rejected push this commit rebases cleanly onto theirs.
               foreach ($attempt in 1..5) {
                 git -C $WORK_DIR push origin HEAD:gh-pages
