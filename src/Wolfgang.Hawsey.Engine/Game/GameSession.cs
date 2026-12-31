@@ -26,6 +26,15 @@ namespace Wolfgang.Hawsey.Engine.Game;
 /// is ignored and reported as <c>false</c>. <c>_generation</c> increments on
 /// every new game, so an AI loop that wakes up after New Game stops instead of
 /// playing into the new game. Events are raised outside the lock.
+/// <para>
+/// <see cref="TrickCompleted"/>, <see cref="RoundCompleted"/> and <see cref="GameOver"/>
+/// describe the game that was current when the card was played. Each is dropped when a
+/// New Game has started since, so a new game is not told about the old one's tricks,
+/// round or winner. That check is made just before the event is raised, outside the
+/// lock: a New Game on another thread can still start between the check and the
+/// handler, so a handler that acts on the announcement should compare it with
+/// <see cref="CurrentState"/> first.
+/// </para>
 /// </remarks>
 public sealed class GameSession
 {
@@ -99,21 +108,24 @@ public sealed class GameSession
 
 
     /// <summary>
-    /// Raised when a trick is complete, with the player who won it.
+    /// Raised when a trick is complete, with the player who won it. Not raised when a
+    /// New Game has started since the card that completed the trick was played.
     /// </summary>
     public event EventHandler<TrickCompletedEventArgs>? TrickCompleted;
 
 
 
     /// <summary>
-    /// Raised when a round has been scored and the game goes on.
+    /// Raised when a round has been scored and the game goes on. Not raised when a
+    /// New Game has started since the round's last card was played.
     /// </summary>
     public event EventHandler? RoundCompleted;
 
 
 
     /// <summary>
-    /// Raised when a team reaches the points needed to win.
+    /// Raised when a team reaches the points needed to win. Not raised when a
+    /// New Game has started since the game's last card was played.
     /// </summary>
     public event EventHandler<GameOverEventArgs>? GameOver;
 
@@ -558,13 +570,15 @@ public sealed class GameSession
     /// Plays the human's card. Returns false, and changes nothing, when it is
     /// not the human's turn or the card is not a legal play. When the card
     /// completes a trick, a round or the game, the matching events are raised,
-    /// exactly as for an AI play.
+    /// exactly as for an AI play: each one only while the game the card was played in
+    /// is still the current one.
     /// </summary>
     /// <param name="card">The card the human plays from their hand.</param>
     /// <returns><see langword="true"/> when the card was played.</returns>
     public bool PlayHumanCard(Card card)
     {
         PlayOutcome outcome;
+        int generation;
 
         lock (_sync)
         {
@@ -576,21 +590,24 @@ public sealed class GameSession
 
             Volatile.Write(ref _state, state);
             outcome = OutcomeOf(state);
+            generation = _generation;
         }
 
         StateChanged?.Invoke(this, EventArgs.Empty);
 
-        if (outcome.TrickCompleted != null)
+        // A handler of any of these events may start a New Game, so each announcement
+        // checks again that it still belongs to the current game.
+        if (outcome.TrickCompleted != null && IsCurrentGame(generation))
         {
             TrickCompleted?.Invoke(this, outcome.TrickCompleted);
         }
 
-        if (outcome.RoundCompleted)
+        if (outcome.RoundCompleted && IsCurrentGame(generation))
         {
             RoundCompleted?.Invoke(this, EventArgs.Empty);
         }
 
-        if (outcome.GameOver != null)
+        if (outcome.GameOver != null && IsCurrentGame(generation))
         {
             GameOver?.Invoke(this, outcome.GameOver);
         }
@@ -613,21 +630,14 @@ public sealed class GameSession
 
         while (true)
         {
-            PlayerPosition player;
-
-            lock (_sync)
+            if (NextToPlay(generation) is not { } player)
             {
-                if (generation != _generation || _state is not { Phase: GamePhase.TrickPlay, NextToAct: { } next })
-                {
-                    return false;
-                }
+                return false;
+            }
 
-                if (next == HumanPosition)
-                {
-                    return true;
-                }
-
-                player = next;
+            if (player == HumanPosition)
+            {
+                return true;
             }
 
             // Stryker disable once Boolean : equivalent, the engine and its tests run without a synchronization context, so ConfigureAwait(true) resumes the same way
@@ -644,13 +654,20 @@ public sealed class GameSession
 
             if (outcome.TrickCompleted != null)
             {
+                // New Game since the card was played (from a StateChanged handler, or on
+                // another thread): the old game's trick must not be announced into it.
+                if (!IsCurrentGame(generation))
+                {
+                    return false;
+                }
+
                 TrickCompleted?.Invoke(this, outcome.TrickCompleted);
                 // Stryker disable once Boolean,Statement : equivalent outside timing, ConfigureAwait as above, and the tests run unpaced so only a clock could see the 800 ms gap go
                 await PauseAsync(800).ConfigureAwait(false);
 
                 // New Game during the pause: the finished game's round or game end
                 // must not be announced into the new game.
-                if (generation != CurrentGeneration())
+                if (!IsCurrentGame(generation))
                 {
                     return false;
                 }
@@ -691,6 +708,23 @@ public sealed class GameSession
         }
 
         StateChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+
+
+    /// <summary>
+    /// The seat that plays the next card in game <paramref name="generation"/>, or
+    /// <see langword="null"/> when that game is not in trick play or is no longer the
+    /// current game.
+    /// </summary>
+    private PlayerPosition? NextToPlay(int generation)
+    {
+        lock (_sync)
+        {
+            return generation == _generation && _state is { Phase: GamePhase.TrickPlay, NextToAct: { } next }
+                ? next
+                : null;
+        }
     }
 
 
@@ -789,6 +823,14 @@ public sealed class GameSession
             return _generation;
         }
     }
+
+
+
+    /// <summary>
+    /// Whether game <paramref name="generation"/> is still the one being played: no
+    /// New Game has started since that generation was read.
+    /// </summary>
+    private bool IsCurrentGame(int generation) => generation == CurrentGeneration();
 
 
 
