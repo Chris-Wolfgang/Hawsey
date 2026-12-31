@@ -439,10 +439,15 @@ jobs:
       actions: read            # upload-sarif reads the workflow run to associate the analysis
 
     steps:
-      - name: Checkout base branch
+      - name: Checkout the analysed commit
+        # The default ref: the PR's merge commit (or the pushed commit), which is what
+        # InspectCode analysed. upload-sarif records the analysis against the checked-out
+        # HEAD whatever its `sha` input says (observed on #1371), so a base-branch checkout
+        # here filed every PR's findings at the base branch's tip, a commit without the
+        # PR's code. Nothing from the checkout is executed; it only gives the action the
+        # commit and the sources for fingerprints.
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
-          ref: ${{ github.event.pull_request.base.ref || github.ref }}
           persist-credentials: false
 
       - name: Download the SARIF
@@ -459,14 +464,6 @@ jobs:
         uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c  # v4.39.7
         with:
           sarif_file: inspect.sarif
-          # Without these the action takes the commit from `git rev-parse HEAD`, which here is
-          # the BASE branch's tip (the checkout above), and files the analysis under
-          # refs/pull/N/head at a commit that does not contain the PR's code. Name the PR's
-          # head commit instead (or the pushed commit). Code Scanning rejects the merge ref
-          # from this job ("ref is a pull request merge but commit_oid is not a merge
-          # commit"), so the analysis goes on the head ref, as it did before, at the right SHA.
-          ref: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/head', github.event.pull_request.number) || github.ref }}
-          sha: ${{ github.event.pull_request.head.sha || github.sha }}
 
   # ============================================================================
   # STAGE 1: Linux - .NET Core/5+ Tests with Coverage Gate
