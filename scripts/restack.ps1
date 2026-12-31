@@ -74,9 +74,12 @@ function Invoke-Git
 
 function Get-Sha
 {
+    # Returns '' when the ref does not name a commit, so the caller can say what is missing.
     param([string]$Ref)
 
-    return Invoke-Git @('rev-parse', '--verify', '--quiet', "$Ref^{commit}")
+    $sha = Invoke-Git @('rev-parse', '--verify', '--quiet', "$Ref^{commit}") -AllowFailure
+    if ($LASTEXITCODE -ne 0) { return '' }
+    return $sha
 }
 
 
@@ -203,7 +206,9 @@ $oldTip = @{}
 foreach ($b in $Stack) { $oldTip[$b] = Get-Sha "$Remote/$b" }
 
 if (-not $MergedTip) { $MergedTip = Find-MergedTip "$Remote/$($Stack[0])" }
-$MergedTip = Get-Sha $MergedTip
+$mergedTipSha = Get-Sha $MergedTip
+if (-not $mergedTipSha) { throw "MergedTip '$MergedTip' is not a commit in this clone" }
+$MergedTip = $mergedTipSha
 if (-not (Test-Ancestor $MergedTip "$Remote/$($Stack[0])")) { throw "MergedTip $MergedTip is not in $($Stack[0])'s history" }
 
 Write-Host ''
