@@ -8,7 +8,9 @@
 # "Protected" is every file that shapes what CI checks: the workflows, analyzer config,
 # build props, the SDK pin (global.json), coverage config, the mutation-score floor
 # (stryker-config.json), the gitleaks config, the CI tool manifest, the license-audit
-# policy and the CI scripts pr.yaml and license-audit.yaml run.
+# policy, the CI scripts pr.yaml and license-audit.yaml run, and the files the tools pick
+# up by name alone (MSBuild response files, .gitleaksignore, .semgrepignore, the actionlint
+# config).
 # Because pr.yaml runs on the PR's own copies of those files, a mixed PR would otherwise
 # be able to weaken a gate and pass it in the same change.
 #
@@ -116,6 +118,14 @@ jobs:
               # (src/Directory.Build.props and friends) shapes the build exactly as the root one
               # does. Matching only the root names let a mixed PR change one of those unnoticed.
               */directory.build.props|*/directory.build.targets) protected+=("$file") ;;
+              # Files the tools pick up by NAME with no reference from any other file. MSBuild
+              # reads Directory.Build.rsp (found by walking up from the project) and an
+              # MSBuild.rsp beside the project as extra command-line switches, and a
+              # -p:TreatWarningsAsErrors=false there overrides Directory.Build.props for every
+              # build. gitleaks drops the findings listed in .gitleaksignore, Semgrep skips the
+              # paths in .semgrepignore, and actionlint reads .github/actionlint.yaml.
+              directory.build.rsp|*/directory.build.rsp|msbuild.rsp|*/msbuild.rsp) protected+=("$file") ;;
+              .gitleaksignore|.semgrepignore|.github/actionlint.yaml|.github/actionlint.yml) protected+=("$file") ;;
               *)
                 # -i: Windows (and ReSharper on it) resolve names case-insensitively, so
                 # foo.dotsettings is as live as foo.DotSettings. The license-audit policy
