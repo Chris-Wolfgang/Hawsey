@@ -365,7 +365,9 @@ jobs:
         # Writes the survivor worklist to the run summary and keeps ONE rolling
         # `kind:mutation-survives` issue up to date (deliberately not one issue per
         # survivor - there are dozens). No survivors: closes the issue instead, or leaves
-        # it closed. Best-effort: never fails the run.
+        # it closed. A NoCoverage mutant (no test reaches it) counts as a survivor: Stryker's
+        # score counts it as undetected exactly like a Survived one. Best-effort: never
+        # fails the run.
         # always(): a chart that failed to publish must not stop survivor tracking.
         if: always()
         env:
@@ -389,8 +391,8 @@ jobs:
           # would otherwise read as a report without survivors.
           if ! survivors=$(for report in "${reports[@]}"; do
             jq -nr 'input | .files | to_entries[] | .key as $f | .value.mutants[]?
-                   | select(.status=="Survived")
-                   | "- `\($f):\(.location.start.line)` - \(.mutatorName)"' "$report" || exit 1
+                   | select(.status=="Survived" or .status=="NoCoverage")
+                   | "- `\($f):\(.location.start.line)` - \(.mutatorName) - \(.status)"' "$report" || exit 1
           done | sort -u); then
             echo "::warning::Could not read a mutation report; leaving the survivor issue as it is."
             exit 0
@@ -402,7 +404,7 @@ jobs:
           score="$STRYKER_SCORE"
 
           {
-            echo "## Surviving mutants: ${count}"
+            echo "## Surviving mutants (Survived or NoCoverage): ${count}"
             echo ""
             echo "Lowest mutation score this run: **${score} %** (break floor: ${floors:-none}). Kill these to raise it:"
             echo ""
@@ -420,7 +422,7 @@ jobs:
               echo "::notice::No survivors, but this was not a complete passing run of $DEFAULT_BRANCH; leaving the survivor issue as it is."
             elif [ -n "$existing" ]; then
               gh issue close "$existing" --repo "$GITHUB_REPOSITORY" --reason completed \
-                --comment "No mutant survived in [run $GITHUB_RUN_ID]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) (lowest mutation score $score %). The Stryker workflow opens a new issue if one survives again." || true
+                --comment "No mutant survived or was left uncovered in [run $GITHUB_RUN_ID]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) (lowest mutation score $score %). The Stryker workflow opens a new issue if one survives again." || true
             fi
             exit 0
           fi
@@ -428,7 +430,7 @@ jobs:
           gh label create "kind:mutation-survives" --repo "$GITHUB_REPOSITORY" \
             --color BFD4F2 --description "A mutant survived - a test gap to close" 2>/dev/null || true
           title="Mutation survivors (${count}) - kill these to raise the score"
-          body=$(printf '_Auto-updated by the Stryker workflow (run %s). Lowest mutation score **%s %%** (break floor: %s)._\n\n%s\n' \
+          body=$(printf '_Auto-updated by the Stryker workflow (run %s). Lowest mutation score **%s %%** (break floor: %s). Survived: tests ran the mutant and still passed. NoCoverage: no test reaches it._\n\n%s\n' \
                    "$GITHUB_RUN_ID" "$score" "${floors:-none}" "$survivors")
           if [ -n "$existing" ]; then
             gh issue edit "$existing" --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body" || true
