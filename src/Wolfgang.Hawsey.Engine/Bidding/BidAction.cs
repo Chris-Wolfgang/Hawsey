@@ -16,12 +16,33 @@ public abstract class BidAction
     /// <summary>
     /// A pass — the player does not bid.
     /// </summary>
-    public sealed class PassBid : BidAction
+    public sealed class PassBid : BidAction, IEquatable<PassBid>
     {
         /// <summary>
-        /// Gets the singleton instance.
+        /// Gets a shared instance. A pass carries no data, so every instance is equal to
+        /// this one and any of them can be used in its place.
         /// </summary>
         public static PassBid Instance { get; } = new PassBid();
+
+
+
+        /// <summary>
+        /// Determines whether <paramref name="other"/> is also a <see cref="BidAction.PassBid"/>.
+        /// </summary>
+        /// <param name="other">The bid to compare with.</param>
+        /// <returns><see langword="true"/> when <paramref name="other"/> is not <see langword="null"/>.</returns>
+        public bool Equals(PassBid? other) => other is not null;
+
+
+
+        /// <inheritdoc/>
+        public override bool Equals(object? obj) => obj is PassBid;
+
+
+
+        /// <inheritdoc/>
+        // Below zero, so it is never the hash code of a legal NumberBid (its amount).
+        public override int GetHashCode() => -1;
     }
 
 
@@ -72,11 +93,32 @@ public abstract class BidAction
     /// <summary>
     /// A Hawsey bid — the player will attempt to take all 12 tricks alone.
     /// </summary>
-    public sealed class HawseyBid : BidAction
+    public sealed class HawseyBid : BidAction, IEquatable<HawseyBid>
     {
         /// <summary>
-        /// Gets the singleton instance.
+        /// Gets a shared instance. A Hawsey bid carries no data, so every instance is equal to
+        /// this one and any of them can be used in its place.
         /// </summary>
         public static HawseyBid Instance { get; } = new HawseyBid();
+
+
+
+        /// <summary>
+        /// Determines whether <paramref name="other"/> is also a <see cref="BidAction.HawseyBid"/>.
+        /// </summary>
+        /// <param name="other">The bid to compare with.</param>
+        /// <returns><see langword="true"/> when <paramref name="other"/> is not <see langword="null"/>.</returns>
+        public bool Equals(HawseyBid? other) => other is not null;
+
+
+
+        /// <inheritdoc/>
+        public override bool Equals(object? obj) => obj is HawseyBid;
+
+
+
+        /// <inheritdoc/>
+        // Below zero, so it is never the hash code of a legal NumberBid (its amount).
+        public override int GetHashCode() => -2;
     }
 }

@@ -1,1 +1,7 @@
 #nullable enable
+override Wolfgang.Hawsey.Engine.Bidding.BidAction.HawseyBid.Equals(object? obj) -> bool
+override Wolfgang.Hawsey.Engine.Bidding.BidAction.HawseyBid.GetHashCode() -> int
+override Wolfgang.Hawsey.Engine.Bidding.BidAction.PassBid.Equals(object? obj) -> bool
+override Wolfgang.Hawsey.Engine.Bidding.BidAction.PassBid.GetHashCode() -> int
+Wolfgang.Hawsey.Engine.Bidding.BidAction.HawseyBid.Equals(Wolfgang.Hawsey.Engine.Bidding.BidAction.HawseyBid? other) -> bool
+Wolfgang.Hawsey.Engine.Bidding.BidAction.PassBid.Equals(Wolfgang.Hawsey.Engine.Bidding.BidAction.PassBid? other) -> bool
