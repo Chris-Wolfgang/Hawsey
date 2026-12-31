@@ -12,8 +12,10 @@ The release workflow runs when you **push a version tag** (`vX.Y.Z`). It creates
 - ✅ Verifies the documentation builds
 - ✅ Attests build provenance and publishes to NuGet.org through Trusted Publishing
 - ✅ Deploys the documentation
-- ✅ Builds the web app (deployed to `/play/`), the Android APK and the Windows zip through `release-apps.yaml`
-- ✅ Attaches the packages, SBOMs, reproducible-build manifests, coverage report and apps to a **draft** GitHub Release, then publishes it
+- ✅ Builds the web app (deployed to `/play/`) through `release-apps.yaml`
+- ✅ Attaches the packages, SBOMs, reproducible-build manifests and coverage report to a **draft** GitHub Release, then publishes it
+
+The Android APK and the Windows zip are not built yet. The .NET MAUI app is on the `dev/maui` branch, and while `main` has no MAUI project `release-apps.yaml` skips both builds with a notice and the release has neither file. Once the app is on `main`, the same workflow builds them and the release must have both attached.
 
 ## Required Configuration
 
@@ -35,7 +37,7 @@ A published release and its assets can then no longer be changed. The workflow s
 
 ### Android Signing
 
-`release-apps.yaml` signs the APK with the `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD` repository secrets. Without them the app build fails and the release stays a draft.
+`release-apps.yaml` signs the APK with the `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD` repository secrets. They are needed only once the MAUI app is on `main`: until then the Android build is skipped and no secret is read. After that, a release without them fails the app build and stays a draft.
 
 ### Branch Protection
 
@@ -83,10 +85,12 @@ Trigger: a pushed v* tag
   │    • Calls docfx.yaml to build and deploy the docs to GitHub Pages
   │
   ├─ apps                                 needs: validate-release
-  │    • Calls release-apps.yaml: web app to /play/, Android APK, Windows zip
+  │    • Calls release-apps.yaml: web app to /play/
+  │    • Android APK and Windows zip: skipped until the MAUI app is on main
   │
   └─ update-release-artifacts             needs: validate-release, pack-and-validate, publish-nuget, apps
-       • Attach packages, SBOMs, manifests, the coverage report and the apps to a draft release
+       • Attach packages, SBOMs, manifests and the coverage report to a draft release
+       • Attach the APK and the Windows zip when the apps job built them
        • Publish the release
 ```
 
@@ -116,7 +120,7 @@ Do **not** click **"Publish release"**. The workflow refuses a release that is a
 **After the workflow completes:**
 - [ ] The package appears on NuGet.org
 - [ ] The docs are live under `versions/<tag>/` and `versions/latest/`
-- [ ] The release is published and has the packages, `*.bom.json`, `*.reproducible-build-manifest.json`, `SHA256SUMS.txt`, the provenance bundle, `release-coverage.zip`, `Hawsey-android.apk` and the Windows zip attached
+- [ ] The release is published and has the packages, `*.bom.json`, `*.reproducible-build-manifest.json`, `SHA256SUMS.txt`, the provenance bundle and `release-coverage.zip` attached (plus `Hawsey-android.apk` and `Hawsey-<version>-windows-x64.zip` once the MAUI app is on `main`)
 - [ ] `gh release view vX.Y.Z --json isImmutable` shows `true` (once immutable releases are enabled)
 
 ## Troubleshooting
