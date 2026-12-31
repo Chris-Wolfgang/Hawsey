@@ -459,6 +459,12 @@ jobs:
         uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c  # v4.39.7
         with:
           sarif_file: inspect.sarif
+          # Without these the action takes the commit from `git rev-parse HEAD`, which here is
+          # the BASE branch's tip (the checkout above), and files the analysis under
+          # refs/pull/N/head at a commit that does not contain the PR's code. Name the commit
+          # the analysis ran on: the PR's merge commit, or the pushed commit.
+          ref: ${{ github.ref }}
+          sha: ${{ github.sha }}
 
   # ============================================================================
   # STAGE 1: Linux - .NET Core/5+ Tests with Coverage Gate
