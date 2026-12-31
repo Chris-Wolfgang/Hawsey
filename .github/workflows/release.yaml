@@ -48,6 +48,11 @@ jobs:
     name: Validate Release Build
     runs-on: windows-latest
     if: github.repository != 'Chris-Wolfgang/repo-template'
+    outputs:
+      # What this release may replace; see the `channel` step.
+      prerelease: ${{ steps.channel.outputs.prerelease }}
+      latest: ${{ steps.channel.outputs.latest }}
+      web-path: ${{ steps.channel.outputs.web-path }}
     steps:
       # A `release` event only reaches this workflow for a release that was NOT saved
       # as a draft (GitHub skips `created` for drafts), i.e. "Publish release" was
@@ -137,6 +142,71 @@ jobs:
             exit 1
           fi
           echo "Tag ${TAG_NAME} is a valid release tag."
+
+      # What this release may replace on the docs site and the Releases page. Decided once,
+      # here, before anything is built, and read by trigger-docs, apps, deploy-web and
+      # update-release-artifacts:
+      #   - a prerelease (a `-` in the tag): its own versions/<tag>/ docs and the web app
+      #     under /play-preview/. Never versions/latest, the docs root, the coverage badge,
+      #     /play/ or GitHub's Latest label.
+      #   - the highest stable tag: everything (latest=true, /play/).
+      #   - an older stable tag, such as a servicing patch pushed after a newer release, or
+      #     a re-run of an old release: its own versions/<tag>/ docs only.
+      # "Highest" is taken from the repository's stable vX.Y.Z tags, this one included. If
+      # the tags cannot be listed, or the list lacks this tag, the job fails: guessing
+      # "latest" would hand the site to the wrong version.
+      # A tag pushed while this run is in progress is not seen; do not push an older and a
+      # newer stable tag at the same time.
+      - name: Decide what this release replaces
+        id: channel
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if [[ "$TAG_NAME" == *-* ]]; then
+            echo "::notice::${TAG_NAME} is a prerelease: it gets versions/${TAG_NAME}/ and /play-preview/. versions/latest, the docs root, the coverage badge, /play/ and the Latest label are left alone."
+            { echo "prerelease=true"; echo "latest=false"; echo "web-path=play-preview"; } >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if ! refs=$(gh api --paginate "repos/$GH_REPO/git/matching-refs/tags/v" --jq '.[].ref'); then
+            echo "::error::Could not list the repository's tags, so whether ${TAG_NAME} is the highest stable version is unknown - refusing to continue. Nothing was built or published; re-run the job once the GitHub API answers."
+            exit 1
+          fi
+
+          # Compared in bash itself, number by number: no dependence on which `sort` a
+          # Windows runner's bash finds. Up to nine digits a part, so the arithmetic cannot
+          # overflow; a tag outside that is not a release tag of this repository.
+          stable_re='^refs/tags/(v(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8}))$'
+          seen_self=false
+          highest=''
+          h1=0; h2=0; h3=0
+          while IFS= read -r ref; do
+            ref=${ref%$'\r'}
+            if ! [[ "$ref" =~ $stable_re ]]; then continue; fi
+            tag=${BASH_REMATCH[1]}; a=${BASH_REMATCH[2]}; b=${BASH_REMATCH[3]}; c=${BASH_REMATCH[4]}
+            if [ "$tag" = "$TAG_NAME" ]; then seen_self=true; fi
+            if [ -z "$highest" ] || (( a > h1 || (a == h1 && (b > h2 || (b == h2 && c > h3))) )); then
+              highest=$tag; h1=$a; h2=$b; h3=$c
+            fi
+          done <<< "$refs"
+
+          if [ "$seen_self" != "true" ]; then
+            echo "::error::The tag list from the GitHub API does not contain ${TAG_NAME} itself, so it cannot be compared with the other stable tags - refusing to continue. Nothing was built or published."
+            exit 1
+          fi
+
+          echo "prerelease=false" >> "$GITHUB_OUTPUT"
+          if [ "$highest" = "$TAG_NAME" ]; then
+            echo "${TAG_NAME} is the highest stable tag: it becomes 'latest' and its web app goes to /play/."
+            { echo "latest=true"; echo "web-path=play"; } >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::${TAG_NAME} is older than the highest stable tag ${highest}: it gets versions/${TAG_NAME}/ only. versions/latest, the docs root, the coverage badge, /play/ and the Latest label stay with ${highest}."
+            { echo "latest=false"; echo "web-path="; } >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -1191,9 +1261,14 @@ jobs:
   # Runs only after the NuGet push succeeded, so a release that fails before or at the
   # push leaves the docs site as it was (verify-docs-build already proved the docs build).
   # The explicit result check, not the implicit success(): see publish-nuget.
+  #
+  # deploy_as_latest: only the highest stable tag replaces versions/latest/, the docs root
+  # and the coverage badge in them. Any other tag deploys versions/<tag>/ and refreshes the
+  # version list. An empty output (it never is when validate-release succeeded) reads as
+  # false, the safe side.
   trigger-docs:
     name: Build & Deploy Documentation
-    needs: publish-nuget
+    needs: [validate-release, publish-nuget]
     if: ${{ !cancelled() && needs.publish-nuget.result == 'success' }}
     permissions:
       contents: write  # Required by docfx.yaml to push to gh-pages branch
@@ -1203,6 +1278,7 @@ jobs:
     uses: ./.github/workflows/docfx.yaml  # zizmor: ignore[self-repository]
     with:
       version: ${{ github.ref_name }}
+      deploy_as_latest: ${{ needs.validate-release.outputs.latest == 'true' }}
 
   # The web app, the Android APK and the Windows zip. Called from here rather than started by
   # `release: published`: GitHub starts no workflow for a release that this run publishes with
@@ -1218,14 +1294,20 @@ jobs:
     uses: ./.github/workflows/release-apps.yaml  # zizmor: ignore[self-repository]
     with:
       tag: ${{ github.ref_name }}
+      # The folder the web app is built for: play-preview for a prerelease, play otherwise.
+      # Empty for an older stable tag, which release-apps.yaml builds for play; that build is
+      # a check only, because deploy-web skips it.
+      web_path: ${{ needs.validate-release.outputs.web-path }}
     secrets:
       ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
       ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
       ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
       ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
 
-  # Push the web app that the apps job built (the `hawsey-web` artifact) to gh-pages
-  # /play/. A job of its own because the build must finish BEFORE the NuGet push and the
+  # Push the web app that the apps job built (the `hawsey-web` artifact) to gh-pages:
+  # /play/ for the highest stable tag, /play-preview/ for a prerelease, and nowhere for an
+  # older stable tag (web-path is empty), whose build must not replace a newer one.
+  # A job of its own because the build must finish BEFORE the NuGet push and the
   # site must change only AFTER it, and one reusable-workflow call cannot do both.
   #
   # Deliberately in no concurrency group. A group keeps one running and ONE pending job: a
@@ -1234,12 +1316,18 @@ jobs:
   # and retries its push instead, as docfx.yaml does; the other gh-pages writers touch
   # other folders, so the rebase is clean.
   deploy-web:
-    name: Deploy the Web App to gh-pages /play/
-    needs: [apps, publish-nuget]
-    if: ${{ !cancelled() && needs.publish-nuget.result == 'success' && needs.apps.result == 'success' }}
+    name: Deploy the Web App to gh-pages
+    needs: [validate-release, apps, publish-nuget]
+    if: >-
+      ${{
+        !cancelled()
+        && needs.publish-nuget.result == 'success'
+        && needs.apps.result == 'success'
+        && needs.validate-release.outputs.web-path != ''
+      }}
     runs-on: ubuntu-latest
     permissions:
-      contents: write  # push play/ to the gh-pages branch
+      contents: write  # push play/ or play-preview/ to the gh-pages branch
     steps:
       - name: Download the web app
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
@@ -1247,17 +1335,24 @@ jobs:
           name: hawsey-web
           path: ./web-site
 
-      - name: Deploy to gh-pages /play/
+      - name: Deploy to gh-pages
         env:
           GITHUB_TOKEN: ${{ github.token }}
           TAG_NAME: ${{ github.ref_name }}
+          WEB_PATH: ${{ needs.validate-release.outputs.web-path }}
         run: |
           set -euo pipefail
-          # The site is served from https://chris-wolfgang.github.io/Hawsey/play/, and
+          # The folder is removed and replaced below, so it must be one of the two this
+          # workflow owns and nothing else.
+          case "$WEB_PATH" in
+            play|play-preview) ;;
+            *) echo "::error::'$WEB_PATH' is not a folder the web app is deployed to (play or play-preview)."; exit 1 ;;
+          esac
+          # The site is served from https://chris-wolfgang.github.io/Hawsey/<folder>/, and
           # release-apps.yaml built it for that path. Anything else would deploy an app
           # that cannot load its own files.
-          if ! grep -q '<base href="/Hawsey/play/" />' ./web-site/index.html; then
-            echo "::error::./web-site/index.html is missing or was not built for /Hawsey/play/."
+          if ! grep -qF "<base href=\"/Hawsey/$WEB_PATH/\" />" ./web-site/index.html; then
+            echo "::error::./web-site/index.html is missing or was not built for /Hawsey/$WEB_PATH/."
             exit 1
           fi
 
@@ -1270,9 +1365,9 @@ jobs:
           git config --global user.name "github-actions[bot]"
 
           git clone --depth 1 --branch gh-pages "https://github.com/$GITHUB_REPOSITORY.git" ./gh-pages
-          # Replace play/ as a whole, so nothing from an older release lingers.
-          rm -rf ./gh-pages/play
-          cp -R ./web-site ./gh-pages/play
+          # Replace the folder as a whole, so nothing from an older release lingers.
+          rm -rf "./gh-pages/$WEB_PATH"
+          cp -R ./web-site "./gh-pages/$WEB_PATH"
           # GitHub Pages runs Jekyll unless the root has .nojekyll, and Jekyll drops
           # folders starting with "_" - including Blazor's _framework/.
           touch ./gh-pages/.nojekyll
@@ -1283,7 +1378,7 @@ jobs:
             echo "gh-pages already has this build."
             exit 0
           fi
-          git commit -m "Deploy the web app ($TAG_NAME) to /play/"
+          git commit -m "Deploy the web app ($TAG_NAME) to /$WEB_PATH/"
           # Another workflow may have pushed since the clone; it writes other folders, so
           # this commit rebases cleanly onto its commits.
           for attempt in 1 2 3 4 5; do
@@ -1296,7 +1391,7 @@ jobs:
             sleep $((attempt * 5))
             git pull --rebase origin gh-pages
           done
-          echo "Deployed: https://chris-wolfgang.github.io/Hawsey/play/"
+          echo "Deployed: https://chris-wolfgang.github.io/Hawsey/$WEB_PATH/"
 
   # Attach the NuGet packages, build manifests, coverage report and apps to the GitHub
   # Release, then publish it. The release is always a DRAFT while assets are attached -
@@ -1423,11 +1518,14 @@ jobs:
           TAG_NAME: ${{ github.ref_name }}
           RELEASE_ID: ${{ steps.draft.outputs.release-id }}
           PRERELEASE: ${{ steps.draft.outputs.prerelease }}
+          LATEST: ${{ needs.validate-release.outputs.latest }}
         run: |
           set -euo pipefail
-          # Drafts and prereleases cannot be "latest", so only ask for it on a stable release.
-          make_latest=true
-          if [ "$PRERELEASE" = "true" ]; then make_latest=false; fi
+          # Drafts and prereleases cannot be "latest", and an older stable tag (a servicing
+          # patch pushed after a newer release) must not take the label from the newer one.
+          # So ask for it only for the highest stable tag, as validate-release decided.
+          make_latest=false
+          if [ "$PRERELEASE" != "true" ] && [ "$LATEST" = "true" ]; then make_latest=true; fi
           gh api "repos/$GH_REPO/releases/$RELEASE_ID" -X PATCH -F draft=false -f make_latest="$make_latest" --jq '.html_url'
 
           if [ "$(gh release view "$TAG_NAME" --json isImmutable --jq '.isImmutable')" = "true" ]; then
