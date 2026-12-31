@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.JSInterop;
 using Wolfgang.Hawsey.Engine.Game;
 using Wolfgang.Hawsey.UI.Shared.Settings;
 
@@ -48,7 +47,7 @@ public sealed class HawseyHostTests
 
         // The store's only dependency. The WebAssembly host builder registers the real
         // one; bunit's stands in for it here.
-        services.AddSingleton<IJSRuntime>(new BunitJSInterop().JSRuntime);
+        services.AddSingleton(new BunitJSInterop().JSRuntime);
         HawseyHost.Configure(new RootComponentMappingCollection(), services);
 
         // Resolved the way the page gets it: from a scope, with scope validation on.

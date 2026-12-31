@@ -518,8 +518,10 @@ public class GameSessionConcurrencyTests
                     // played, or two when the first tap wins the trick and the
                     // second then leads the next: both are legal moves.
                     var legal = service.CurrentState!.GetLegalPlays();
-                    var first = Task.Run(() => service.PlayHumanCard(legal[0]));
-                    var second = Task.Run(() => service.PlayHumanCard(legal[legal.Count - 1]));
+                    var lowest = legal[0];
+                    var highest = legal[legal.Count - 1];
+                    var first = Task.Run(() => service.PlayHumanCard(lowest));
+                    var second = Task.Run(() => service.PlayHumanCard(highest));
                     await Task.WhenAll(first, second);
                     break;
                 default:
