@@ -282,7 +282,8 @@ jobs:
           }
 
       - name: Generate versions.json for every version
-        # Writes a versions.json (consumed by the version-switcher dropdown) into
+        # Writes versions.json to the site ROOT, the only copy the version picker reads
+        # (docfx_project/public/version-picker.js fetches /<repo>/versions.json), and into
         # each version's output directory.  All URLs are rooted under versions/.
         shell: pwsh
         env:
@@ -322,9 +323,28 @@ jobs:
             Get-ChildItem -Path $versionsDir -Directory | Select-Object -ExpandProperty Name
           } else { @() }
 
+          # The deploy below keeps what is already on gh-pages, so a tag whose build was
+          # skipped in THIS run still has its docs there if an earlier run deployed them.
+          # Keep those in the list: the root versions.json written below replaces the
+          # published one. for-each-ref prints nothing (and exits 0) when the branch does
+          # not exist yet, and ls-tree prints nothing when it has no versions/ folder.
+          $deployedTags = @()
+          $pagesRef = 'refs/remotes/origin/gh-pages'
+          if (git for-each-ref --format='%(refname)' $pagesRef) {
+            $deployedDirs = git ls-tree -d --name-only $pagesRef 'versions/'
+            if ($LASTEXITCODE -ne 0) {
+              Write-Error "❌ Could not list versions/ on gh-pages (exit $LASTEXITCODE) - refusing to write a versions.json that may drop deployed versions."
+              exit 1
+            }
+            $deployedTags = @($deployedDirs | Where-Object { $_ } | ForEach-Object { ($_ -split '/')[-1] })
+          }
+
           [array]$versions = @([PSCustomObject]@{ version = 'latest'; url = "${base}versions/latest/" })
           foreach ($t in $orderedTags) {
             if ($builtTags -contains $t) {
+              $versions += [PSCustomObject]@{ version = $t; url = "${base}versions/$t/" }
+            } elseif ($deployedTags -contains $t) {
+              Write-Host "::notice::Keeping versions.json entry for $t — not built in this run, but versions/$t/ is already on gh-pages"
               $versions += [PSCustomObject]@{ version = $t; url = "${base}versions/$t/" }
             } else {
               Write-Host "::notice::Skipping versions.json entry for $t — no built docs under versions/$t/"
@@ -337,6 +357,10 @@ jobs:
             $versionsJson | Set-Content -Path (Join-Path $_.FullName 'versions.json') -Encoding utf8NoBOM
             Write-Host "Wrote versions.json to $($_.Name)/"
           }
+          # The site root is where the picker looks. Without this file a fresh or rebuilt
+          # gh-pages branch has no manifest at all and the picker shows nothing.
+          $versionsJson | Set-Content -Path (Join-Path $outDir 'versions.json') -Encoding utf8NoBOM
+          Write-Host "Wrote versions.json to the site root"
 
           Write-Host "Generated versions.json with $($versions.Count) entries: $($versions | ForEach-Object { $_.version })"
 
