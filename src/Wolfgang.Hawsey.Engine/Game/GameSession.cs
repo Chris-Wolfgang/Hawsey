@@ -402,7 +402,7 @@ public sealed class GameSession
 
         lock (_sync)
         {
-            // Stryker disable once Logical : equivalent in every reachable state, a New Game's state is always in the Bidding phase, so the guard's first two terms cannot disagree (the Coyote tests cover these races)
+            // Stryker disable once Logical : not seen by the unit tests Stryker runs, a New Game's state is in the Bidding phase, so the guard's first two terms disagree only once the new game reaches this phase and seat before this loop wakes (the Coyote tests set that up and fail without the generation term)
             if (generation != _generation || _state is not { Phase: GamePhase.TrumpSelection } || _state.NextToAct != picker)
             {
                 return false;
@@ -531,7 +531,7 @@ public sealed class GameSession
 
         lock (_sync)
         {
-            // Stryker disable once Logical : equivalent in every reachable state, a New Game's state is always in the Bidding phase, so the guard's first two terms cannot disagree (the Coyote tests cover these races)
+            // Stryker disable once Logical : not seen by the unit tests Stryker runs, a New Game's state is in the Bidding phase, so the guard's first two terms disagree only once the new game reaches this phase and seat before this loop wakes (the Coyote tests set that up and fail without the generation term)
             if (generation != _generation || _state is not { Phase: GamePhase.HawseyExchange } || _state.HawseyBidder != bidder)
             {
                 return false;
@@ -706,7 +706,7 @@ public sealed class GameSession
     {
         lock (_sync)
         {
-            // Stryker disable once Logical : equivalent in every reachable state, a New Game's state is always in the Bidding phase, so the guard's first two terms cannot disagree (the Coyote tests cover these races)
+            // Stryker disable once Logical : not seen by the unit tests Stryker runs, a New Game's state is in the Bidding phase, so the guard's first two terms disagree only once the new game reaches this phase and seat before this loop wakes (the Coyote tests set that up and fail without the generation term)
             if (generation != _generation || _state is not { Phase: GamePhase.TrickPlay } || _state.NextToAct != player)
             {
                 return null;
