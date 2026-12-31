@@ -448,14 +448,6 @@ jobs:
           ref: ${{ github.event.pull_request.base.ref || github.ref }}
           persist-credentials: false
 
-      - name: Fetch the analysed commit
-        # The upload below names the PR's merge commit. The action reads that commit's
-        # parents to tell Code Scanning the base commit, and the base-branch checkout
-        # above does not contain it; without the object the upload is rejected with
-        # "ref is a pull request merge but commit_oid is not a merge commit".
-        if: github.event_name == 'pull_request'
-        run: git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
-
       - name: Download the SARIF
         id: sarif
         # A build that died before `jb inspectcode` produced nothing to upload; the
@@ -472,10 +464,12 @@ jobs:
           sarif_file: inspect.sarif
           # Without these the action takes the commit from `git rev-parse HEAD`, which here is
           # the BASE branch's tip (the checkout above), and files the analysis under
-          # refs/pull/N/head at a commit that does not contain the PR's code. Name the commit
-          # the analysis ran on: the PR's merge commit, or the pushed commit.
-          ref: ${{ github.ref }}
-          sha: ${{ github.sha }}
+          # refs/pull/N/head at a commit that does not contain the PR's code. Name the PR's
+          # head commit instead (or the pushed commit). Code Scanning rejects the merge ref
+          # from this job ("ref is a pull request merge but commit_oid is not a merge
+          # commit"), so the analysis goes on the head ref, as it did before, at the right SHA.
+          ref: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/head', github.event.pull_request.number) || github.ref }}
+          sha: ${{ github.event.pull_request.head.sha || github.sha }}
 
   # ============================================================================
   # STAGE 1: Linux - .NET Core/5+ Tests with Coverage Gate
