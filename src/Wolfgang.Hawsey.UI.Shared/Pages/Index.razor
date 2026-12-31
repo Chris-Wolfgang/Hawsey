@@ -135,12 +135,19 @@
     @* inert while the House rules dialog is open: the dialog's backdrop stops the mouse, and
        this keeps Tab and a screen reader out of the hand and the buttons behind it too. *@
     <div class="hand" inert="@_rulesVisible">
-        @for (var i = 0; i < HumanHand.Count; i++)
+        @* Read once per render: HumanHand reconciles the display order and LegalPlays asks
+           the engine on every read, and the loop would otherwise do both for every card. *@
+        @{
+            var hand = HumanHand;
+            var legalPlays = LegalPlays;
+            var humanPlayTurn = IsHumanPlayTurn;
+        }
+        @for (var i = 0; i < hand.Count; i++)
         {
             var index = i;
-            var card = HumanHand[i];
-            var legal = LegalPlays.Contains(card);
-            var canPlay = IsHumanPlayTurn && legal;
+            var card = hand[i];
+            var legal = legalPlays.Contains(card);
+            var canPlay = humanPlayTurn && legal;
             var isDragging = _dragIndex == index;
             var isSelectedForDiscard = _hawseyExchangeVisible && _hawseyDiscardIndexes.Contains(index);
             var interactive = _hawseyExchangeVisible || canPlay;
