@@ -122,7 +122,8 @@ public class GameSessionNewGameDuringPauseTests
     {
         // Only the last trick ends a round or a game, so only there does the guard after
         // the pause decide anything. The deal matters: with this seed an AI seat completes
-        // the last trick, and a trick the human completes has no pause.
+        // the last trick, so AdvanceAiPlaysAsync announces it, pauses and then checks. (A
+        // trick the human completes is announced by PlayHumanCard, before any pause.)
         var session = TestGameSessions.Unpaced(seed: 1);
         var endedIn = new List<GamePhase>();
         var announcements = 0;
@@ -249,8 +250,9 @@ public class GameSessionNewGameDuringPauseTests
     [InlineData(1, GamePhase.GameOver)]
     public async Task A_new_game_started_when_the_human_wins_the_last_trick_is_not_told_the_old_round_or_game_ended(int pointsToWin, GamePhase oldGamePhase)
     {
-        // The human's card has no pause after it, so nothing but the check before each
-        // announcement keeps the old round or game out of the new one. The deal matters:
+        // PlayHumanCard makes its announcements without a pause (the trick's pause comes
+        // with the next AdvanceAsync), so nothing but the check before each announcement
+        // keeps the old round or game out of the new one. The deal matters:
         // with this seed the human completes the last trick.
         var session = TestGameSessions.Unpaced(seed: 3);
         var humanIsPlaying = new StrongBox<bool>();
