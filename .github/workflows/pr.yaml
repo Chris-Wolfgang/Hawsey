@@ -1,6 +1,6 @@
 # Sequential PR validation workflow with coverage gating
 # Stage 1: Linux tests with the coverage gate (thresholds: CODECOV_MINIMUM and CODECOV_TEST_MINIMUM below)
-# Stage 2: Windows .NET (5.0-10.0) and .NET Framework (4.6.2-4.8.1) tests (only if Linux passes)
+# Stage 2: Windows .NET (5.0-11.0) and .NET Framework (4.6.2-4.8.1) tests (only if Linux passes)
 # Stage 3: macOS tests (only if Stage 2 passes)
 #
 # SECURITY NOTE:
@@ -421,13 +421,16 @@ jobs:
     name: "ReSharper InspectCode (upload SARIF)"
     runs-on: ubuntu-latest
     needs: inspectcode
-    # A pull_request run from a fork (or by Dependabot) carries a read-only token that cannot write
-    # Code Scanning; those PRs still get the InspectCode gate above, just no SARIF upload.
+    # A pull_request run from a fork carries a read-only token that cannot write Code
+    # Scanning; those PRs still get the InspectCode gate above, just no SARIF upload.
 
+    # Dependabot PRs are skipped as well, but not because of the token: it does get the scopes
+    # a job declares (semgrep.yaml and actions-audit.yaml upload SARIF on Dependabot PRs with
+    # security-events: write). The exclusion predates that finding and stays until it is
+    # decided whether this upload should run for those PRs too (#1355).
     # The Dependabot test reads the PR AUTHOR, not github.actor: re-running or reopening a
-    # Dependabot PR makes the actor a maintainer while the token stays Dependabot's read-only
-    # one, so an actor test would let this write-scoped job run and then fail. Every other
-    # Dependabot guard in this file already tests the author.
+    # Dependabot PR makes the actor a maintainer, so an actor test would not skip those runs.
+    # Every other Dependabot guard in this file already tests the author.
     if: >-
       always() && (needs.inspectcode.result == 'success' || needs.inspectcode.result == 'failure')
       && (github.event_name == 'push'
@@ -650,7 +653,7 @@ jobs:
           echo ""
           echo "✅ All compatible projects built successfully"
 
-      - name: Run tests with coverage (.NET Core 5.0 - 10.0)
+      - name: Run tests with coverage (.NET Core 5.0 - 11.0)
         # Explicit bash: GitHub's implicit default is `bash -e` WITHOUT
         # pipefail; the explicit form is `bash -eo pipefail`, which the
         # `dotnet test ... | tee` below needs so a failing test run is not
@@ -730,7 +733,7 @@ jobs:
             frameworks=$(printf '%s' "$tfm_raw" | tr ';' '\n' | grep -E '^(net(5\.0|6\.0|7\.0|8\.0|9\.0|10\.0|11\.0)|netcoreapp3\.1)$' || true)
 
             if [ -z "$frameworks" ]; then
-              echo "⊘ Skipping: No compatible .NET 5.0-10.0 target frameworks found"
+              echo "⊘ Skipping: No compatible .NET 5.0-11.0 target frameworks found"
               echo ""
               continue
             fi
@@ -1072,7 +1075,7 @@ jobs:
       - name: Build solution
         run: dotnet build --no-restore --configuration Release
 
-      - name: Run all .NET tests (.NET 5.0-10.0 and Framework 4.6.2-4.8.1)
+      - name: Run all .NET tests (.NET 5.0-11.0 and Framework 4.6.2-4.8.1)
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -1181,7 +1184,7 @@ jobs:
             }
 
             if ($frameworks.Count -eq 0) {
-              Write-Host "⊘ Skipping: No compatible .NET 5.0-10.0 or Framework 4.6.2-4.8.1 target frameworks found" -ForegroundColor Yellow
+              Write-Host "⊘ Skipping: No compatible .NET 5.0-11.0 or Framework 4.6.2-4.8.1 target frameworks found" -ForegroundColor Yellow
               Write-Host ""
               continue
             }
@@ -1549,7 +1552,7 @@ jobs:
           echo ""
           echo "Building projects..."
           # Build each project, handling multi-targeting projects
-          # For multi-targeting projects, build only macOS ARM64-compatible frameworks (net6.0-10.0)
+          # For multi-targeting projects, build only macOS ARM64-compatible frameworks (net6.0-11.0)
           for proj in "${projects[@]}"; do
             echo "Building: $proj"
 
@@ -1603,7 +1606,7 @@ jobs:
           echo ""
           echo "✅ All compatible projects built successfully"
 
-      - name:  Run tests (.NET 6.0 - 10.0 only - ARM64 compatible)
+      - name:  Run tests (.NET 6.0 - 11.0 only - ARM64 compatible)
         # Explicit bash for pipefail — see Stage 1.
         shell: bash
         run: |
@@ -1690,7 +1693,7 @@ jobs:
             frameworks=$(printf '%s' "$tfm_raw" | tr ';' '\n' | grep -E '^net(6\.0|7\.0|8\.0|9\.0|10\.0|11\.0)$' || true)
 
             if [ -z "$frameworks" ]; then
-              echo "⊘ Skipping: No compatible .NET 6.0-10.0 target frameworks found (ARM64 required)"
+              echo "⊘ Skipping: No compatible .NET 6.0-11.0 target frameworks found (ARM64 required)"
               echo ""
               continue
             fi
@@ -1960,7 +1963,7 @@ jobs:
       # the directory (errno 22) and reports it as shared, even for a fresh 0700
       # directory under RUNNER_TEMP (tried with VSTEST_ARTIFACTS_BASE_DIRECTORY), so
       # `dotnet test` exits 1 with every test passing. Linux ARM64 only; the other
-      # legs keep the check. Revisit on 2026-11-24 and remove once the SDK is fixed (#1119).
+      # legs keep the check. Remove once the SDK is fixed; issue #1119 carries the revisit date.
       - name: Skip VSTest's broken artifacts-directory check (Linux ARM64)
         if: runner.os == 'Linux'
         run: echo "VSTEST_DISABLE_ARTIFACTS_DIRECTORY_VERIFICATION=1" >> "$GITHUB_ENV"
@@ -2059,7 +2062,7 @@ jobs:
           echo ""
           echo "Building projects..."
           # Build each project, handling multi-targeting projects
-          # For multi-targeting projects, build only ARM64-compatible frameworks (net6.0-10.0)
+          # For multi-targeting projects, build only ARM64-compatible frameworks (net6.0-11.0)
           for proj in "${projects[@]}"; do
             echo "Building: $proj"
 
@@ -2113,7 +2116,7 @@ jobs:
           echo ""
           echo "✅ All compatible projects built successfully"
 
-      - name:  Run tests (.NET 6.0 - 10.0 only - ARM64 compatible)
+      - name:  Run tests (.NET 6.0 - 11.0 only - ARM64 compatible)
         # Explicit bash for pipefail — see Stage 1.
         shell: bash
         run: |
@@ -2200,7 +2203,7 @@ jobs:
             frameworks=$(printf '%s' "$tfm_raw" | tr ';' '\n' | grep -E '^net(6\.0|7\.0|8\.0|9\.0|10\.0|11\.0)$' || true)
 
             if [ -z "$frameworks" ]; then
-              echo "⊘ Skipping: No compatible .NET 6.0-10.0 target frameworks found (ARM64 required)"
+              echo "⊘ Skipping: No compatible .NET 6.0-11.0 target frameworks found (ARM64 required)"
               echo ""
               continue
             fi
