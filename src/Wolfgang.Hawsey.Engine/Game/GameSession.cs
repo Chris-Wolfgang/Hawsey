@@ -48,11 +48,16 @@ public sealed class GameSession
     private readonly bool _aiPacing;
     private readonly Func<Random> _randomFactory;
     private readonly IPlayerStrategy _aiStrategy;
-    // MA0158 (use System.Threading.Lock) does not apply here: the Coyote concurrency tests
-    // (tests/Wolfgang.Hawsey.Engine.Tests.Concurrency) control lock ordering by rewriting
-    // Monitor, which `lock (object)` compiles to. Coyote 1.7.11 cannot see
-    // System.Threading.Lock: with it, both tests fail with "Potential deadlock or hang
-    // detected" (verified). Keep the Monitor-based lock while the tests rely on Coyote.
+    // MA0158 (use System.Threading.Lock) is not followed here. The engine also builds for
+    // netstandard2.0, which has no System.Threading.Lock, so that type could only be used
+    // under #if NET9_0_OR_GREATER. The Coyote concurrency tests
+    // (tests/Wolfgang.Hawsey.Engine.Tests.Concurrency) run on net10.0 only: with one
+    // Monitor-based lock on every target they explore the lock every build ships, and
+    // with a Lock they would no longer cover the netstandard2.0 build's lock.
+    // Coyote itself does not decide this any more. Coyote 1.7.11 could not see
+    // System.Threading.Lock (the tests failed with "Potential deadlock or hang
+    // detected"); with Coyote 1.8.0, the version in .config/dotnet-tools.json, the whole
+    // project passes on net10.0 with the field as a System.Threading.Lock too.
 #pragma warning disable MA0158
     private readonly object _sync = new();
 #pragma warning restore MA0158
