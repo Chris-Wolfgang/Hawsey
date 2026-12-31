@@ -132,7 +132,9 @@
         @if (BidBadge(PlayerPosition.South) is { } sb) { <span class="bid-badge @sb.Class">@sb.Text</span> }
     </div>
 
-    <div class="hand">
+    @* inert while the House rules dialog is open: the dialog's backdrop stops the mouse, and
+       this keeps Tab and a screen reader out of the hand and the buttons behind it too. *@
+    <div class="hand" inert="@_rulesVisible">
         @for (var i = 0; i < HumanHand.Count; i++)
         {
             var index = i;
@@ -168,7 +170,7 @@
 
     <div class="statusbar" role="status" aria-live="polite">@_statusMessage</div>
 
-    <div class="controls left">
+    <div class="controls left" inert="@_rulesVisible">
         <button class="btn" @onclick="StartNewGameAsync">&#9776; NEW GAME</button>
         <button class="btn" @onclick="() => _logVisible = !_logVisible">Game log</button>
         <button class="btn rules" @ref="_rulesButtonRef" @onclick="OpenRulesAsync">House rules</button>
@@ -176,7 +178,7 @@
 
     @if (_logVisible)
     {
-        <div class="ai-log">
+        <div class="ai-log" inert="@_rulesVisible">
             <div class="ai-log-header">
                 <span>Game log</span>
                 <button class="btn small" @onclick="() => _logVisible = false">close</button>
@@ -807,6 +809,11 @@
 
     private async Task StartNewGameAsync()
     {
+        // The table is inert under the House rules dialog. A browser without inert still
+        // lets the keyboard reach NEW GAME: the game would start by the rules from before
+        // the change the player is making.
+        if (_rulesVisible) return;
+
         _rules ??= await RulesStore.LoadAsync();
         _bidPickerVisible = false;
         _trumpPickerVisible = false;
@@ -946,6 +953,9 @@
 
     private async Task OnCardClickAsync(int index, Card card)
     {
+        // As for NEW GAME: no card is played or chosen from under the House rules dialog.
+        if (_rulesVisible) return;
+
         // Hawsey discard-selection mode steals clicks from trick play.
         if (_hawseyExchangeVisible)
         {
