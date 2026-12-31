@@ -39,11 +39,14 @@ It runs from `main`, so a PR cannot edit it. It never checks out or executes PR 
 **Protected files**:
 - `.editorconfig` (and any `*.editorconfig`)
 - `Directory.Build.props`, `Directory.Build.targets`, at the root or in any folder
+- `Directory.Build.rsp`, at the root or in any folder, and `MSBuild.rsp` beside a project (MSBuild reads both as extra command-line switches)
 - `BannedSymbols.txt`
 - `*.globalconfig`, `*.ruleset`, `*.DotSettings`
 - `coverlet.runsettings`
 - `.config/dotnet-tools.json`
-- `.gitleaks.toml`
+- `.gitleaks.toml`, `.gitleaksignore`
+- `.semgrepignore`
+- `.github/actionlint.yaml`
 - `global.json`
 - `stryker-config.json`, in any folder
 - `.github/workflows/*.yml` and `.github/workflows/*.yaml`
