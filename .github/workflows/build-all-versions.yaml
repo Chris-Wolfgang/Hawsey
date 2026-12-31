@@ -418,6 +418,10 @@ jobs:
         # Publishes the entire all_version_docs/ output directory to gh-pages
         # at the site root.  keep_files: true preserves any other content
         # already present on the branch (CNAME, root assets, etc.).
+        # The action pushes once, without force and without a retry. If another
+        # gh-pages writer (benchmarks.yaml's concurrency note lists them) pushes
+        # while this step runs, the push is rejected, the run fails and nothing is
+        # published: run the workflow again.
         uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453  # v4.1.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}

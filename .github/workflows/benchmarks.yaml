@@ -19,21 +19,35 @@ on:
 permissions:
   contents: read
 
-# Serialize this workflow's writes to the gh-pages branch — two main pushes
-# close together, and stryker.yaml's publish job, which shares the `gh-pages`
-# group name — so they do not race into a non-fast-forward push.
+# One run of this workflow at a time, so the chart gets its data points in merge
+# order. The group is this workflow's own: no other workflow's job can cancel a
+# waiting benchmark run, and a waiting benchmark run cannot cancel another
+# workflow's job.
 # cancel-in-progress: false — a RUNNING publish is never cancelled.
 #
 # This is not a queue. A group holds one running and ONE pending run: a third
-# run that enters it cancels the pending one. So when three runs overlap (three
-# merges in quick succession, or two merges during the Stryker publish), the
-# middle data point is dropped; re-run the cancelled run to get it back.
+# run that enters it cancels the pending one. So when three merges land while
+# one run is still going, the middle data point is dropped; re-run the cancelled
+# run to get it back.
 #
-# NOTE: docfx.yaml, build-all-versions.yaml and release-apps.yaml's web job
-# push to gh-pages outside this group. release-apps.yaml rebases and retries a
-# rejected push.
+# The group does not protect the push to gh-pages, and nothing else does either:
+# no two gh-pages writers share a lock. Each recovers from a rejected
+# (non-fast-forward) push on its own:
+#   - this workflow and stryker.yaml's publish job: github-action-benchmark with
+#     auto-push. When the push is rejected it drops its commit, pulls gh-pages
+#     again, adds the data point again and pushes, up to 10 more times
+#     (writeBenchmarkToGitHubPagesWithRetry in the pinned commit's
+#     dist/src/write.js). Re-adding beats a rebase here: two runs of the same
+#     chart both append to one data.js.
+#   - docfx.yaml and release.yaml's deploy-web job: rebase their commit onto the
+#     new gh-pages and push again, 5 attempts.
+#   - build-all-versions.yaml (manual only): peaceiris/actions-gh-pages pushes
+#     once, without force. A rejected push fails the run and publishes nothing;
+#     run it again.
+# The writers own different folders (dev/bench, dev/stryker, versions/ and the
+# root pages, play/, play-preview/), so a retry meets no content conflict.
 concurrency:
-  group: gh-pages
+  group: benchmarks-publish
   cancel-in-progress: false
 
 jobs:
@@ -129,6 +143,9 @@ jobs:
         if: steps.detect.outputs.exists == 'true'
         # Pinned to a commit per repo convention (third-party actions
         # publishing to gh-pages are pinned by SHA, not mutable tag).
+        # auto-push stays on: the action retries a rejected push itself (see the
+        # concurrency note at the top), which a push step of our own could only
+        # repeat with fewer attempts.
         uses: benchmark-action/github-action-benchmark@4322e5726e6334590d251fc4f92bec0efafc45dc  # v1.22.2
         with:
           name: BenchmarkDotNet
