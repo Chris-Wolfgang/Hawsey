@@ -153,6 +153,9 @@ The deploy steps that docfx.yaml runs in both cases:
   │                          footer via _appFooter)
   ├─ Generate versions.json from v* tags → _site/versions.json
   ├─ Deploy _site/ to gh-pages /versions/<v>/  (always)
+  ├─ Deploy _site/versions.json to gh-pages /versions.json  (always:
+  │      the picker reads only this copy, so every deployed version,
+  │      prereleases included, is listed)
   │
   │  --- The remaining two steps only run when `deploy_as_latest`
   │      is true (the default; uncheck on workflow_dispatch when
@@ -169,8 +172,11 @@ gh-pages content updates only via Path 1 (pushing a version
 tag) or Path 2 (manually running `docfx.yaml` from the Actions
 tab).
 
-`deploy_as_latest` defaults to true. The escape hatch is for the
-Path 2 manual case where you want to rebuild and republish the
+`deploy_as_latest` defaults to true. On Path 1, `release.yaml` passes
+it explicitly: true only when the tag is the highest stable version,
+false for a prerelease (`v1.1.0-rc.1`) and for a stable tag older than
+the newest one. On Path 2 the escape hatch is for the manual case
+where you want to rebuild and republish the
 docs for an older version (e.g. backporting a doc fix to `v1.0.0`)
 without overwriting the `/versions/latest/` alias and the site-root
 `index.html` (which loads the picker bootstrap; the picker JS itself
