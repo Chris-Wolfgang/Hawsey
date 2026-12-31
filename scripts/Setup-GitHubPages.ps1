@@ -3,7 +3,7 @@
 
 <#
 .SYNOPSIS
-    Sets up GitHub Pages with DocFX for automatic documentation publishing on GitHub Release.
+    Sets up GitHub Pages with DocFX for automatic documentation publishing on a release (a pushed vX.Y.Z tag).
 
 .DESCRIPTION
     This script automates the setup of GitHub Pages for a .NET repository using DocFX.
@@ -443,7 +443,7 @@ try {
 <body>
     <h1>Documentation Coming Soon</h1>
     <p>This site will contain the project documentation once it is generated.</p>
-    <p>Documentation is automatically published when you publish a GitHub Release.</p>
+    <p>Documentation is automatically published when a version tag (vX.Y.Z) is pushed.</p>
 </body>
 </html>
 "@
@@ -633,9 +633,9 @@ if (Test-Path $workflowPath) {
     } else {
         Write-Warning-Custom "DocFX workflow does not appear to be configured for workflow_call"
         Write-Info "The DocFX workflow should be invoked by release.yaml via workflow_call"
-        Write-Info "   after a GitHub Release is published."
+        Write-Info "   when a version tag (vX.Y.Z) is pushed."
         Write-Info ""
-        Write-Info "To enable automatic documentation publishing on GitHub Release:"
+        Write-Info "To enable automatic documentation publishing on a release:"
         Write-Info "   1. Edit $workflowPath"
         Write-Info "   2. Ensure the 'on:' section includes:"
         Write-Info ""
@@ -660,7 +660,7 @@ if (Test-Path $workflowPath) {
           contents: write
         uses: ./.github/workflows/docfx.yaml
         with:
-          version: `${{ github.event.release.tag_name }}
+          version: `${{ github.ref_name }}
 "@ -ForegroundColor DarkGray
         Write-Info ""
     }
@@ -687,13 +687,13 @@ Write-Host "   • Verified DocFX workflow configuration" -ForegroundColor Gray
 Write-Host "`n📝 Next Steps:" -ForegroundColor Yellow
 if ($needsDocFxConfig -and $filesUpdated -gt 0) {
     Write-Host "   1. Review and customize the generated documentation in docfx_project/" -ForegroundColor Gray
-    Write-Host "   2. Publish a GitHub Release to trigger documentation deployment" -ForegroundColor Gray
+    Write-Host "   2. Push a version tag (git push origin vX.Y.Z) to trigger documentation deployment; do not publish a Release in the UI" -ForegroundColor Gray
     Write-Host "   3. Check the Actions tab to see the documentation build" -ForegroundColor Gray
     Write-Host "   4. Visit your documentation site once published" -ForegroundColor Gray
 } else {
     Write-Host "   1. Ensure docfx_project/docfx.json is configured for your project" -ForegroundColor Gray
     Write-Host "   2. Ensure .github/workflows/docfx.yaml has workflow_call in its 'on:' triggers and is called by release.yaml" -ForegroundColor Gray
-    Write-Host "   3. Publish a GitHub Release to trigger documentation deployment" -ForegroundColor Gray
+    Write-Host "   3. Push a version tag (git push origin vX.Y.Z) to trigger documentation deployment; do not publish a Release in the UI" -ForegroundColor Gray
     Write-Host "   4. Check the Actions tab to see the documentation build" -ForegroundColor Gray
 }
 
