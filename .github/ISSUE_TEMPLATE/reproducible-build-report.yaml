@@ -39,7 +39,7 @@ body:
     id: hashes
     attributes:
       label: "Hashes"
-      description: "sha256 of both DLLs from (1) your rebuild, (2) the published .nupkg, (3) reproducible-build-manifest.json."
+      description: "sha256 of every DLL in the package (one per target framework) from (1) your rebuild, (2) the published .nupkg, (3) reproducible-build-manifest.json."
       render: text
     validations:
       required: true
