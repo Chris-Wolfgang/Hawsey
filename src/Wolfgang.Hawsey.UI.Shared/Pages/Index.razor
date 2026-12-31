@@ -477,11 +477,12 @@
             return;
         }
 
-        // Reconcile against the actual hand by multiset comparison. Handles every
-        // case the same way: card played (count down), Hawsey exchange (count same
-        // but contents change), or a fresh deal (count up).
+        // Reconcile against the actual hand by multiset comparison. Handles both
+        // cases the same way: card played (count down) and Hawsey exchange (count same
+        // but contents change). A new deal starts from a sorted hand instead: New Game
+        // and Next round clear _customOrder.
         //   1. Drop any card from _customOrder that isn't in hand any more.
-        //   2. Append any card in hand that isn't already in _customOrder.
+        //   2. Put any card in hand that isn't already in _customOrder with its suit.
         // Order is preserved for cards the player has dragged into place.
         var handBag = new Dictionary<Card, int>();
         for (var i = 0; i < hand.Count; i++)
@@ -501,20 +502,45 @@
             }
         }
 
-        // Whatever's left in handBag is new (e.g. just received from partner via
-        // a Hawsey exchange). Append in display order so they sit with their suit.
-        var newcomers = new List<Card>();
+        // Whatever's left in handBag is new (just received from partner via a Hawsey
+        // exchange): each one joins its suit.
         foreach (var kv in handBag)
         {
-            for (var i = 0; i < kv.Value; i++) newcomers.Add(kv.Key);
-        }
-        if (newcomers.Count > 0)
-        {
-            newcomers.Sort(CompareForDisplay);
-            newOrder.AddRange(newcomers);
+            for (var i = 0; i < kv.Value; i++) InsertWithItsSuit(newOrder, kv.Key);
         }
 
         _customOrder = newOrder;
+    }
+
+    /// <summary>
+    /// Puts a card the hand has just gained where a sorted hand would have it: among the
+    /// cards of its suit by rank, or, when the hand holds none of that suit, in front of
+    /// the first card of a suit that is shown after it. The other cards stay where the
+    /// player put them.
+    /// </summary>
+    private static void InsertWithItsSuit(List<Card> order, Card card)
+    {
+        var lastOfSuit = -1;
+        for (var i = 0; i < order.Count; i++)
+        {
+            if (order[i].Suit != card.Suit) continue;
+
+            if (CompareForDisplay(card, order[i]) < 0)
+            {
+                order.Insert(i, card);
+                return;
+            }
+            lastOfSuit = i;
+        }
+
+        if (lastOfSuit >= 0)
+        {
+            order.Insert(lastOfSuit + 1, card);
+            return;
+        }
+
+        var laterSuit = order.FindIndex(c => SuitDisplayOrder(c.Suit) > SuitDisplayOrder(card.Suit));
+        order.Insert(laterSuit < 0 ? order.Count : laterSuit, card);
     }
 
     private static int CompareForDisplay(Card a, Card b)
@@ -861,6 +887,10 @@
     private async Task OnNextRoundAsync()
     {
         _roundSummary = null;
+        // A new deal is shown sorted. The hand is not always empty by now: the cards kept
+        // while sitting out a partner's Hawsey round would otherwise stay in front of it.
+        _customOrder = null;
+        _dragIndex = null;
         Game.StartNextRound();
         await DriveLoopAsync();
     }
