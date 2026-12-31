@@ -49,6 +49,38 @@ public class GameEngineTests
 
 
 
+    [Theory]
+    [InlineData(-2)]
+    [InlineData(-1)]
+    [InlineData(4)]
+    public void StartGame_refuses_a_first_dealer_that_is_not_a_seat_at_the_table(int firstDealer)
+    {
+        var ex = Assert.Throws<ArgumentOutOfRangeException>
+        (
+            () => _engine.StartGame(HouseRules.Default, (PlayerPosition)firstDealer, new Random(42))
+        );
+
+        Assert.Equal("firstDealer", ex.ParamName);
+        Assert.Equal((PlayerPosition)firstDealer, ex.ActualValue);
+        ExceptionMessageAssert.HasOwnMessage(ex);
+    }
+
+
+
+    [Theory]
+    [InlineData(PlayerPosition.North)]
+    [InlineData(PlayerPosition.East)]
+    [InlineData(PlayerPosition.South)]
+    [InlineData(PlayerPosition.West)]
+    public void StartGame_accepts_every_seat_at_the_table_as_first_dealer(PlayerPosition firstDealer)
+    {
+        var state = _engine.StartGame(HouseRules.Default, firstDealer, new Random(42));
+
+        Assert.Equal(firstDealer, state.Dealer);
+    }
+
+
+
     [Fact]
     public void StartGame_when_null_rules_throws()
     {

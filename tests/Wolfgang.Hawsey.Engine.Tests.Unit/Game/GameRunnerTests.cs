@@ -26,6 +26,29 @@ public class GameRunnerTests
 
 
 
+    [Theory]
+    [InlineData(-2)]
+    [InlineData(4)]
+    public void RunGame_refuses_a_first_dealer_that_is_not_a_seat_at_the_table_instead_of_bidding_forever(int firstDealer)
+    {
+        var runner = new GameRunner();
+
+        var ex = Assert.Throws<ArgumentOutOfRangeException>
+        (
+            () => runner.RunGame
+            (
+                new SimpleAiStrategy(),
+                HouseRules.Default,
+                (PlayerPosition)firstDealer,
+                new Random(42)
+            )
+        );
+
+        Assert.Equal("firstDealer", ex.ParamName);
+    }
+
+
+
     [Fact]
     public void RunGame_when_default_rules_completes()
     {
