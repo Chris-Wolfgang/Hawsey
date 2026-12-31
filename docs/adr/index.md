@@ -3,7 +3,8 @@
 This folder records the non-obvious design decisions behind Hawsey: the *why*
 that the code and type signatures can't show. See
 [ADR-0000](0000-record-architecture-decisions.md) for the practice, and
-[`TEMPLATE.md`](TEMPLATE.md) to add a new one. The next number is **0008**.
+[`TEMPLATE.md`](TEMPLATE.md) to add a new one. The next number is the one after the
+highest in the table below; numbers are never reused.
 
 Once an ADR is **Accepted**, its content doesn't change. To reverse a decision,
 write a *new* ADR. The only edit allowed on the old one is its **Status** line
