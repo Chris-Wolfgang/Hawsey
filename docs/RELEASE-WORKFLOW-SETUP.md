@@ -20,12 +20,28 @@ The one step that cannot be undone, which runs only when all of the above succee
 
 Only after the NuGet push succeeded:
 - ✅ Deploys the documentation
-- ✅ Deploys the web app to `/play/`
+- ✅ Deploys the web app to `/play/` (to `/play-preview/` for a prerelease)
 - ✅ Attaches the packages, SBOMs, reproducible-build manifests and coverage report to a **draft** GitHub Release, then publishes it
 
 So a release that fails before or at the NuGet push leaves NuGet.org, the docs site, `/play/` and the Releases page as they were.
 
 The Android APK and the Windows zip are not built yet. The .NET MAUI app is on the `dev/maui` branch, and while `main` has no MAUI project `release-apps.yaml` skips both builds with a notice and the release has neither file. Once the app is on `main`, the same workflow builds them and the release must have both attached.
+
+## What a Release Replaces
+
+`validate-release` decides this from the tag, before anything is built:
+
+| Tag | Docs | Web app | GitHub Release |
+|---|---|---|---|
+| The highest stable tag (`v0.4.0` when no stable tag is higher) | `versions/v0.4.0/`, `versions/latest/`, the site root and the coverage badge | `/play/` | Latest |
+| A prerelease (a `-` in the tag: `v0.4.0-rc.1`) | `versions/v0.4.0-rc.1/` only | `/play-preview/` | Prerelease, not Latest |
+| An older stable tag (`v0.3.1` pushed after `v0.4.0`, or a re-run of an old release) | `versions/v0.3.1/` only | not deployed | not Latest |
+
+Every tag is added to the version picker's list (`versions.json` at the site root), so a prerelease or an older patch can be chosen there. Only the highest stable tag is behind the `latest` alias.
+
+"Highest" compares the repository's stable `vX.Y.Z` tags, including the one being released. If the workflow cannot list the tags it fails before building anything; re-run it. A tag pushed while a release is running is not seen by that run, so do not push an older and a newer stable tag at the same time.
+
+`/play-preview/` (<https://chris-wolfgang.github.io/Hawsey/play-preview/>) always holds the most recent prerelease. A later stable release does not remove or update it.
 
 ## Required Configuration
 
@@ -77,6 +93,7 @@ Trigger: a pushed v* tag
   ├─ validate-release (Windows)
   │    • Refuse a release that was already published in the UI
   │    • Check the tag format and the secrets this release will read
+  │    • Decide what the release replaces (outputs: prerelease, latest, web-path)
   │    • Check every packed project has the tag's version
   │    • Build, test every framework, collect coverage
   │    • Enforce the coverage thresholds; upload the coverage report
@@ -89,7 +106,8 @@ Trigger: a pushed v* tag
   ├─ verify-docs-build (Windows)          needs: validate-release, pack-and-validate
   │
   ├─ apps                                 needs: validate-release
-  │    • Calls release-apps.yaml: builds the web app and uploads it as an artifact
+  │    • Calls release-apps.yaml: builds the web app for /play/ or /play-preview/
+  │      and uploads it as an artifact
   │    • Android APK and Windows zip: skipped until the MAUI app is on main
   │    • Publishes nothing
   │
@@ -100,16 +118,18 @@ Trigger: a pushed v* tag
   │
   │  The three jobs below run only when publish-nuget succeeded, beside each other:
   │
-  ├─ trigger-docs                         needs: publish-nuget
+  ├─ trigger-docs                         needs: validate-release, publish-nuget
   │    • Calls docfx.yaml to build and deploy the docs to GitHub Pages
+  │    • As 'latest' only for the highest stable tag
   │
-  ├─ deploy-web                           needs: apps, publish-nuget
-  │    • Push the web app artifact to gh-pages /play/
+  ├─ deploy-web                           needs: validate-release, apps, publish-nuget
+  │    • Push the web app artifact to gh-pages /play/ or /play-preview/
+  │    • Skipped for an older stable tag
   │
   └─ update-release-artifacts             needs: validate-release, pack-and-validate, publish-nuget, apps
        • Attach packages, SBOMs, manifests and the coverage report to a draft release
        • Attach the APK and the Windows zip when the apps job built them
-       • Publish the release
+       • Publish the release (as Latest only for the highest stable tag)
 ```
 
 `publish-nuget` and the three jobs after it state the results they need in an explicit `if:` instead of relying on the default. `publish-nuget` runs when `validate-release`, `pack-and-validate` and `verify-docs-build` succeeded and `apps` succeeded (or was skipped by a condition of its own). A failed or cancelled job, or a cancelled run, stops it.
@@ -137,11 +157,12 @@ The docs deploy, the web deploy and the GitHub Release do not wait for each othe
    git push origin v0.1.0
    ```
 
-Do **not** click **"Publish release"**. The workflow refuses a release that is already published, because its assets could no longer be attached. A tag with a `-` in it (`v0.2.0-rc.1`) becomes a prerelease.
+Do **not** click **"Publish release"**. The workflow refuses a release that is already published, because its assets could no longer be attached. A tag with a `-` in it (`v0.2.0-rc.1`) becomes a prerelease; see [What a Release Replaces](#what-a-release-replaces). The `<Version>` in the csproj must then carry the same suffix (`0.2.0-rc.1`).
 
 **After the workflow completes:**
 - [ ] The package appears on NuGet.org
-- [ ] The docs are live under `versions/<tag>/` and `versions/latest/`
+- [ ] The docs are live under `versions/<tag>/`, and under `versions/latest/` when the tag is the highest stable one
+- [ ] The web app is live under `/play/` (the highest stable tag) or `/play-preview/` (a prerelease)
 - [ ] The release is published and has the packages, `*.bom.json`, `*.reproducible-build-manifest.json`, `SHA256SUMS.txt`, the provenance bundle and `release-coverage.zip` attached (plus `Hawsey-android.apk` and `Hawsey-<version>-windows-x64.zip` once the MAUI app is on `main`)
 - [ ] `gh release view vX.Y.Z --json isImmutable` shows `true` (once immutable releases are enabled)
 
@@ -154,6 +175,10 @@ The tag has a form a later job cannot use (`v.0.4.0`, `v0.4`, `v0.100.0`). Nothi
 ### "The release APK must be signed ... these repository secrets are not set"
 
 Add the secrets the message names (see [Android Signing](#android-signing)) and re-run the job. Nothing was built or published.
+
+### "Could not list the repository's tags" or "The tag list ... does not contain"
+
+The workflow could not tell whether the tag is the highest stable version, so it stopped instead of guessing. Nothing was built or published: re-run the job.
 
 ### "Release tag ... does not match"
 

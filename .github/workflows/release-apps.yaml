@@ -5,7 +5,9 @@ name: Release Apps
 # attaches the APK and the zip to the draft Release before it publishes it:
 #   - web:     the Blazor WebAssembly app, uploaded as the `hawsey-web` artifact;
 #              release.yaml's deploy-web job pushes it to gh-pages under /play/
-#              (https://chris-wolfgang.github.io/Hawsey/play/)
+#              (https://chris-wolfgang.github.io/Hawsey/play/) for the newest stable
+#              release, or under /play-preview/ for a prerelease. The `web_path` input
+#              names the folder, because the app's base URL is built in.
 #   - android: a signed APK, attached to the Release as Hawsey-android.apk, so
 #              https://github.com/Chris-Wolfgang/Hawsey/releases/latest/download/Hawsey-android.apk
 #              always serves the newest one
