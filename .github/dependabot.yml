@@ -52,6 +52,7 @@ updates:
       - dependency-name: "semgrep"
       - dependency-name: "mcp"
       - dependency-name: "opentelemetry-*"
+      - dependency-name: "wcmatch"
     labels:
       - "dependencies"
     groups:
