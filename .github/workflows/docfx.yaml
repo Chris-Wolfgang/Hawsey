@@ -1,7 +1,8 @@
 name: Deploy DocFX Pages
 
 on:
-  # Called by release.yaml after a GitHub Release is published.
+  # Called by release.yaml's trigger-docs job during a tag-push release run. The GitHub
+  # Release is published at the end of that run, not before this workflow is called.
   # Callers may pass an explicit 'version' string (e.g. v1.2.3); when omitted,
   # the destination directory is derived from github.ref_name automatically.
   workflow_call:
