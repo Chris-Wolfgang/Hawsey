@@ -233,42 +233,36 @@ public class GameSessionEventTests
             };
             session.StartNewGame();
             var steps = 0;
+            var waitingFor = await session.AdvanceAsync();
 
-            while (session.CurrentState!.Phase != GamePhase.GameOver)
+            while (waitingFor != WaitingFor.GameOver)
             {
                 Assert.True(++steps < 20_000, "The game did not finish.");
 
-                switch (session.CurrentState.Phase)
+                switch (waitingFor)
                 {
-                    case GamePhase.Bidding:
-                        if (await session.AdvanceAiBiddingAsync())
-                        {
-                            Assert.True(session.PlaceHumanBid(BidAction.PassBid.Instance));
-                        }
-
+                    case WaitingFor.HumanBid:
+                        Assert.True(session.PlaceHumanBid(BidAction.PassBid.Instance));
                         break;
 
-                    case GamePhase.TrumpSelection:
-                        // In these seeded games the human is never the stuck dealer (an
-                        // AI always bids), and the AI never calls Hawsey, so an AI always
-                        // names trump.
-                        Assert.False(await session.HandleTrumpSelectionAsync());
-                        break;
-
-                    case GamePhase.RoundScoring:
-                        session.StartNextRound();
+                    case WaitingFor.HumanCard:
+                        Assert.True(session.PlayHumanCard(session.CurrentState!.GetLegalPlays()[0]));
                         break;
 
                     default:
-                        if (await session.AdvanceAiPlaysAsync())
-                        {
-                            Assert.True(session.PlayHumanCard(session.CurrentState.GetLegalPlays()[0]));
-                        }
-
+                        // In these seeded games the human is never the stuck dealer (an
+                        // AI always bids), and the AI never calls Hawsey, so the human
+                        // never names trump or makes an exchange: all that is left to
+                        // wait for is the go-ahead for the next round.
+                        Assert.Equal(WaitingFor.NextRound, waitingFor);
+                        session.StartNextRound();
                         break;
                 }
+
+                waitingFor = await session.AdvanceAsync();
             }
 
+            Assert.Equal(GamePhase.GameOver, session.CurrentState!.Phase);
             Assert.NotNull(session.CurrentState.Winner);
         }
 

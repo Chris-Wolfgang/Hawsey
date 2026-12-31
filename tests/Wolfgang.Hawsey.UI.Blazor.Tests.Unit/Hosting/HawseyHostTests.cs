@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.JSInterop;
 using Wolfgang.Hawsey.Engine.Game;
 using Wolfgang.Hawsey.UI.Shared.Settings;
 
@@ -45,8 +46,15 @@ public sealed class HawseyHostTests
     {
         var services = new ServiceCollection();
 
+        // The store's only dependency. The WebAssembly host builder registers the real
+        // one; bunit's stands in for it here.
+        services.AddSingleton<IJSRuntime>(new BunitJSInterop().JSRuntime);
         HawseyHost.Configure(new RootComponentMappingCollection(), services);
 
-        Assert.Single(services, d => d.ServiceType == typeof(HouseRulesStore));
+        // Resolved the way the page gets it: from a scope, with scope validation on.
+        using var provider = services.BuildServiceProvider(validateScopes: true);
+        using var scope = provider.CreateScope();
+
+        Assert.IsType<HouseRulesStore>(scope.ServiceProvider.GetRequiredService<HouseRulesStore>());
     }
 }
