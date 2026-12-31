@@ -107,6 +107,37 @@ jobs:
           fi
           echo "No published release for ${GITHUB_REF_NAME}; continuing."
 
+      # Every tag rule a later job enforces is checked here, before anything is built or
+      # pushed. release-apps.yaml's `version` job takes only vMAJOR.MINOR.PATCH with an
+      # optional -suffix, and minor and patch of 0-99 (the Android versionCode scheme);
+      # docfx.yaml lists only strict SemVer tags in the version picker. The version check
+      # below strips `v.` and accepts any number, so without this step a tag such as
+      # v.0.4.0 or v0.100.0 got as far as the apps job. Keep the rules in step with
+      # release-apps.yaml: every tag accepted here must be accepted there.
+      - name: Validate the release tag format
+        shell: bash
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          re='^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$'
+          if ! [[ "$TAG_NAME" =~ $re ]]; then
+            echo "::error::Tag '${TAG_NAME}' is not vMAJOR.MINOR.PATCH or vMAJOR.MINOR.PATCH-PRERELEASE (no 'v.' prefix, no leading zeros, no build metadata)."
+            echo "::error::Nothing was built or published. Delete the tag and push a corrected one."
+            exit 1
+          fi
+          minor=${BASH_REMATCH[2]}
+          patch=${BASH_REMATCH[3]}
+          # Compared by length, not with -gt: a number too large for bash makes `[ -gt ]`
+          # fail, and an `if` reads that failure as "not greater". With no leading zeros,
+          # more than two digits is exactly "above 99".
+          if [ "${#minor}" -gt 2 ] || [ "${#patch}" -gt 2 ]; then
+            echo "::error::Tag '${TAG_NAME}': minor and patch must be 0-99 to fit the Android versionCode scheme (MAJOR*10000 + MINOR*100 + PATCH) that release-apps.yaml uses."
+            echo "::error::Nothing was built or published. Delete the tag and push a corrected one."
+            exit 1
+          fi
+          echo "Tag ${TAG_NAME} is a valid release tag."
+
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -124,6 +155,38 @@ jobs:
             9.0.x
             10.0.x
             11.0.x
+
+      # The apps job fails a release whose APK cannot be signed, and it now runs before the
+      # NuGet push - but a missing secret is known now, so say so before the build. Only
+      # secrets this run will read are required: while the tree has no MAUI project,
+      # release-apps.yaml skips the Android build and reads none of them. The expressions
+      # pass only "is it set", never the secret itself.
+      - name: Check the secrets this release will read
+        shell: bash
+        env:
+          # The same path as MAUI_PROJECT in release-apps.yaml.
+          MAUI_PROJECT: src/Wolfgang.Hawsey.UI.Maui/Wolfgang.Hawsey.UI.Maui.csproj
+          HAS_ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+          HAS_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD != '' }}
+          HAS_ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS != '' }}
+          HAS_ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD != '' }}
+        run: |
+          set -euo pipefail
+          if [ ! -f "$MAUI_PROJECT" ]; then
+            echo "$MAUI_PROJECT is not in this tree, so the Android build is skipped and no signing secret is read."
+            exit 0
+          fi
+          missing=()
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            has="HAS_$name"
+            if [ "${!has:-}" != "true" ]; then missing+=("$name"); fi
+          done
+          if [ "${#missing[@]}" -gt 0 ]; then
+            echo "::error::The release APK must be signed with the app's own key, and these repository secrets are not set: ${missing[*]}"
+            echo "::error::Nothing was built or published. Add the secrets (see the list at the top of release-apps.yaml) and re-run this job."
+            exit 1
+          fi
+          echo "All four Android signing secrets are set."
 
       - name: Validate release tag matches every package version
         shell: pwsh
@@ -974,10 +1037,31 @@ jobs:
           Write-Host "Documentation built successfully - release may proceed"
 
   # Publish to NuGet (only if validation passed)
+  #
+  # The NuGet push is the one step of a release that cannot be undone, so it waits for
+  # everything that can still fail: the packages, the docs build and every app artifact
+  # (`apps`). Nothing public happens before it, and the jobs that make the release
+  # visible (trigger-docs, deploy-web, update-release-artifacts) all need it.
+  #
+  # The `if:` names every result instead of relying on the implicit success(): a job
+  # whose `needs` holds a skipped job is itself skipped, and `apps` may be skipped on
+  # purpose one day (a condition of its own). `skipped` is accepted for `apps` only, and
+  # only next to validate-release == 'success': `apps` needs nothing else, so that pair
+  # can only mean "skipped by its own condition", never "skipped because something
+  # before it failed". !cancelled() rather than always(), so a cancelled run publishes
+  # nothing.
   publish-nuget:
     name: Publish to NuGet.org
-    needs: [pack-and-validate, verify-docs-build]
-    if: needs.pack-and-validate.outputs.has-packages == 'true'
+    needs: [validate-release, pack-and-validate, verify-docs-build, apps]
+    if: >-
+      ${{
+        !cancelled()
+        && needs.validate-release.result == 'success'
+        && needs.pack-and-validate.result == 'success'
+        && needs.verify-docs-build.result == 'success'
+        && (needs.apps.result == 'success' || needs.apps.result == 'skipped')
+        && needs.pack-and-validate.outputs.has-packages == 'true'
+      }}
     runs-on: windows-latest
     permissions:
       id-token: write       # OIDC token for NuGet trusted publishing (no stored API key) AND for signing the provenance attestation
@@ -1103,9 +1187,14 @@ jobs:
 
   # Build and deploy versioned documentation via the shared docfx workflow
   # Note: reusable workflow jobs called via `uses:` do not require `runs-on` in the caller
+  #
+  # Runs only after the NuGet push succeeded, so a release that fails before or at the
+  # push leaves the docs site as it was (verify-docs-build already proved the docs build).
+  # The explicit result check, not the implicit success(): see publish-nuget.
   trigger-docs:
     name: Build & Deploy Documentation
-    needs: validate-release
+    needs: publish-nuget
+    if: ${{ !cancelled() && needs.publish-nuget.result == 'success' }}
     permissions:
       contents: write  # Required by docfx.yaml to push to gh-pages branch
     # GitHub's `$/` self-repository syntax is preferred here, but actionlint
@@ -1118,11 +1207,14 @@ jobs:
   # The web app, the Android APK and the Windows zip. Called from here rather than started by
   # `release: published`: GitHub starts no workflow for a release that this run publishes with
   # its own token, and an immutable release accepts no assets after it is published.
+  #
+  # Build only: it uploads artifacts and publishes nothing, so it runs beside the package
+  # jobs and publish-nuget waits for it. deploy-web pushes the web app after the NuGet push.
   apps:
     name: Build the Apps
     needs: validate-release
     permissions:
-      contents: write  # the web job pushes play/ to gh-pages
+      contents: read
     uses: ./.github/workflows/release-apps.yaml  # zizmor: ignore[self-repository]
     with:
       tag: ${{ github.ref_name }}
@@ -1132,6 +1224,80 @@ jobs:
       ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
       ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
 
+  # Push the web app that the apps job built (the `hawsey-web` artifact) to gh-pages
+  # /play/. A job of its own because the build must finish BEFORE the NuGet push and the
+  # site must change only AFTER it, and one reusable-workflow call cannot do both.
+  #
+  # Deliberately in no concurrency group. A group keeps one running and ONE pending job: a
+  # third job that enters it cancels the pending one, even with cancel-in-progress: false,
+  # so a shared `gh-pages` group could cancel a release's pending deploy. The step rebases
+  # and retries its push instead, as docfx.yaml does; the other gh-pages writers touch
+  # other folders, so the rebase is clean.
+  deploy-web:
+    name: Deploy the Web App to gh-pages /play/
+    needs: [apps, publish-nuget]
+    if: ${{ !cancelled() && needs.publish-nuget.result == 'success' && needs.apps.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write  # push play/ to the gh-pages branch
+    steps:
+      - name: Download the web app
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: hawsey-web
+          path: ./web-site
+
+      - name: Deploy to gh-pages /play/
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          # The site is served from https://chris-wolfgang.github.io/Hawsey/play/, and
+          # release-apps.yaml built it for that path. Anything else would deploy an app
+          # that cannot load its own files.
+          if ! grep -q '<base href="/Hawsey/play/" />' ./web-site/index.html; then
+            echo "::error::./web-site/index.html is missing or was not built for /Hawsey/play/."
+            exit 1
+          fi
+
+          # Authenticate with http.extraheader rather than a token in the URL, and
+          # always remove it again.
+          auth=$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)
+          git config --global http.https://github.com/.extraheader "AUTHORIZATION: basic $auth"
+          trap 'git config --global --unset-all http.https://github.com/.extraheader || true' EXIT
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git config --global user.name "github-actions[bot]"
+
+          git clone --depth 1 --branch gh-pages "https://github.com/$GITHUB_REPOSITORY.git" ./gh-pages
+          # Replace play/ as a whole, so nothing from an older release lingers.
+          rm -rf ./gh-pages/play
+          cp -R ./web-site ./gh-pages/play
+          # GitHub Pages runs Jekyll unless the root has .nojekyll, and Jekyll drops
+          # folders starting with "_" - including Blazor's _framework/.
+          touch ./gh-pages/.nojekyll
+
+          cd ./gh-pages
+          git add -A
+          if git diff --cached --quiet; then
+            echo "gh-pages already has this build."
+            exit 0
+          fi
+          git commit -m "Deploy the web app ($TAG_NAME) to /play/"
+          # Another workflow may have pushed since the clone; it writes other folders, so
+          # this commit rebases cleanly onto its commits.
+          for attempt in 1 2 3 4 5; do
+            if git push origin HEAD:gh-pages; then break; fi
+            if [ "$attempt" -eq 5 ]; then
+              echo "::error::Could not push to gh-pages in 5 attempts."
+              exit 1
+            fi
+            echo "::warning::gh-pages push $attempt was rejected; rebasing and trying again."
+            sleep $((attempt * 5))
+            git pull --rebase origin gh-pages
+          done
+          echo "Deployed: https://chris-wolfgang.github.io/Hawsey/play/"
+
   # Attach the NuGet packages, build manifests, coverage report and apps to the GitHub
   # Release, then publish it. The release is always a DRAFT while assets are attached -
   # either one saved in the UI (found by tag) or one created here - because an immutable
@@ -1139,7 +1305,9 @@ jobs:
   update-release-artifacts:
     name: Attach Artifacts and Publish Release
     needs: [validate-release, pack-and-validate, publish-nuget, apps]
-    if: needs.pack-and-validate.outputs.has-packages == 'true'
+    # publish-nuget == 'success' already means the packages exist and `apps` did not fail.
+    # The explicit result check, not the implicit success(): see publish-nuget.
+    if: ${{ !cancelled() && needs.publish-nuget.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write  # Required to create, upload assets to and publish the GitHub Release
