@@ -127,11 +127,18 @@ public class GameSessionConcurrencyTests
     /// A session paced like the app's, whose deals are seeded from Coyote's generator.
     /// Coyote records those seeds in its trace, so replaying a trace deals the same cards.
     /// </summary>
-    private static GameSession NewSession() => new
+    private static GameSession NewSession() => NewSession(new SimpleAiStrategy());
+
+
+
+    /// <summary>
+    /// As <see cref="NewSession()"/>, with <paramref name="ai"/> playing the three AI seats.
+    /// </summary>
+    private static GameSession NewSession(IPlayerStrategy ai) => new
     (
         aiPacing: true,
         randomFactory: () => new Random(Generator.Create().NextInteger(int.MaxValue)),
-        aiStrategy: new SimpleAiStrategy()
+        aiStrategy: ai
     );
 
 
@@ -251,7 +258,7 @@ public class GameSessionConcurrencyTests
 
 
     [Fact]
-    public void StartNewGame_when_an_AI_turn_is_running_keeps_the_old_loop_out_of_the_new_game()
+    public void StartNewGame_when_an_AI_turn_is_running_leaves_the_bidding_waiting_for_the_human()
     {
         RunSystematicTest(async () =>
         {
@@ -259,8 +266,10 @@ public class GameSessionConcurrencyTests
             service.StartNewGame();
 
             // Scenario: the first game's AI bidding loop is sleeping when New Game is
-            // pressed, and the new game starts its own loop. The two loops must never
-            // advance the same bidding round.
+            // pressed, and the new game starts its own loop. However the two loops
+            // interleave, East bids once and the bidding stops at the human. This can't
+            // tell which loop made East's bid: the scenarios below, where the new game
+            // has no loop of its own, check that the old loop stays out of it.
             var oldLoop = Task.Run(service.AdvanceAiBiddingAsync);
             var restart = Task.Run(async () =>
             {
@@ -276,6 +285,176 @@ public class GameSessionConcurrencyTests
                 state.Phase != GamePhase.Bidding || state.NextToAct == GameSession.HumanPosition,
                 $"Bidding stopped at {state.NextToAct} instead of waiting for the human."
             );
+        });
+    }
+
+
+
+    /// <summary>
+    /// Deals a game in which East, first to bid, bids Hawsey: the bidding is over and
+    /// East is next to name trump. One AI move, so a second game gets here quickly.
+    /// </summary>
+    private static async Task StartGameWithEastToNameTrumpAsync(GameSession service)
+    {
+        service.StartNewGame();
+        Assert.False(await service.AdvanceAiBiddingAsync());
+    }
+
+
+
+    /// <summary>
+    /// As <see cref="StartGameWithEastToNameTrumpAsync"/>, then East names trump: East
+    /// is next to make the Hawsey exchange.
+    /// </summary>
+    private static async Task StartGameWithEastToExchangeAsync(GameSession service)
+    {
+        await StartGameWithEastToNameTrumpAsync(service);
+        Assert.False(await service.HandleTrumpSelectionAsync());
+    }
+
+
+
+    /// <summary>
+    /// Deals a game in which East passes and South, the human, bids Hawsey, names
+    /// hearts, makes the exchange and leads: an AI seat is next to play to the first
+    /// trick. The human's moves have no pause, so this too takes one AI move.
+    /// </summary>
+    private static async Task StartGameWithSouthHavingLedAsync(GameSession service)
+    {
+        service.StartNewGame();
+        Assert.True(await service.AdvanceAiBiddingAsync());
+        Assert.True(service.PlaceHumanBid(BidAction.HawseyBid.Instance));
+        Assert.True(service.SelectTrump(Suit.Hearts));
+        var hand = service.CurrentState!.Hands[GameSession.HumanPosition];
+        Assert.True(service.PerformHumanHawseyExchange([hand[0], hand[1]]));
+        Assert.True(service.PlayHumanCard(service.CurrentState.GetLegalPlays()[0]));
+    }
+
+
+
+    // The New Game scenarios below share one shape. The old game's AI step is called, not
+    // passed to Task.Run: it takes its generation from the old game and runs up to its
+    // first pause before the New Game task exists. (Started by Task.Run it could first
+    // run after the New Game, and would then rightly be a loop of the new game.) Nothing
+    // asks the AI to move in the new game, so a move there was made by the old loop.
+    // Where one AI move can get it there, the new game is brought to the phase and seat
+    // the old loop is waiting for: then only the generation tells the two games apart.
+
+    [Fact]
+    public void A_new_game_during_the_AI_bidding_pause_gets_no_bid_from_the_old_games_loop()
+    {
+        RunSystematicTest(async () =>
+        {
+            var service = NewSession();
+            service.StartNewGame();
+
+            var oldLoop = service.AdvanceAiBiddingAsync();
+            var restart = Task.Run(() => service.StartNewGame());
+
+            await Task.WhenAll(oldLoop, restart);
+
+            // Both games open with East to bid, so the turn alone can't tell them apart:
+            // the bid list, cleared by the New Game, can.
+            Assert.Empty(service.Bids);
+            Assert.Equal(PlayerPosition.East, service.CurrentState!.NextToAct);
+        });
+    }
+
+
+
+    [Fact]
+    public void A_new_game_waiting_for_the_same_seat_to_name_trump_is_not_given_it_by_the_old_games_loop()
+    {
+        RunSystematicTest(async () =>
+        {
+            var service = NewSession(new ScriptedBidAi(eastBidsHawsey: true));
+            await StartGameWithEastToNameTrumpAsync(service);
+
+            // The new game is bid out to the same point, East to name trump, so the
+            // phase and the seat match what the old loop is waiting for: only the
+            // generation tells the games apart.
+            var oldLoop = service.HandleTrumpSelectionAsync();
+            var restart = Task.Run(() => StartGameWithEastToNameTrumpAsync(service));
+
+            await Task.WhenAll(oldLoop, restart);
+
+            var state = service.CurrentState!;
+            Assert.True
+            (
+                state is { Phase: GamePhase.TrumpSelection, NextToAct: PlayerPosition.East },
+                $"The new game is in {state.Phase} with {state.NextToAct} to act: the old loop named its trump."
+            );
+        });
+    }
+
+
+
+    [Fact]
+    public void A_new_game_waiting_for_the_same_Hawsey_exchange_is_not_given_it_by_the_old_games_loop()
+    {
+        RunSystematicTest(async () =>
+        {
+            var service = NewSession(new ScriptedBidAi(eastBidsHawsey: true));
+            await StartGameWithEastToExchangeAsync(service);
+
+            var oldLoop = service.HandleHawseyExchangeAsync();
+            var restart = Task.Run(() => StartGameWithEastToExchangeAsync(service));
+
+            await Task.WhenAll(oldLoop, restart);
+
+            var state = service.CurrentState!;
+            Assert.True
+            (
+                state is { Phase: GamePhase.HawseyExchange, HawseyBidder: PlayerPosition.East },
+                $"The new game is in {state.Phase}: the old loop made its Hawsey exchange."
+            );
+        });
+    }
+
+
+
+    [Fact]
+    public void A_new_game_waiting_for_the_same_seat_to_play_is_not_played_into_by_the_old_games_loop()
+    {
+        RunSystematicTest(async () =>
+        {
+            var service = NewSession(new ScriptedBidAi(eastBidsHawsey: false));
+            await StartGameWithSouthHavingLedAsync(service);
+
+            var oldLoop = service.AdvanceAiPlaysAsync();
+            var restart = Task.Run(() => StartGameWithSouthHavingLedAsync(service));
+
+            await Task.WhenAll(oldLoop, restart);
+
+            // South's lead is the only card on the new game's table.
+            var state = service.CurrentState!;
+            Assert.True
+            (
+                state is { Phase: GamePhase.TrickPlay, CompletedTricks.Count: 0, CurrentTrick.Plays.Count: 1 },
+                $"The new game is in {state.Phase} with {state.NextToAct} to act: the old loop played a card into it."
+            );
+        });
+    }
+
+
+
+    [Fact]
+    public void A_new_game_while_AdvanceAsync_runs_the_AI_seats_gets_no_move_from_the_old_games_loop()
+    {
+        RunSystematicTest(async () =>
+        {
+            // East bids Hawsey, names trump, makes the exchange and leads, so the old
+            // loop goes through four phases, each with a pause, before it needs South.
+            var service = NewSession(new ScriptedBidAi(eastBidsHawsey: true));
+            service.StartNewGame();
+
+            var oldLoop = service.AdvanceAsync();
+            var restart = Task.Run(() => service.StartNewGame());
+
+            await Task.WhenAll(oldLoop, restart);
+
+            Assert.Empty(service.Bids);
+            Assert.Equal(GamePhase.Bidding, service.CurrentState!.Phase);
         });
     }
 
@@ -313,8 +492,8 @@ public class GameSessionConcurrencyTests
 
 
     /// <summary>
-    /// Plays the human seat automatically (passes every bid, names hearts, plays the
-    /// first legal card) until the game is over.
+    /// Plays the human seat automatically (passes every bid, names hearts, taps two
+    /// cards at once on every turn to play) until the game is over.
     /// </summary>
     private static async Task PlayToGameOverAsync(GameSession service)
     {
@@ -345,7 +524,14 @@ public class GameSessionConcurrencyTests
                 case GamePhase.TrickPlay:
                     if (await service.AdvanceAiPlaysAsync())
                     {
-                        service.PlayHumanCard(service.CurrentState!.GetLegalPlays()[0]);
+                        // Two taps racing each other on every human turn, so each
+                        // iteration explores a different order of them. One card is
+                        // played, or two when the first tap wins the trick and the
+                        // second then leads the next: both are legal moves.
+                        var legal = service.CurrentState!.GetLegalPlays();
+                        var first = Task.Run(() => service.PlayHumanCard(legal[0]));
+                        var second = Task.Run(() => service.PlayHumanCard(legal[legal.Count - 1]));
+                        await Task.WhenAll(first, second);
                     }
 
                     break;
@@ -356,5 +542,43 @@ public class GameSessionConcurrencyTests
                     break;
             }
         }
+    }
+
+
+
+    /// <summary>
+    /// AI seats whose bidding is the same in every game, so two games can be brought to
+    /// the same phase with the same seat to act: every seat passes, or East bids Hawsey.
+    /// The rest is <see cref="SimpleAiStrategy"/>'s play.
+    /// </summary>
+    private sealed class ScriptedBidAi : IPlayerStrategy
+    {
+        private readonly SimpleAiStrategy _ai = new();
+        private readonly bool _eastBidsHawsey;
+
+
+
+        public ScriptedBidAi(bool eastBidsHawsey)
+        {
+            _eastBidsHawsey = eastBidsHawsey;
+        }
+
+
+
+        public BidAction DecideBid(GameState state, PlayerPosition player) =>
+            _eastBidsHawsey && player == PlayerPosition.East ? BidAction.HawseyBid.Instance : BidAction.PassBid.Instance;
+
+
+
+        public Suit? DecideTrump(GameState state, PlayerPosition player) => _ai.DecideTrump(state, player);
+
+
+
+        public Card DecidePlay(GameState state, PlayerPosition player) => _ai.DecidePlay(state, player);
+
+
+
+        public void DecideHawseyExchange(GameState state, PlayerPosition bidder, out Card[] cardsToDiscard, out Card[] cardsFromPartner) =>
+            _ai.DecideHawseyExchange(state, bidder, out cardsToDiscard, out cardsFromPartner);
     }
 }

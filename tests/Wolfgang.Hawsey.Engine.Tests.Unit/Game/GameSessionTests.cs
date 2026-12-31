@@ -11,8 +11,9 @@ namespace Wolfgang.Hawsey.Engine.Tests.Unit.Game;
 
 /// <summary>
 /// <see cref="GameSession"/> driven synchronously: pacing is off, so every AI loop
-/// completes before its task is returned. The concurrent interleavings are covered
-/// by the Coyote tests (Wolfgang.Hawsey.Engine.Tests.Concurrency).
+/// completes before its task is returned. The Coyote tests
+/// (Wolfgang.Hawsey.Engine.Tests.Concurrency) cover two races under many task
+/// interleavings: a New Game against each AI step, and two taps on one card turn.
 /// </summary>
 public class GameSessionTests
 {
