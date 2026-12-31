@@ -517,6 +517,82 @@ public sealed class IndexTests : BunitContext
 
 
 
+    /// <summary>
+    /// Where a sorted hand shows each card: spades, hearts, clubs, diamonds, and the
+    /// higher rank first within a suit.
+    /// </summary>
+    private static int[] DisplayOrder(IEnumerable<string> cards) =>
+        cards
+            .Select(c => "♠♥♣♦".IndexOf(c[^1]) * 10 + Array.IndexOf(["A", "K", "Q", "J", "10", "9"], c[..^1]))
+            .ToArray();
+
+
+
+    [Fact]
+    public void The_cards_the_partner_gives_in_a_Hawsey_exchange_join_their_suit()
+    {
+        UseSession();
+        var page = Render<IndexPage>();
+        StartHawseyExchange(page);
+        var before = HandText(page);
+
+        page.FindAll(".hand .card")[10].Click();
+        page.FindAll(".hand .card")[11].Click();
+        ClickButton(page, Confirm);
+
+        var after = HandText(page);
+        Assert.Equal(12, after.Length);
+        Assert.NotEqual(before, after);
+        Assert.Equal(DisplayOrder(after).Order().ToArray(), DisplayOrder(after));
+    }
+
+
+
+    [Fact]
+    public void A_Hawsey_exchange_leaves_a_card_the_player_dragged_where_it_was_put()
+    {
+        UseSession();
+        var page = Render<IndexPage>();
+        StartHawseyExchange(page);
+        var dragged = HandText(page)[11];
+
+        page.FindAll(".hand .card")[11].DragStart();
+        page.FindAll(".hand .card")[0].Drop();
+        Assert.Equal(dragged, HandText(page)[0]);
+
+        page.FindAll(".hand .card")[10].Click();
+        page.FindAll(".hand .card")[11].Click();
+        ClickButton(page, Confirm);
+
+        var after = HandText(page);
+        Assert.Equal(dragged, after[0]);
+        Assert.Equal(DisplayOrder(after[1..]).Order().ToArray(), DisplayOrder(after[1..]));
+    }
+
+
+
+    [Fact]
+    public void The_deal_after_sitting_out_a_partners_Hawsey_round_is_sorted()
+    {
+        var session = UseSession
+        (
+            new ScriptedAi((_, player) => player == PlayerPosition.North ? BidAction.HawseyBid.Instance : BidAction.PassBid.Instance)
+        );
+        var page = Render<IndexPage>();
+        ClickButton(page, NewGame);
+        PlayUntil(page, "Next round");
+        Assert.NotEmpty(HandText(page));
+
+        ClickButton(page, "Next round");
+
+        var hand = HandText(page);
+        Assert.Equal(12, hand.Length);
+        Assert.Equal(GamePhase.Bidding, session.CurrentState!.Phase);
+        Assert.Equal(DisplayOrder(hand).Order().ToArray(), DisplayOrder(hand));
+    }
+
+
+
     [Fact]
     public void Drop_when_a_card_is_dragged_right_takes_the_targets_place()
     {
