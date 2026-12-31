@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using Wolfgang.Hawsey.Engine.Bidding;
@@ -25,7 +26,9 @@ namespace Wolfgang.Hawsey.Engine.Game;
 /// player's turn. A stale human move (a double-tap, a tap during an AI turn)
 /// is ignored and reported as <c>false</c>. <c>_generation</c> increments on
 /// every new game, so an AI loop that wakes up after New Game stops instead of
-/// playing into the new game. Events are raised outside the lock.
+/// playing into the new game. <c>_loop</c> increments on every <see cref="AdvanceAsync"/>
+/// call, so only the newest one drives the game: an older one, still in the pause after
+/// a trick when the human plays, stops. Events are raised outside the lock.
 /// <para>
 /// <see cref="TrickCompleted"/>, <see cref="RoundCompleted"/> and <see cref="GameOver"/>
 /// describe the game that was current when the card was played. Each is dropped when a
@@ -65,6 +68,7 @@ public sealed class GameSession
     private readonly List<PlacedBid> _bids = new();
     private Random _random;
     private int _generation;
+    private int _loop;
 
 
 
@@ -191,18 +195,19 @@ public sealed class GameSession
     /// </summary>
     /// <returns>
     /// What the session is waiting for; <see cref="WaitingFor.Nothing"/> when no game has
-    /// started, or a newer move (such as a New Game) took over during an AI pause.
+    /// started, or a newer call took over during an AI pause (the human started a New Game,
+    /// or played a card while a won trick was still showing). Only the newest call goes on.
     /// </returns>
     public async Task<WaitingFor> AdvanceAsync()
     {
-        var generation = CurrentGeneration();
+        var loop = StartLoop();
 
         while (true)
         {
             var state = CurrentState;
 
-            // A New Game during one of the AI pauses below: that game has its own loop.
-            if (state == null || generation != CurrentGeneration())
+            // A newer call took over during one of the AI pauses below, or a New Game started.
+            if (state == null || loop != CurrentLoop())
             {
                 return WaitingFor.Nothing;
             }
@@ -211,7 +216,7 @@ public sealed class GameSession
             {
                 case GamePhase.Bidding:
                     // Stryker disable once Boolean : equivalent, the engine and its tests run without a synchronization context, so ConfigureAwait(true) resumes the same way
-                    if (await AdvanceAiBiddingAsync().ConfigureAwait(false))
+                    if (await AdvanceAiBiddingAsync(loop).ConfigureAwait(false))
                     {
                         return WaitingFor.HumanBid;
                     }
@@ -220,7 +225,7 @@ public sealed class GameSession
 
                 case GamePhase.TrumpSelection:
                     // Stryker disable once Boolean : equivalent, the engine and its tests run without a synchronization context, so ConfigureAwait(true) resumes the same way
-                    if (await HandleTrumpSelectionAsync().ConfigureAwait(false))
+                    if (await HandleTrumpSelectionAsync(loop).ConfigureAwait(false))
                     {
                         return WaitingFor.HumanTrump;
                     }
@@ -229,7 +234,7 @@ public sealed class GameSession
 
                 case GamePhase.HawseyExchange:
                     // Stryker disable once Boolean : equivalent, the engine and its tests run without a synchronization context, so ConfigureAwait(true) resumes the same way
-                    if (await HandleHawseyExchangeAsync().ConfigureAwait(false))
+                    if (await HandleHawseyExchangeAsync(loop).ConfigureAwait(false))
                     {
                         return WaitingFor.HumanHawseyExchange;
                     }
@@ -238,7 +243,7 @@ public sealed class GameSession
 
                 case GamePhase.TrickPlay:
                     // Stryker disable once Boolean : equivalent, the engine and its tests run without a synchronization context, so ConfigureAwait(true) resumes the same way
-                    if (await AdvanceAiPlaysAsync().ConfigureAwait(false) && !PlayForcedLastCard())
+                    if (await AdvanceAiPlaysAsync(loop).ConfigureAwait(false) && !PlayForcedLastCard())
                     {
                         return WaitingFor.HumanCard;
                     }
@@ -276,17 +281,19 @@ public sealed class GameSession
     /// <see langword="true"/> when the human is next to bid; <see langword="false"/> when
     /// bidding is over or not open, or a new game was started while it ran.
     /// </returns>
-    public async Task<bool> AdvanceAiBiddingAsync()
-    {
-        var generation = CurrentGeneration();
+    public Task<bool> AdvanceAiBiddingAsync() => AdvanceAiBiddingAsync(CurrentLoop());
 
+
+
+    private async Task<bool> AdvanceAiBiddingAsync(LoopId loop)
+    {
         while (true)
         {
             PlayerPosition bidder;
 
             lock (_sync)
             {
-                if (!TryGetOpenBidding(generation, out var open))
+                if (!TryGetOpenBidding(loop, out var open))
                 {
                     return false;
                 }
@@ -306,7 +313,7 @@ public sealed class GameSession
             lock (_sync)
             {
                 // Another loop, a new game or a human move may have moved on while we slept.
-                if (!TryGetOpenBidding(generation, out var state) || state.NextToAct != bidder)
+                if (!TryGetOpenBidding(loop, out var state) || state.NextToAct != bidder)
                 {
                     return false;
                 }
@@ -339,7 +346,7 @@ public sealed class GameSession
 
         lock (_sync)
         {
-            if (!TryGetOpenBidding(_generation, out var state) || state.NextToAct != HumanPosition)
+            if (!TryGetOpenBidding(new LoopId(_generation, _loop), out var state) || state.NextToAct != HumanPosition)
             {
                 return false;
             }
@@ -394,14 +401,17 @@ public sealed class GameSession
     /// <see langword="true"/> when the human must name trump; <see langword="false"/> when
     /// an AI named it, it is not the trump selection phase, or a new game was started.
     /// </returns>
-    public async Task<bool> HandleTrumpSelectionAsync()
+    public Task<bool> HandleTrumpSelectionAsync() => HandleTrumpSelectionAsync(CurrentLoop());
+
+
+
+    private async Task<bool> HandleTrumpSelectionAsync(LoopId loop)
     {
-        var generation = CurrentGeneration();
         PlayerPosition picker;
 
         lock (_sync)
         {
-            if (generation != _generation || _state is not { Phase: GamePhase.TrumpSelection, NextToAct: { } next })
+            if (!IsCurrent(loop) || _state is not { Phase: GamePhase.TrumpSelection, NextToAct: { } next })
             {
                 return false;
             }
@@ -419,8 +429,8 @@ public sealed class GameSession
 
         lock (_sync)
         {
-            // Stryker disable once Logical : not seen by the unit tests Stryker runs, a New Game's state is in the Bidding phase, so the guard's first two terms disagree only once the new game reaches this phase and seat before this loop wakes (the Coyote tests set that up and fail without the generation term)
-            if (generation != _generation || _state is not { Phase: GamePhase.TrumpSelection } || _state.NextToAct != picker)
+            // Stryker disable once Logical : not seen by the unit tests Stryker runs. The guard's first two terms disagree in two cases. A New Game's state is in the Bidding phase, so it must reach this phase and seat before this loop wakes (the Coyote tests set that up and fail without the first term). Or a newer AdvanceAsync call took over in the same game, and then that call makes the same move
+            if (!IsCurrent(loop) || _state is not { Phase: GamePhase.TrumpSelection } || _state.NextToAct != picker)
             {
                 return false;
             }
@@ -523,14 +533,17 @@ public sealed class GameSession
     /// exchange; <see langword="false"/> when an AI made it, it is not the exchange phase,
     /// or a new game was started.
     /// </returns>
-    public async Task<bool> HandleHawseyExchangeAsync()
+    public Task<bool> HandleHawseyExchangeAsync() => HandleHawseyExchangeAsync(CurrentLoop());
+
+
+
+    private async Task<bool> HandleHawseyExchangeAsync(LoopId loop)
     {
-        var generation = CurrentGeneration();
         PlayerPosition bidder;
 
         lock (_sync)
         {
-            if (generation != _generation || _state is not { Phase: GamePhase.HawseyExchange, HawseyBidder: { } hawseyBidder })
+            if (!IsCurrent(loop) || _state is not { Phase: GamePhase.HawseyExchange, HawseyBidder: { } hawseyBidder })
             {
                 return false;
             }
@@ -548,8 +561,8 @@ public sealed class GameSession
 
         lock (_sync)
         {
-            // Stryker disable once Logical : not seen by the unit tests Stryker runs, a New Game's state is in the Bidding phase, so the guard's first two terms disagree only once the new game reaches this phase and seat before this loop wakes (the Coyote tests set that up and fail without the generation term)
-            if (generation != _generation || _state is not { Phase: GamePhase.HawseyExchange } || _state.HawseyBidder != bidder)
+            // Stryker disable once Logical : not seen by the unit tests Stryker runs. The guard's first two terms disagree in two cases. A New Game's state is in the Bidding phase, so it must reach this phase and seat before this loop wakes (the Coyote tests set that up and fail without the first term). Or a newer AdvanceAsync call took over in the same game, and then that call makes the same move
+            if (!IsCurrent(loop) || _state is not { Phase: GamePhase.HawseyExchange } || _state.HawseyBidder != bidder)
             {
                 return false;
             }
@@ -629,13 +642,15 @@ public sealed class GameSession
     /// <see langword="true"/> when the human is next to play; <see langword="false"/> when
     /// the round or the game ended, it is not trick play, or a new game was started.
     /// </returns>
-    public async Task<bool> AdvanceAiPlaysAsync()
-    {
-        var generation = CurrentGeneration();
+    public Task<bool> AdvanceAiPlaysAsync() => AdvanceAiPlaysAsync(CurrentLoop());
 
+
+
+    private async Task<bool> AdvanceAiPlaysAsync(LoopId loop)
+    {
         while (true)
         {
-            if (NextToPlay(generation) is not { } player)
+            if (NextToPlay(loop) is not { } player)
             {
                 return false;
             }
@@ -648,7 +663,7 @@ public sealed class GameSession
             // Stryker disable once Boolean : equivalent, the engine and its tests run without a synchronization context, so ConfigureAwait(true) resumes the same way
             await PauseAsync(400).ConfigureAwait(false);
 
-            var outcome = PlayAiCard(generation, player);
+            var outcome = PlayAiCard(loop, player);
 
             if (outcome == null)
             {
@@ -661,7 +676,7 @@ public sealed class GameSession
             {
                 // New Game since the card was played (from a StateChanged handler, or on
                 // another thread): the old game's trick must not be announced into it.
-                if (!IsCurrentGame(generation))
+                if (!IsCurrentGame(loop.Game))
                 {
                     return false;
                 }
@@ -671,8 +686,9 @@ public sealed class GameSession
                 await PauseAsync(800).ConfigureAwait(false);
 
                 // New Game during the pause: the finished game's round or game end
-                // must not be announced into the new game.
-                if (!IsCurrentGame(generation))
+                // must not be announced into the new game. A newer loop of the same game
+                // doesn't count: only this one knows that its card ended the round.
+                if (!IsCurrentGame(loop.Game))
                 {
                     return false;
                 }
@@ -718,15 +734,15 @@ public sealed class GameSession
 
 
     /// <summary>
-    /// The seat that plays the next card in game <paramref name="generation"/>, or
-    /// <see langword="null"/> when that game is not in trick play or is no longer the
-    /// current game.
+    /// The seat that plays the next card for <paramref name="loop"/>, or
+    /// <see langword="null"/> when the game is not in trick play or the loop may no
+    /// longer act (a New Game started, or a newer <see cref="AdvanceAsync"/> call took over).
     /// </summary>
-    private PlayerPosition? NextToPlay(int generation)
+    private PlayerPosition? NextToPlay(LoopId loop)
     {
         lock (_sync)
         {
-            return generation == _generation && _state is { Phase: GamePhase.TrickPlay, NextToAct: { } next }
+            return IsCurrent(loop) && _state is { Phase: GamePhase.TrickPlay, NextToAct: { } next }
                 ? next
                 : null;
         }
@@ -736,17 +752,17 @@ public sealed class GameSession
 
     /// <summary>
     /// Plays <paramref name="player"/>'s AI card under the lock. Returns null when
-    /// the game moved on while the AI was "thinking" (new game, or no longer that
-    /// player's turn); otherwise what the move completed, so the caller can raise
+    /// the game moved on while the AI was "thinking" (new game, a newer loop, or no
+    /// longer that player's turn); otherwise what the move completed, so the caller can raise
     /// the events outside the lock. Only the loop that made the transition reports
     /// it, so a round or game end is announced exactly once.
     /// </summary>
-    private PlayOutcome? PlayAiCard(int generation, PlayerPosition player)
+    private PlayOutcome? PlayAiCard(LoopId loop, PlayerPosition player)
     {
         lock (_sync)
         {
-            // Stryker disable once Logical : not seen by the unit tests Stryker runs, a New Game's state is in the Bidding phase, so the guard's first two terms disagree only once the new game reaches this phase and seat before this loop wakes (the Coyote tests set that up and fail without the generation term)
-            if (generation != _generation || _state is not { Phase: GamePhase.TrickPlay } || _state.NextToAct != player)
+            // Stryker disable once Logical : not seen by the unit tests Stryker runs. The guard's first two terms disagree in two cases. A New Game's state is in the Bidding phase, so it must reach this phase and seat before this loop wakes (the Coyote tests set that up and fail without the first term). Or a newer AdvanceAsync call took over in the same game, and then that call makes the same move
+            if (!IsCurrent(loop) || _state is not { Phase: GamePhase.TrickPlay } || _state.NextToAct != player)
             {
                 return null;
             }
@@ -839,16 +855,50 @@ public sealed class GameSession
 
 
 
+    /// <summary>Which game an AI loop plays, and which <see cref="AdvanceAsync"/> call it belongs to.</summary>
+    [StructLayout(LayoutKind.Auto)]
+    private readonly record struct LoopId(int Game, int Call);
+
+
+
+    /// <summary>Makes the caller the loop that drives the game: any older one stops at its next step.</summary>
+    private LoopId StartLoop()
+    {
+        lock (_sync)
+        {
+            // Stryker disable once Update : equivalent, any change to the counter invalidates an older loop
+            _loop++;
+            return new LoopId(_generation, _loop);
+        }
+    }
+
+
+
+    private LoopId CurrentLoop()
+    {
+        lock (_sync)
+        {
+            return new LoopId(_generation, _loop);
+        }
+    }
+
+
+
+    /// <summary>Whether <paramref name="loop"/> may still act. Call it under the lock.</summary>
+    private bool IsCurrent(LoopId loop) => loop.Game == _generation && loop.Call == _loop;
+
+
+
     /// <summary>
-    /// Whether bidding is still open in game <paramref name="generation"/>, and if so
+    /// Whether <paramref name="loop"/> may still act and bidding is open, and if so
     /// the state to act on. A Try-method rather than
     /// <c>[MemberNotNullWhen]</c>: that attribute is not in netstandard2.0, and a second
     /// PolySharp polyfill makes the engine build non-reproducible (see the engine's
     /// .csproj).
     /// </summary>
-    private bool TryGetOpenBidding(int generation, out GameState state)
+    private bool TryGetOpenBidding(LoopId loop, out GameState state)
     {
-        if (generation == _generation && _state is { Phase: GamePhase.Bidding } openState)
+        if (IsCurrent(loop) && _state is { Phase: GamePhase.Bidding } openState)
         {
             state = openState;
             return true;

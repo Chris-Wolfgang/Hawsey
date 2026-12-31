@@ -54,7 +54,7 @@ while (true)
 }
 ```
 
-The session pauses between AI moves so a person can follow them. It raises `StateChanged`, `TrickCompleted`, `RoundCompleted` and `GameOver` for a UI to redraw. A move made out of turn, such as a double-tap, is ignored and returns `false`.
+The session pauses between AI moves so a person can follow them. It raises `StateChanged`, `TrickCompleted`, `RoundCompleted` and `GameOver` for a UI to redraw. A move made out of turn, such as a double-tap, is ignored and returns `false`. Only the newest `AdvanceAsync()` call drives the game: when it is called again while an earlier call is still in a pause (after a New Game, or a card played while a won trick is showing), the earlier call stops and returns `WaitingFor.Nothing`.
 
 ## Drive the rules directly: `GameEngine`
 
