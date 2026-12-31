@@ -63,7 +63,7 @@ brought it back to 90.06%. The remaining survivors in these two files are accept
 |---|---|
 | `ConfigureAwait(false)` becomes `true` | Equivalent: the engine and its tests run without a synchronization context. |
 | `_generation++` becomes `--` | Equivalent: any change to the counter invalidates a stale AI loop. |
-| `\|\|` and `&&` variants of the "the game moved on during the pause" guards | Equivalent in every reachable state: a New Game's state is always in the Bidding phase, so each guard's first two terms can't disagree. The Coyote tests cover these races. |
+| `\|\|` and `&&` variants of the "the game moved on during the pause" guards | Equivalent for the unit tests, which are what Stryker runs: a New Game's state is in the Bidding phase, so each guard's first two terms disagree only when the new game reaches the old loop's phase and seat before the old loop wakes, and with the app's AI the pause is too short for that. The Coyote tests set that up (a new game waiting for the same seat to name trump, make the Hawsey exchange or play a card) and fail when the generation term is removed. |
 | `CompletedTricks.Count > 0` becomes `>= 0` | Equivalent: after any play, either the current trick holds a card or a trick has just completed. |
 | `>` becomes `>=` and `<` becomes `<=` in the AI's rank comparisons | Equivalent: the only equal ranks are the two copies of one card. |
 | The game-over winner expression | Replaced by the engine's own `GameState.Winner` (#862). |

@@ -12,8 +12,11 @@ namespace Wolfgang.Hawsey.Engine.Tests.Unit.Game;
 /// A New Game started while an AI loop is paused must stop that loop: it may not
 /// move, or announce a trick, round or game, into the new game. Each test starts an
 /// AI step on a paced service (a pause of 400 ms or more), starts a New Game before
-/// the pause can end, and checks the old loop gives up. The Coyote tests explore
-/// the same races under every interleaving; these pin each guard directly.
+/// the pause can end, and checks the old loop gives up. The Coyote tests
+/// (Wolfgang.Hawsey.Engine.Tests.Concurrency) run a New Game against the pause before
+/// an AI bid, trump call, Hawsey exchange and card under many task interleavings,
+/// with the new game brought to the phase and seat the old loop is waiting for. They
+/// do not cover the pause after a trick; these pin each guard directly.
 /// </summary>
 public class GameSessionNewGameDuringPauseTests
 {
