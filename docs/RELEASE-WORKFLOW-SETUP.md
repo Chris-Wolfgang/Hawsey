@@ -43,7 +43,7 @@ A published release and its assets can then no longer be changed. The workflow s
 
 **Location:** Settings → Rules → Rulesets
 
-This repository does not carry the template's `Setup-BranchRuleset.ps1`; the `main` ruleset is configured by hand. (`scripts/Fix-BranchRuleset.ps1` is template-synced and calls `Setup-BranchRuleset.ps1`, so it does not run here as is.) It has these rules:
+This repository does not carry the template's `Setup-BranchRuleset.ps1` or `Fix-BranchRuleset.ps1`; the `main` ruleset is configured by hand. It has these rules:
 
 - ✅ **Require a pull request before merging**
 - ✅ **Require status checks to pass before merging**:

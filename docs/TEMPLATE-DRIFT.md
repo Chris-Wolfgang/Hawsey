@@ -56,5 +56,9 @@ These are template-only by design: `scripts/setup.ps1`, `scripts/Setup-BranchRul
 `docs/repository-baseline.md`, `.github/workflows/template-deps.yaml`, and the template's own
 `changelog/unreleased/*.md` fragments.
 
+`scripts/Fix-BranchRuleset.ps1` was removed (#1359). It recreates the ruleset through
+`Setup-BranchRuleset.ps1`, which this repository does not have, so it could never succeed here.
+`scripts/upgrade.ps1` still lists it as a missing template file; decline it when syncing.
+
 `.github/ISSUE_TEMPLATE/upstream_gap.yaml` is also skipped. Hawsey is an application with
 no upstream library to report gaps in.
