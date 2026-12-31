@@ -43,6 +43,9 @@ public sealed class GameRunner
     /// <param name="random">The random number generator.</param>
     /// <returns>The final game state after a team has won.</returns>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="strategy"/>, <paramref name="rules"/>, or <paramref name="random"/> is <c>null</c>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// <paramref name="firstDealer"/> is not a defined <see cref="PlayerPosition"/>.
+    /// </exception>
     public GameState RunGame
     (
         IPlayerStrategy strategy,

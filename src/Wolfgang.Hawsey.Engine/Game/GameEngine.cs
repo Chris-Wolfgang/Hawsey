@@ -49,6 +49,9 @@ public sealed class GameEngine
     /// <param name="random">The random number generator for shuffling.</param>
     /// <returns>A new game state ready for bidding.</returns>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="rules"/> or <paramref name="random"/> is <c>null</c>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// <paramref name="firstDealer"/> is not a defined <see cref="PlayerPosition"/>.
+    /// </exception>
     public GameState StartGame(HouseRules rules, PlayerPosition firstDealer, Random random)
     {
         // Stryker disable once Statement,Block : equivalent, the GameState constructor below throws the same exception for the same parameter; kept for a clear stack trace
@@ -61,6 +64,13 @@ public sealed class GameEngine
         if (random == null)
         {
             throw new ArgumentNullException(nameof(random));
+        }
+
+        // Bidding ends when the turn comes back to the dealer, so a seat that is not at
+        // the table would leave the auction with no end (or fail later, inside the deal).
+        if (firstDealer < PlayerPosition.North || firstDealer > PlayerPosition.West)
+        {
+            throw new ArgumentOutOfRangeException(nameof(firstDealer), firstDealer, "Not a defined player position.");
         }
 
         var hands = Deal(firstDealer, random);
