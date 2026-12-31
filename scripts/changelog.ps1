@@ -14,6 +14,8 @@
               "assemble" produces). Always validates every fragment's format.
     assemble  Insert a "## [<version>] - <date>" section under "## [Unreleased]" in CHANGELOG.md from the
               fragments, grouped by type, then delete the fragments. -Version defaults to the derived bump.
+              Also updates the link references at the foot: "[Unreleased]: .../compare/<tag>...HEAD" moves
+              to the new tag and a "[<version>]: .../compare/<previous tag>...<new tag>" line is added.
     bump      Print the derived next version (from the newest "## [x.y.z]" heading and the fragment types):
               breaking -> major (0.x: minor), feature -> minor, fix/docs/internal -> patch.
 .PARAMETER Command
@@ -259,6 +261,37 @@ function Invoke-Assemble
 
     $block = @($section -split "`n") + @('')
     $lines.InsertRange($insertAt, [string[]]$block)
+
+    # Keep the link references at the foot in step with the headings: the new version takes
+    # the comparison [Unreleased] had until now, and [Unreleased] starts from the new tag.
+    $linkAt = -1
+    $repoUrl = ''
+    $previousTag = ''
+    for ($i = 0; $i -lt $lines.Count; $i++)
+    {
+        if ($lines[$i] -match '^\[Unreleased\]:\s*(?<repo>\S+?)/compare/(?<from>\S+?)\.\.\.HEAD\s*$')
+        {
+            $linkAt = $i
+            $repoUrl = $Matches['repo']
+            $previousTag = $Matches['from']
+            break
+        }
+    }
+    if ($linkAt -lt 0)
+    {
+        Write-Host "No '[Unreleased]: <repo>/compare/<tag>...HEAD' link reference in $ChangelogPath; link references left as they are"
+    }
+    else
+    {
+        $tagPrefix = ''
+        if ($previousTag -match '^v') { $tagPrefix = 'v' }
+        $lines[$linkAt] = "[Unreleased]: $repoUrl/compare/$tagPrefix$Version...HEAD"
+        $versionLink = "[$Version]:"
+        if (@($lines | Where-Object { $_.StartsWith($versionLink) }).Count -eq 0)
+        {
+            $lines.Insert($linkAt + 1, "$versionLink $repoUrl/compare/$previousTag...$tagPrefix$Version")
+        }
+    }
     Set-Content -Path $ChangelogPath -Value ($lines -join "`n") -NoNewline
     Add-Content -Path $ChangelogPath -Value ''
 
