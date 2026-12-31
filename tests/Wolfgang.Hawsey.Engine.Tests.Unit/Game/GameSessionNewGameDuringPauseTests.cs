@@ -154,6 +154,137 @@ public class GameSessionNewGameDuringPauseTests
 
 
 
+    /// <summary>
+    /// Everyone passes and North, stuck as dealer, names trump: <paramref name="session"/>
+    /// is left at North's lead of the first trick.
+    /// </summary>
+    private static async Task ReachTheFirstLeadAsync(GameSession session, HouseRules rules)
+    {
+        session.StartNewGame(rules);
+        Assert.True(await session.AdvanceAiBiddingAsync());
+        Assert.True(session.PlaceHumanBid(BidAction.PassBid.Instance));
+        Assert.False(await session.AdvanceAiBiddingAsync());
+        Assert.False(await session.HandleTrumpSelectionAsync());
+        Assert.Equal(GamePhase.TrickPlay, session.CurrentState!.Phase);
+    }
+
+
+
+    [Fact]
+    public async Task A_new_game_started_as_an_AI_seat_completes_a_trick_is_not_told_who_won_the_old_trick()
+    {
+        // North leads and East follows; then the human plays, and West completes the
+        // trick. The New Game comes from the StateChanged raised for West's card, before
+        // the trick is announced.
+        var session = TestGameSessions.Unpaced();
+        await ReachTheFirstLeadAsync(session, HouseRules.Default);
+        Assert.True(await session.AdvanceAiPlaysAsync());
+        Assert.True(session.PlayHumanCard(session.CurrentState!.GetLegalPlays()[0]));
+
+        var newGames = 0;
+        session.StateChanged += (_, _) =>
+        {
+            if (session.CurrentState is { Phase: GamePhase.TrickPlay, CompletedTricks.Count: 1 })
+            {
+                newGames++;
+                session.StartNewGame();
+            }
+        };
+        var tricks = 0;
+        session.TrickCompleted += (_, _) => tricks++;
+
+        Assert.False(await session.AdvanceAiPlaysAsync());
+
+        Assert.Equal(1, newGames);
+        Assert.Equal(0, tricks);
+        Assert.Equal(GamePhase.Bidding, session.CurrentState.Phase);
+    }
+
+
+
+    [Fact]
+    public async Task A_new_game_started_as_the_human_completes_a_trick_is_not_told_who_won_the_old_trick()
+    {
+        var session = TestGameSessions.Unpaced();
+        await ReachTheFirstLeadAsync(session, HouseRules.Default);
+
+        var humanCompletesTheTrick = false;
+        var newGames = 0;
+        session.StateChanged += (_, _) =>
+        {
+            if (humanCompletesTheTrick && newGames == 0)
+            {
+                newGames++;
+                session.StartNewGame();
+            }
+        };
+        var tricks = 0;
+        session.TrickCompleted += (_, _) => tricks++;
+
+        // Play on until the human is the last to play to a trick; the New Game comes
+        // from the StateChanged raised for that card, before the trick is announced.
+        while (!humanCompletesTheTrick && await session.AdvanceAiPlaysAsync())
+        {
+            humanCompletesTheTrick = session.CurrentState!.CurrentTrick is { Plays.Count: 3 };
+            var tricksBefore = tricks;
+
+            Assert.True(session.PlayHumanCard(session.CurrentState.GetLegalPlays()[0]));
+
+            if (humanCompletesTheTrick)
+            {
+                Assert.Equal(tricksBefore, tricks);
+            }
+        }
+
+        Assert.True(humanCompletesTheTrick, "The deal should let the human complete a trick.");
+        Assert.Equal(1, newGames);
+        Assert.Equal(GamePhase.Bidding, session.CurrentState!.Phase);
+    }
+
+
+
+    [Theory]
+    [InlineData(100, GamePhase.RoundScoring)]
+    [InlineData(1, GamePhase.GameOver)]
+    public async Task A_new_game_started_when_the_human_wins_the_last_trick_is_not_told_the_old_round_or_game_ended(int pointsToWin, GamePhase oldGamePhase)
+    {
+        // The human's card has no pause after it, so nothing but the check before each
+        // announcement keeps the old round or game out of the new one. The deal matters:
+        // with this seed the human completes the last trick.
+        var session = TestGameSessions.Unpaced(seed: 3);
+        var humanIsPlaying = false;
+        var endedIn = new List<GamePhase>();
+        var endedByTheHuman = false;
+        var announcements = 0;
+        session.TrickCompleted += (_, _) =>
+        {
+            if (session.CurrentState!.Phase != GamePhase.TrickPlay)
+            {
+                endedIn.Add(session.CurrentState.Phase);
+                endedByTheHuman = humanIsPlaying;
+                session.StartNewGame();
+            }
+        };
+        session.RoundCompleted += (_, _) => announcements++;
+        session.GameOver += (_, _) => announcements++;
+
+        await ReachTheFirstLeadAsync(session, new HouseRules { PointsToWin = pointsToWin });
+
+        while (await session.AdvanceAiPlaysAsync())
+        {
+            humanIsPlaying = true;
+            Assert.True(session.PlayHumanCard(session.CurrentState!.GetLegalPlays()[0]));
+            humanIsPlaying = false;
+        }
+
+        Assert.Equal(oldGamePhase, Assert.Single(endedIn));
+        Assert.True(endedByTheHuman, "The deal should let the human complete the last trick.");
+        Assert.Equal(0, announcements);
+        Assert.Equal(GamePhase.Bidding, session.CurrentState!.Phase);
+    }
+
+
+
     [Fact]
     public async Task HandleHawseyExchangeAsync_stops_when_a_new_game_starts_during_its_pause()
     {
