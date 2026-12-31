@@ -4,16 +4,26 @@ This guide explains how this repository's `release.yaml` workflow is configured 
 
 ## Overview
 
-The release workflow runs when you **push a version tag** (`vX.Y.Z`). It creates the GitHub Release itself, so never click **Publish release** in the UI. It:
+The release workflow runs when you **push a version tag** (`vX.Y.Z`). It creates the GitHub Release itself, so never click **Publish release** in the UI. It works in this order:
+
+Before anything is public:
+- ✅ Checks the tag format (`vMAJOR.MINOR.PATCH`, optionally `-suffix`; minor and patch 0-99) and, once the MAUI app is on `main`, that the Android signing secrets are set
 - ✅ Checks that every packed `src/` project has the tag's version
 - ✅ Tests all target frameworks per test project on Windows
 - ✅ Enforces line coverage: 95% for `src/` assemblies, 100% for test assemblies
 - ✅ Packs the NuGet packages and smoke-tests installing them
 - ✅ Verifies the documentation builds
+- ✅ Builds the web app (and, later, the Android APK and the Windows zip) through `release-apps.yaml`
+
+The one step that cannot be undone, which runs only when all of the above succeeded:
 - ✅ Attests build provenance and publishes to NuGet.org through Trusted Publishing
+
+Only after the NuGet push succeeded:
 - ✅ Deploys the documentation
-- ✅ Builds the web app (deployed to `/play/`) through `release-apps.yaml`
+- ✅ Deploys the web app to `/play/`
 - ✅ Attaches the packages, SBOMs, reproducible-build manifests and coverage report to a **draft** GitHub Release, then publishes it
+
+So a release that fails before or at the NuGet push leaves NuGet.org, the docs site, `/play/` and the Releases page as they were.
 
 The Android APK and the Windows zip are not built yet. The .NET MAUI app is on the `dev/maui` branch, and while `main` has no MAUI project `release-apps.yaml` skips both builds with a notice and the release has neither file. Once the app is on `main`, the same workflow builds them and the release must have both attached.
 
@@ -37,7 +47,7 @@ A published release and its assets can then no longer be changed. The workflow s
 
 ### Android Signing
 
-`release-apps.yaml` signs the APK with the `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD` repository secrets. They are needed only once the MAUI app is on `main`: until then the Android build is skipped and no secret is read. After that, a release without them fails the app build and stays a draft.
+`release-apps.yaml` signs the APK with the `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD` repository secrets. They are needed only once the MAUI app is on `main`: until then the Android build is skipped and no secret is read. After that, a release without them fails in `validate-release`, before anything is built or published.
 
 ### Branch Protection
 
@@ -66,6 +76,7 @@ Trigger: a pushed v* tag
   │
   ├─ validate-release (Windows)
   │    • Refuse a release that was already published in the UI
+  │    • Check the tag format and the secrets this release will read
   │    • Check every packed project has the tag's version
   │    • Build, test every framework, collect coverage
   │    • Enforce the coverage thresholds; upload the coverage report
@@ -77,22 +88,33 @@ Trigger: a pushed v* tag
   │
   ├─ verify-docs-build (Windows)          needs: validate-release, pack-and-validate
   │
-  ├─ publish-nuget (Windows)              needs: pack-and-validate, verify-docs-build
+  ├─ apps                                 needs: validate-release
+  │    • Calls release-apps.yaml: builds the web app and uploads it as an artifact
+  │    • Android APK and Windows zip: skipped until the MAUI app is on main
+  │    • Publishes nothing
+  │
+  ├─ publish-nuget (Windows)              needs: validate-release, pack-and-validate,
+  │    │                                         verify-docs-build, apps
   │    • Attest build provenance for each .nupkg
   │    • NuGet/login (OIDC), then push to NuGet.org
   │
-  ├─ trigger-docs                         needs: validate-release
+  │  The three jobs below run only when publish-nuget succeeded, beside each other:
+  │
+  ├─ trigger-docs                         needs: publish-nuget
   │    • Calls docfx.yaml to build and deploy the docs to GitHub Pages
   │
-  ├─ apps                                 needs: validate-release
-  │    • Calls release-apps.yaml: web app to /play/
-  │    • Android APK and Windows zip: skipped until the MAUI app is on main
+  ├─ deploy-web                           needs: apps, publish-nuget
+  │    • Push the web app artifact to gh-pages /play/
   │
   └─ update-release-artifacts             needs: validate-release, pack-and-validate, publish-nuget, apps
        • Attach packages, SBOMs, manifests and the coverage report to a draft release
        • Attach the APK and the Windows zip when the apps job built them
        • Publish the release
 ```
+
+`publish-nuget` and the three jobs after it state the results they need in an explicit `if:` instead of relying on the default. `publish-nuget` runs when `validate-release`, `pack-and-validate` and `verify-docs-build` succeeded and `apps` succeeded (or was skipped by a condition of its own). A failed or cancelled job, or a cancelled run, stops it.
+
+The docs deploy, the web deploy and the GitHub Release do not wait for each other. If one of them fails after the NuGet push, the other two still finish; re-run the failed job from the Actions tab.
 
 ## Before a Release
 
@@ -125,6 +147,14 @@ Do **not** click **"Publish release"**. The workflow refuses a release that is a
 
 ## Troubleshooting
 
+### "Tag ... is not vMAJOR.MINOR.PATCH" or "minor and patch must be 0-99"
+
+The tag has a form a later job cannot use (`v.0.4.0`, `v0.4`, `v0.100.0`). Nothing was built or published: delete the tag and push a corrected one.
+
+### "The release APK must be signed ... these repository secrets are not set"
+
+Add the secrets the message names (see [Android Signing](#android-signing)) and re-run the job. Nothing was built or published.
+
 ### "Release tag ... does not match"
 
 The message names each packed project whose `<Version>` differs from the tag. Nothing was published yet: delete the tag, fix the version on `main`, and push the tag again.
@@ -136,6 +166,10 @@ Delete the release and its tag, then push the tag again. To keep hand-written no
 ### The release is still a draft
 
 A job failed before the last step. Fix the cause and re-run the failed jobs from the Actions tab; the workflow reuses the draft.
+
+### The package is on NuGet.org but the docs or `/play/` are old
+
+`trigger-docs` or `deploy-web` failed after the NuGet push. Re-run the failed job from the Actions tab: the push is not repeated, and the web app is deployed from the artifact the run already built.
 
 ### NuGet login or push fails
 

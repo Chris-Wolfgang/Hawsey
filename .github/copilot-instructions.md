@@ -66,7 +66,7 @@ pwsh ./scripts/build-pr.ps1
 - `.github/workflows/protected-files.yaml`: protected-files guard
 - `.github/workflows/release.yaml`: release on a pushed `vX.Y.Z` tag (the workflow creates the draft GitHub Release and publishes it; a Release published in the UI is refused)
 - `.github/workflows/docfx.yaml`: documentation build and deploy
-- Other workflows cover CodeQL, Semgrep, Scorecard, Stryker mutation testing, Coyote, fuzzing, benchmarks, the AOT smoke test, reproducible builds, and `release-apps.yaml` (deploys the Blazor app).
+- Other workflows cover CodeQL, Semgrep, Scorecard, Stryker mutation testing, Coyote, fuzzing, benchmarks, the AOT smoke test, reproducible builds, and `release-apps.yaml` (builds the apps; `release.yaml` deploys the Blazor app).
 - `ISSUE_TEMPLATE/`, `pull_request_template.md`, `CODEOWNERS`, `dependabot.yml`
 
 ## Agent Guidelines
