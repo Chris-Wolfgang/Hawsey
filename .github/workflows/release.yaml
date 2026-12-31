@@ -195,6 +195,11 @@ jobs:
             }
           }
 
+          # Test assemblies that ran with coverage collection. The coverage gate below fails
+          # when one of them has no row in the report (the same check as pr.yaml Stage 1).
+          $ranAssembliesFile = Join-Path $env:RUNNER_TEMP 'release-ran-test-assemblies.txt'
+          Set-Content -Path $ranAssembliesFile -Value @()
+
           $testProjects = Get-ChildItem -Path './tests' -Recurse -Filter '*Test*.csproj'
 
           if ($testProjects.Count -eq 0) {
@@ -302,6 +307,7 @@ jobs:
 
             Write-Host "Detected frameworks: $($frameworks -join ', ')" -ForegroundColor Cyan
 
+            $coverageCollected = $false
             foreach ($fw in $frameworks) {
               if ([string]::IsNullOrWhiteSpace($fw)) {
                 Write-Host "Testing project $($testProj.Name) without explicit --framework (using SDK/MSBuild defaults)" -ForegroundColor Yellow
@@ -321,6 +327,7 @@ jobs:
                   exit $LASTEXITCODE
                 }
                 Assert-TestsRan "$($testProj.Name)"
+                $coverageCollected = $true
 
                 continue
               }
@@ -329,6 +336,7 @@ jobs:
 
               # Collect coverage only for .NET 5.0+ TFMs; still run tests for all frameworks
               if ($fw -match '^net([5-9]|[1-9][0-9]+)\.') {
+                $coverageCollected = $true
                 dotnet test $testProj.FullName `
                   --configuration Release `
                   --framework $fw `
@@ -357,6 +365,11 @@ jobs:
                 exit $LASTEXITCODE
               }
               Assert-TestsRan "$($testProj.Name) on $fw"
+            }
+            if ($coverageCollected) {
+              # Same assembly-name rule as the coverage gate below.
+              $m = [regex]::Match((Get-Content $testProj.FullName -Raw), '<AssemblyName>([^<]+)</AssemblyName>')
+              Add-Content -Path $ranAssembliesFile -Value $(if ($m.Success) { $m.Groups[1].Value.Trim() } else { $testProj.BaseName })
             }
             Write-Host ""
           }
@@ -394,6 +407,7 @@ jobs:
           $testThreshold = if ($env:CODECOV_TEST_MINIMUM) { [int]$env:CODECOV_TEST_MINIMUM } else { 100 }
           $failedModules = @()
           $coverageFound = $false
+          $reportedModules = @()
 
           # Assembly names produced by projects under tests/ — mirrors pr.yaml.
           # Identify test assemblies by LOCATION, never by name: shipped product
@@ -413,6 +427,7 @@ jobs:
             if ($line -match '^([^ ]+)\s+.*\s+(\d+(?:\.\d+)?)%$' -and $line -notmatch '^Summary') {
               $coverageFound = $true
               $module = $matches[1]
+              $reportedModules += $module
               $coverage = [decimal]$matches[2]
 
               $isTest  = $testAssemblies -contains $module
@@ -436,12 +451,62 @@ jobs:
             exit 1
           }
 
+          # The loop above only gates the rows the report HAS. An assembly with no row was
+          # never measured, and an unmeasured assembly must not pass (mirrors pr.yaml Stage 1).
+
+          # Every test assembly that ran with coverage collection must have a row.
+          $ranAssembliesFile = Join-Path $env:RUNNER_TEMP 'release-ran-test-assemblies.txt'
+          if (-not (Test-Path $ranAssembliesFile)) {
+            Write-Error "❌ $ranAssembliesFile is missing - the test step did not record which test assemblies ran, so the report cannot be checked for missing ones"
+            exit 1
+          }
+          foreach ($asm in (Get-Content $ranAssembliesFile | Where-Object { $_ } | Sort-Object -Unique)) {
+            if ($reportedModules -notcontains $asm) {
+              Write-Host "Checking test module: '$asm' - Coverage: none collected" -ForegroundColor Cyan
+              Write-Host "  ❌ FAIL: tests ran but no coverage was recorded (is coverlet.collector referenced?)" -ForegroundColor Red
+              $failedModules += "$asm (no coverage data)"
+            }
+          }
+
+          # Every src assembly must have a row too. One that no test project references is
+          # never instrumented. Projects with no framework a .NET 5+ test host can load
+          # (net4x or platform-only) are skipped, as in Stage 1.
+          $srcProjects = @()
+          if (Test-Path "src") {
+            $srcProjects = @(Get-ChildItem -Path "src" -Recurse -File -Include *.csproj,*.vbproj,*.fsproj)
+          }
+          foreach ($proj in $srcProjects) {
+            $tfmRaw = ''
+            foreach ($prop in @('TargetFrameworks', 'TargetFramework')) {
+              $tfmOut = dotnet msbuild $proj.FullName -nologo "-getProperty:$prop"
+              if ($LASTEXITCODE -ne 0) {
+                $tfmOut | Out-Host
+                Write-Error "❌ MSBuild evaluation of $prop failed for $($proj.Name), so its coverage row cannot be checked"
+                exit 1
+              }
+              $tfmRaw = ($tfmOut | Out-String) -replace '\s', ''
+              if ($tfmRaw) { break }
+            }
+            $measurable = @($tfmRaw -split ';' | Where-Object { $_ -match '^(net([5-9]|[1-9][0-9]+)\.[0-9]+|netcoreapp[0-9.]+|netstandard[0-9.]+)$' })
+            if ($measurable.Count -eq 0) {
+              Write-Host "⊘ $($proj.Name): no framework this gate can measure ($tfmRaw)"
+              continue
+            }
+            $m = [regex]::Match((Get-Content $proj.FullName -Raw), '<AssemblyName>([^<]+)</AssemblyName>')
+            $asm = if ($m.Success) { $m.Groups[1].Value.Trim() } else { $proj.BaseName }
+            if ($reportedModules -notcontains $asm) {
+              Write-Host "Checking src module: '$asm' - Coverage: none collected" -ForegroundColor Cyan
+              Write-Host "  ❌ FAIL: no test project loads this assembly, so nothing measured it" -ForegroundColor Red
+              $failedModules += "$asm (no coverage data)"
+            }
+          }
+
           if ($failedModules.Count -gt 0) {
             Write-Host ""
             Write-Host "==========================================" -ForegroundColor Red
             Write-Host "❌ COVERAGE GATE FAILED" -ForegroundColor Red
             Write-Host "==========================================" -ForegroundColor Red
-            Write-Host "Modules below their coverage threshold: $($failedModules -join ', ')" -ForegroundColor Red
+            Write-Host "Modules below their coverage threshold or not measured: $($failedModules -join ', ')" -ForegroundColor Red
             exit 1
           }
 
