@@ -450,6 +450,14 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Fetch the analysed commit
+        # The upload below names the PR's merge commit. The action reads that commit's
+        # parents to tell Code Scanning the base commit, and the base-branch checkout
+        # above does not contain it; without the object the upload is rejected with
+        # "ref is a pull request merge but commit_oid is not a merge commit".
+        if: github.event_name == 'pull_request'
+        run: git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+
       - name: Download the SARIF
         id: sarif
         # A build that died before `jb inspectcode` produced nothing to upload; the
