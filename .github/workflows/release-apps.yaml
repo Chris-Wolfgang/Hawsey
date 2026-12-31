@@ -34,6 +34,11 @@ on:
         description: 'Release tag (vX.Y.Z). Set only by release.yaml; it turns the run into a real release.'
         required: true
         type: string
+      web_path:
+        description: "Folder of the Pages site the web app is built for: 'play' (a stable release) or 'play-preview' (a prerelease). It sets the app's base URL."
+        required: false
+        type: string
+        default: play
     secrets:
       ANDROID_KEYSTORE_BASE64:
         required: false
@@ -73,6 +78,8 @@ env:
   PUBLISH: ${{ inputs.tag != '' }}
   TAG_NAME: ${{ inputs.tag }}
   DRY_RUN_VERSION: ${{ inputs.version || '0.0.1' }}
+  # A dry run, and a release that passes an empty value, builds for /play/.
+  WEB_PATH: ${{ inputs.web_path || 'play' }}
 
 jobs:
   version:
@@ -125,12 +132,19 @@ jobs:
 
       - name: Publish the Blazor app
         run: |
+          # Checked before the build, and again by release.yaml's deploy-web job, which
+          # replaces the folder of this name on gh-pages.
+          case "$WEB_PATH" in
+            play|play-preview) ;;
+            *) echo "::error::web_path '$WEB_PATH' is not 'play' or 'play-preview'."; exit 1 ;;
+          esac
           dotnet publish "$BLAZOR_PROJECT" -c Release -o ./web-publish
-          # Served from https://chris-wolfgang.github.io/Hawsey/play/, so the app's
-          # base URL is /Hawsey/play/ (it is / for local runs).
+          # Served from https://chris-wolfgang.github.io/Hawsey/play/ (a stable release) or
+          # .../Hawsey/play-preview/ (a prerelease), so the app's base URL is that path (it
+          # is / for local runs). Every other URL in the app is relative to it.
           index=./web-publish/wwwroot/index.html
           grep -q '<base href="/" />' "$index" || { echo "::error::$index has no <base href=\"/\" /> to rewrite."; exit 1; }
-          sed -i 's#<base href="/" />#<base href="/Hawsey/play/" />#' "$index"
+          sed -i "s#<base href=\"/\" />#<base href=\"/Hawsey/$WEB_PATH/\" />#" "$index"
           grep -n '<base href' "$index"
 
       - name: Upload the site

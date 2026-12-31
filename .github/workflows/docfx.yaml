@@ -384,14 +384,11 @@ jobs:
         # the newly-generated one has at least as many entries AND retains every
         # previously-published version label. If anything shrunk or went missing,
         # abort the deploy so the version selector cannot be wiped by accident.
-        # Only runs when an actual root-touching deploy is happening:
-        # - inputs.deploy_to_pages != false (otherwise it's a dry-run and
-        #   nothing deploys at all)
-        # - inputs.deploy_as_latest != false (otherwise the deploy writes
-        #   only versions/<dir>/ and never touches the root versions.json,
-        #   so there's nothing for the preservation guard to protect — a
-        #   transient Pages-fetch failure would block a legitimate rebuild)
-        if: inputs.deploy_to_pages != false && inputs.deploy_as_latest != false
+        # Runs for every real deploy (inputs.deploy_to_pages != false; otherwise
+        # it's a dry-run and nothing deploys at all). The deploy step replaces
+        # the root versions.json whether or not this version becomes 'latest',
+        # so the guard protects both cases.
+        if: inputs.deploy_to_pages != false
         env:
           # github.event.repository is missing under workflow_call, so derive the
           # repo name from github.repository ("owner/repo") instead — works under
@@ -509,6 +506,7 @@ jobs:
         #   versions/<version>/   – versioned docs (real DocFX index.html)
         #   versions/latest/      – latest alias   (real DocFX index.html) [deploy_as_latest only]
         #   /                     – version-picker index.html + shared assets [deploy_as_latest only]
+        #   /versions.json        – the version list the picker reads       [always]
         #
         # Stale root files from the previous build are removed before copying new content,
         # so outdated DocFX assets do not linger.  The versions/ folder is always preserved
@@ -577,17 +575,19 @@ jobs:
               if ($LASTEXITCODE -ne 0) { throw "git remote add origin failed with exit code $LASTEXITCODE" }
             }
 
-            # Remove stale root files; preserve versions/, .git, .nojekyll, CNAME, dev, play.
+            # Remove stale root files; preserve versions/, .git, .nojekyll, CNAME, dev, play,
+            # play-preview.
             # ('dev' is where benchmark-action/github-action-benchmark stores its
             # chart + accumulated data.js — wiping it loses chart history on every release.
-            # 'play' is the Blazor web app that release-apps.yaml deploys.)
+            # 'play' and 'play-preview' are the Blazor web app that release.yaml's
+            # deploy-web job deploys for a stable release and a prerelease.)
             # Gated on DEPLOY_AS_LATEST=true because the root is only repopulated
             # (version-picker index.html, root versions.json, shared assets) in that
             # branch below — a rebuild of an older version (deploy_as_latest=false)
             # would otherwise strip the root and leave only /versions/<x>/ paths.
             if ($env:DEPLOY_AS_LATEST -eq 'true') {
               Get-ChildItem -Path $WORK_DIR -Force | Where-Object {
-                $_.Name -notin @('.git', 'CNAME', '.nojekyll', 'versions', 'dev', 'play')
+                $_.Name -notin @('.git', 'CNAME', '.nojekyll', 'versions', 'dev', 'play', 'play-preview')
               } | Remove-Item -Recurse -Force
             } else {
               Write-Host "Skipping root cleanup — DEPLOY_AS_LATEST is not 'true', preserving existing site root."
@@ -672,6 +672,17 @@ jobs:
               # Deploy site-root assets (root index.html + picker JS at /public/, etc.)
               Copy-Item -Path "$siteDir/*" -Destination $WORK_DIR -Recurse -Force
               Write-Host "✅ Copied site-root assets"
+            } else {
+              # Not the latest version (a prerelease, or a stable tag older than the newest
+              # one): versions/latest/, the root pages and the coverage badge stay as they
+              # are. Only the root versions.json is replaced. It is the one copy the version
+              # picker reads, so without this the version just deployed would be in no list.
+              $rootVersions = Join-Path $siteDir 'versions.json'
+              if (-not (Test-Path -LiteralPath $rootVersions)) {
+                throw "$rootVersions was not generated, so the version picker's list cannot be updated."
+              }
+              Copy-Item -LiteralPath $rootVersions -Destination (Join-Path $WORK_DIR 'versions.json') -Force
+              Write-Host "✅ Updated the root versions.json (the version picker's list)"
             }
 
             # Single commit and push.
