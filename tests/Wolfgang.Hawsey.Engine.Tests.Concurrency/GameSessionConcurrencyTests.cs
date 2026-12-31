@@ -517,12 +517,7 @@ public class GameSessionConcurrencyTests
                     // iteration explores a different order of them. One card is
                     // played, or two when the first tap wins the trick and the
                     // second then leads the next: both are legal moves.
-                    var legal = service.CurrentState!.GetLegalPlays();
-                    var lowest = legal[0];
-                    var highest = legal[legal.Count - 1];
-                    var first = Task.Run(() => service.PlayHumanCard(lowest));
-                    var second = Task.Run(() => service.PlayHumanCard(highest));
-                    await Task.WhenAll(first, second);
+                    await TapTwoCardsAtOnceAsync(service);
                     break;
                 default:
                     // A scored round, or South stuck as dealer and asked for trump,
@@ -536,6 +531,19 @@ public class GameSessionConcurrencyTests
                     break;
             }
         }
+    }
+
+
+
+    private static Task TapTwoCardsAtOnceAsync(GameSession service)
+    {
+        var legal = service.CurrentState!.GetLegalPlays();
+        var lowest = legal[0];
+        var highest = legal[legal.Count - 1];
+        var first = Task.Run(() => service.PlayHumanCard(lowest));
+        var second = Task.Run(() => service.PlayHumanCard(highest));
+
+        return Task.WhenAll(first, second);
     }
 
 
