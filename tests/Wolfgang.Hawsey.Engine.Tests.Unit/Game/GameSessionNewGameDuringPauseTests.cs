@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using Wolfgang.Hawsey.Engine.Bidding;
 using Wolfgang.Hawsey.Engine.Rules;
@@ -208,11 +209,11 @@ public class GameSessionNewGameDuringPauseTests
         var session = TestGameSessions.Unpaced();
         await ReachTheFirstLeadAsync(session, HouseRules.Default);
 
-        var humanCompletesTheTrick = false;
+        var humanCompletesTheTrick = new StrongBox<bool>();
         var newGames = 0;
         session.StateChanged += (_, _) =>
         {
-            if (humanCompletesTheTrick && newGames == 0)
+            if (humanCompletesTheTrick.Value && newGames == 0)
             {
                 newGames++;
                 session.StartNewGame();
@@ -223,20 +224,20 @@ public class GameSessionNewGameDuringPauseTests
 
         // Play on until the human is the last to play to a trick; the New Game comes
         // from the StateChanged raised for that card, before the trick is announced.
-        while (!humanCompletesTheTrick && await session.AdvanceAiPlaysAsync())
+        while (!humanCompletesTheTrick.Value && await session.AdvanceAiPlaysAsync())
         {
-            humanCompletesTheTrick = session.CurrentState!.CurrentTrick is { Plays.Count: 3 };
+            humanCompletesTheTrick.Value = session.CurrentState!.CurrentTrick is { Plays.Count: 3 };
             var tricksBefore = tricks;
 
             Assert.True(session.PlayHumanCard(session.CurrentState.GetLegalPlays()[0]));
 
-            if (humanCompletesTheTrick)
+            if (humanCompletesTheTrick.Value)
             {
                 Assert.Equal(tricksBefore, tricks);
             }
         }
 
-        Assert.True(humanCompletesTheTrick, "The deal should let the human complete a trick.");
+        Assert.True(humanCompletesTheTrick.Value, "The deal should let the human complete a trick.");
         Assert.Equal(1, newGames);
         Assert.Equal(GamePhase.Bidding, session.CurrentState!.Phase);
     }
@@ -252,7 +253,7 @@ public class GameSessionNewGameDuringPauseTests
         // announcement keeps the old round or game out of the new one. The deal matters:
         // with this seed the human completes the last trick.
         var session = TestGameSessions.Unpaced(seed: 3);
-        var humanIsPlaying = false;
+        var humanIsPlaying = new StrongBox<bool>();
         var endedIn = new List<GamePhase>();
         var endedByTheHuman = false;
         var announcements = 0;
@@ -261,7 +262,7 @@ public class GameSessionNewGameDuringPauseTests
             if (session.CurrentState!.Phase != GamePhase.TrickPlay)
             {
                 endedIn.Add(session.CurrentState.Phase);
-                endedByTheHuman = humanIsPlaying;
+                endedByTheHuman = humanIsPlaying.Value;
                 session.StartNewGame();
             }
         };
@@ -272,9 +273,9 @@ public class GameSessionNewGameDuringPauseTests
 
         while (await session.AdvanceAiPlaysAsync())
         {
-            humanIsPlaying = true;
+            humanIsPlaying.Value = true;
             Assert.True(session.PlayHumanCard(session.CurrentState!.GetLegalPlays()[0]));
-            humanIsPlaying = false;
+            humanIsPlaying.Value = false;
         }
 
         Assert.Equal(oldGamePhase, Assert.Single(endedIn));
