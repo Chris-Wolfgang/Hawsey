@@ -39,16 +39,6 @@ public class GameEngineTests
 
 
 
-    [Fact]
-    public void StartGame_when_called_makes_the_first_bidder_the_dealers_left()
-    {
-        var state = _engine.StartGame(HouseRules.Default, PlayerPosition.North, new Random(42));
-
-        Assert.Equal(PlayerPosition.East, state.NextToAct);
-    }
-
-
-
     [Theory]
     [InlineData(-2)]
     [InlineData(-1)]
@@ -99,70 +89,6 @@ public class GameEngineTests
         (
             () => _engine.StartGame(HouseRules.Default, PlayerPosition.North, null!)
         );
-    }
-
-
-
-    [Fact]
-    public void PlaceBid_when_bidding_continues_advances_to_the_next_bidder()
-    {
-        var state = _engine.StartGame(HouseRules.Default, PlayerPosition.North, new Random(42));
-
-        state = _engine.PlaceBid(state, PlayerPosition.East, BidAction.PassBid.Instance);
-
-        Assert.Equal(PlayerPosition.South, state.NextToAct);
-    }
-
-
-
-    [Fact]
-    public void PlaceBid_when_all_pass_moves_to_trump_selection()
-    {
-        var state = _engine.StartGame(HouseRules.Default, PlayerPosition.North, new Random(42));
-
-        state = _engine.PlaceBid(state, PlayerPosition.East, BidAction.PassBid.Instance);
-        state = _engine.PlaceBid(state, PlayerPosition.South, BidAction.PassBid.Instance);
-        state = _engine.PlaceBid(state, PlayerPosition.West, BidAction.PassBid.Instance);
-        state = _engine.PlaceBid(state, PlayerPosition.North, BidAction.PassBid.Instance);
-
-        Assert.Equal(GamePhase.TrumpSelection, state.Phase);
-        Assert.True(state.BiddingResult!.IsStuck);
-        Assert.Equal(PlayerPosition.North, state.NextToAct);
-    }
-
-
-
-    [Fact]
-    public void PlaceBid_when_hawsey_moves_to_trump_selection()
-    {
-        var state = _engine.StartGame(HouseRules.Default, PlayerPosition.North, new Random(42));
-
-        state = _engine.PlaceBid(state, PlayerPosition.East, BidAction.HawseyBid.Instance);
-
-        Assert.Equal(GamePhase.TrumpSelection, state.Phase);
-        Assert.True(state.IsHawseyRound);
-    }
-
-
-
-    [Fact]
-    public void PlaceBid_when_wrong_phase_throws()
-    {
-        var state = _engine.StartGame(HouseRules.Default, PlayerPosition.North, new Random(42));
-
-        // Complete bidding
-        state = _engine.PlaceBid(state, PlayerPosition.East, BidAction.PassBid.Instance);
-        state = _engine.PlaceBid(state, PlayerPosition.South, BidAction.PassBid.Instance);
-        state = _engine.PlaceBid(state, PlayerPosition.West, BidAction.PassBid.Instance);
-        state = _engine.PlaceBid(state, PlayerPosition.North, BidAction.PassBid.Instance);
-
-        // Now in TrumpSelection, not Bidding
-        var ex = Assert.Throws<InvalidOperationException>
-        (
-            () => _engine.PlaceBid(state, PlayerPosition.North, BidAction.PassBid.Instance)
-        );
-
-        ExceptionMessageAssert.HasOwnMessage(ex);
     }
 
 
@@ -429,19 +355,6 @@ public class GameEngineTests
         Assert.Throws<InvalidOperationException>
         (
             () => _engine.PlayCard(state, wrongPlayer, card)
-        );
-    }
-
-
-
-    [Fact]
-    public void PlayCard_when_wrong_phase_throws()
-    {
-        var state = _engine.StartGame(HouseRules.Default, PlayerPosition.North, new Random(42));
-
-        Assert.Throws<InvalidOperationException>
-        (
-            () => _engine.PlayCard(state, PlayerPosition.East, new Card(Rank.Ace, Suit.Spades))
         );
     }
 

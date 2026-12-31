@@ -204,7 +204,9 @@ public class GameEngineBiddingTests
     {
         var state = Bid(Deal(), Pass, Pass, Pass, Pass);
 
-        Assert.Throws<InvalidOperationException>(() => _engine.PlaceBid(state, PlayerPosition.North, Pass));
+        var ex = Assert.Throws<InvalidOperationException>(() => _engine.PlaceBid(state, PlayerPosition.North, Pass));
+
+        ExceptionMessageAssert.HasOwnMessage(ex);
     }
 
 

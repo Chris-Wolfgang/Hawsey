@@ -237,29 +237,6 @@ public class GameEngineRoundTests
 
 
     [Fact]
-    public void PlaceBid_when_it_is_not_the_players_turn_throws()
-    {
-        // East is next to bid, so the turn guard rejects South's bid.
-        var state = StartAtNorth();
-
-        Assert.Throws<InvalidOperationException>(() => _engine.PlaceBid(state, PlayerPosition.South, BidAction.PassBid.Instance));
-    }
-
-
-
-    [Fact]
-    public void PlaceBid_when_the_action_is_null_throws()
-    {
-        var state = StartAtNorth();
-
-        var ex = Assert.Throws<ArgumentNullException>(() => _engine.PlaceBid(state, PlayerPosition.East, null!));
-
-        Assert.Equal("action", ex.ParamName);
-    }
-
-
-
-    [Fact]
     public void ExchangeHawseyCards_when_not_a_Hawsey_round_throws()
     {
         var state = ReachFirstTrick();
