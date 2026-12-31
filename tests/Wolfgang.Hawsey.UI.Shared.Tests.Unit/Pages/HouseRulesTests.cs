@@ -154,6 +154,69 @@ public sealed class HouseRulesTests : BunitContext
 
 
     [Fact]
+    public void The_hand_and_the_buttons_behind_the_dialog_are_inert_until_it_closes()
+    {
+        var page = RenderPage();
+        Button(page, NewGame).Click();
+        Button(page, "Game log").Click();
+        string[] behind = [".hand", ".controls.left", ".ai-log"];
+        Assert.All(behind, selector => Assert.False(page.Find(selector).HasAttribute("inert"), selector));
+
+        Button(page, HouseRules).Click();
+
+        Assert.All(behind, selector => Assert.True(page.Find(selector).HasAttribute("inert"), selector));
+        Assert.Empty(page.FindAll("[inert] " + Dialog));
+
+        Button(page, "Close").Click();
+
+        Assert.All(behind, selector => Assert.False(page.Find(selector).HasAttribute("inert"), selector));
+    }
+
+
+
+    [Fact]
+    public void NEW_GAME_does_not_start_a_game_from_under_the_dialog()
+    {
+        var page = RenderPage();
+        Button(page, HouseRules).Click();
+        page.Find("#points-to-win").Input("30");
+
+        Button(page, NewGame).Click();
+
+        Assert.Null(_session.CurrentState);
+        Assert.Single(page.FindAll(Dialog));
+
+        Button(page, "Save").Click();
+        Button(page, NewGame).Click();
+
+        Assert.Equal(30, _session.CurrentState!.Rules.PointsToWin);
+    }
+
+
+
+    [Fact]
+    public void A_card_is_not_played_from_under_the_dialog()
+    {
+        var page = RenderPage();
+        Button(page, NewGame).Click();
+        Button(page, "Bid 7").Click();
+        Button(page, "♠ Spades").Click();
+        Button(page, HouseRules).Click();
+
+        page.FindAll(".hand .card.playable")[0].KeyDown(new KeyboardEventArgs { Key = "Enter" });
+        page.FindAll(".hand .card.playable")[0].Click();
+
+        Assert.Equal(12, page.FindAll(".hand .card").Count);
+
+        Button(page, "Close").Click();
+        page.FindAll(".hand .card.playable")[0].KeyDown(new KeyboardEventArgs { Key = "Enter" });
+
+        Assert.Equal(11, page.FindAll(".hand .card").Count);
+    }
+
+
+
+    [Fact]
     public void Reset_shows_the_defaults_and_saves_them_only_with_Save()
     {
         var page = RenderPage("""{"mustBeat":false,"mustTrump":true,"minimumBid":8,"pointsToWin":30}""");

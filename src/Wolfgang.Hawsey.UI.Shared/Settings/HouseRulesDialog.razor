@@ -1,7 +1,8 @@
 @using System.Globalization
 
 @* Blocks the table behind it: a card played or a game started from under the dialog would
-   use the rules from before the change. *@
+   use the rules from before the change. The backdrop stops the mouse; the page that shows
+   the dialog makes what is behind it inert, which stops the keyboard (Index.razor). *@
 <div class="modal-backdrop blocking">
     <div class="modal-card house-rules" role="dialog" aria-modal="true" aria-labelledby="house-rules-title"
          tabindex="-1" @ref="_dialogRef" @onkeydown="OnKeyDownAsync">
