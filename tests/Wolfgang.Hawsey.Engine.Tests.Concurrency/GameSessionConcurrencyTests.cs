@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Reflection;
 using Microsoft.Coyote;
 using Microsoft.Coyote.Random;
 using Microsoft.Coyote.SystematicTesting;
@@ -277,6 +278,81 @@ public class GameSessionConcurrencyTests
                 $"Bidding stopped at {state.NextToAct} instead of waiting for the human."
             );
         });
+    }
+
+
+
+    [Fact]
+    public void Two_loops_never_both_drive_the_same_game()
+    {
+        RunSystematicTest(async () =>
+        {
+            // The proxy is both types, but only at run time, so it is held as an object first.
+            object proxy = DispatchProxy.Create<IPlayerStrategy, LoopWatchingAi>();
+            var strategy = (IPlayerStrategy)proxy;
+            var ai = (LoopWatchingAi)proxy;
+            var service = new GameSession(aiPacing: true, randomFactory: () => new Random(42), aiStrategy: strategy);
+            service.StartNewGame();
+
+            // New Game can land anywhere in the first loop, also between AdvanceAsync's own
+            // check and the bidding step it calls. Either loop can be the newest, since the
+            // first may only get going after the second has started.
+            var firstLoop = Task.Run(async () =>
+            {
+                ai.CurrentLoop.Value = 1;
+                await service.AdvanceAsync();
+            });
+            var restart = Task.Run(async () =>
+            {
+                ai.CurrentLoop.Value = 2;
+                service.StartNewGame();
+                var newLoop = service.AdvanceAsync();
+                ai.SecondLoopStarted = true;
+                return await newLoop;
+            });
+
+            await Task.WhenAll(firstLoop, restart);
+
+            // A bid by the first loop means it is the newest, so the second must have stopped.
+            Assert.True
+            (
+                ai.LateBidsByFirstLoop == 0 || await restart == WaitingFor.Nothing,
+                "The first loop bid while the second one was driving the game."
+            );
+        });
+    }
+
+
+
+    /// <summary>
+    /// Passes every decision to <see cref="SimpleAiStrategy"/> and counts those the first loop
+    /// asks for after the second has started. Only bids are asked for, since each loop stops at
+    /// the human's bid. The session asks under its lock, so the count is exact.
+    /// </summary>
+    internal class LoopWatchingAi : DispatchProxy
+    {
+        private readonly SimpleAiStrategy _ai = new();
+
+
+
+        /// <summary>Which loop is running; it flows into that loop's continuations.</summary>
+        public AsyncLocal<int> CurrentLoop { get; } = new();
+
+
+
+        public bool SecondLoopStarted { get; set; }
+
+
+
+        public int LateBidsByFirstLoop { get; private set; }
+
+
+
+        protected override object? Invoke(MethodInfo? targetMethod, object?[]? args)
+        {
+            LateBidsByFirstLoop += SecondLoopStarted && CurrentLoop.Value == 1 ? 1 : 0;
+            return targetMethod!.Invoke(_ai, args);
+        }
     }
 
 

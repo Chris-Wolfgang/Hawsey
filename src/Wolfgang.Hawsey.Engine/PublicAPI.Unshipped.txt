@@ -1,1 +1,3 @@
 #nullable enable
+Wolfgang.Hawsey.Engine.Game.GameSession.TableCards.get -> System.Collections.Generic.IReadOnlyList<Wolfgang.Hawsey.Engine.TrickPlay.PlayedCard!>!
+Wolfgang.Hawsey.Engine.Game.GameSession.TableWinningCard.get -> Wolfgang.Hawsey.Engine.Cards.Card?
