@@ -203,7 +203,7 @@ function Invoke-Check
     $failed = $bad.Count -gt 0
     if ($srcChanged.Count -gt 0 -and $addedFragments.Count -eq 0 -and -not $waived -and -not $assembled)
     {
-        Write-Host "::error::This PR changes src/ but adds no changelog fragment. Add $FragmentDir/<change-name>.md (see $FragmentDir/README.md) or apply the 'no-changelog' label."
+        Write-Host "::error::This PR changes src/ but adds no changelog fragment. Add $FragmentDir/<change-name>.md (see $FragmentDir/README.md) or apply the 'no-changelog' label, then push a commit (a re-run reuses the old labels)."
         $failed = $true
     }
     if ($failed) { exit 1 }
