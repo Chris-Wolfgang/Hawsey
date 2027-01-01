@@ -126,6 +126,12 @@ jobs:
             # before trying to checkout — avoids spurious errors for
             # repos that don't carry every asset yet.
             $existsOnMain = (git ls-tree -r --name-only origin/main -- $path)
+            if ($LASTEXITCODE -ne 0) {
+              # A failed lookup is not "not present on main": skipping the overlay
+              # here would deploy the docs without the canonical assets.
+              Write-Error "git ls-tree origin/main -- $path failed with exit code $LASTEXITCODE"
+              exit $LASTEXITCODE
+            }
             if (-not $existsOnMain) {
               Write-Host "  skip: $path (not present on main)"
               continue
@@ -198,6 +204,52 @@ jobs:
           Get-ChildItem "docfx_project/_site/api"
         shell: pwsh
 
+      - name: Restore published coverage history from gh-pages
+        # The coverage TREND (T1, #65) is built from the snapshots already published
+        # under coverage/history on gh-pages; the coverage step below copies them in
+        # before ReportGenerator runs. This is its own step, and NOT continue-on-error,
+        # on purpose: the deploy replaces the root coverage/ folder, so a report built
+        # without the old snapshots publishes an emptied history. "gh-pages does not
+        # exist yet" and "no snapshots there yet" start fresh. A fetch or read that
+        # FAILS stops the job before anything is deployed - the simplest safe
+        # behaviour; re-run the job once the remote answers.
+        if: hashFiles('tests/**/*.csproj') != ''
+        shell: pwsh
+        run: |
+          $restoreDir = Join-Path $env:RUNNER_TEMP 'coverage-history'
+          New-Item -ItemType Directory -Force -Path $restoreDir | Out-Null
+
+          # A native git failure does not throw in pwsh, so every call is checked.
+          # --exit-code: 0 = the branch exists, 2 = no such branch, anything else = failure.
+          git ls-remote --exit-code --heads origin gh-pages 2>&1 | Out-Host
+          if ($LASTEXITCODE -eq 2) {
+            Write-Host "::notice::gh-pages does not exist yet - the coverage history starts fresh."
+            exit 0
+          }
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host "::error::git ls-remote origin gh-pages failed (exit $LASTEXITCODE) - refusing to build a coverage report that would replace the published history. Re-run the job."
+            exit 1
+          }
+          git fetch --no-tags --depth=1 origin gh-pages 2>&1 | Out-Host
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host "::error::git fetch origin gh-pages failed (exit $LASTEXITCODE) - refusing to build a coverage report that would replace the published history. Re-run the job."
+            exit 1
+          }
+          $prior = @(git ls-tree -r --name-only FETCH_HEAD | Where-Object { $_ -like 'coverage/history/*' })
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host "::error::git ls-tree FETCH_HEAD failed (exit $LASTEXITCODE) - the published coverage history could not be listed."
+            exit 1
+          }
+          foreach ($path in $prior) {
+            $leaf = Split-Path $path -Leaf
+            git show "FETCH_HEAD:$path" | Set-Content -Path (Join-Path $restoreDir $leaf) -Encoding utf8NoBOM
+            if ($LASTEXITCODE -ne 0) {
+              Write-Host "::error::git show FETCH_HEAD:$path failed (exit $LASTEXITCODE) - the published coverage history could not be read."
+              exit 1
+            }
+          }
+          Write-Host "Restored $($prior.Count) prior coverage-history snapshot(s)."
+
       - name: Generate code-coverage report into docs site (T1)
         # Initiative T1 — publish coverage report to gh-pages alongside docs.
         # Runs the test suite with Cobertura coverage collection, then uses
@@ -227,22 +279,15 @@ jobs:
           # Coverage TREND (T1, #65): ReportGenerator renders a historical line
           # chart when given a -historydir containing prior snapshots. We persist
           # that history under _site/coverage/history so it deploys to gh-pages,
-          # and restore the previously-published snapshots from gh-pages before
-          # generating, so the trend accumulates across releases instead of
-          # resetting each deploy. Best-effort: any failure here just yields a
-          # point-in-time report (the step is continue-on-error regardless).
+          # and start from the previously-published snapshots, so the trend
+          # accumulates across releases instead of resetting each deploy. The
+          # "Restore published coverage history" step above fetched them (and
+          # fails the job when it cannot, so this step never sees a partial set).
           $historyDir = "$outDir/history"
           New-Item -ItemType Directory -Force -Path $historyDir | Out-Null
-          try {
-            git fetch --no-tags --depth=1 origin gh-pages 2>&1 | Out-Host
-            $prior = @(git ls-tree -r --name-only FETCH_HEAD 2>$null | Where-Object { $_ -like 'coverage/history/*' })
-            foreach ($path in $prior) {
-              $leaf = Split-Path $path -Leaf
-              git show "FETCH_HEAD:$path" 2>$null | Set-Content -Path (Join-Path $historyDir $leaf) -Encoding utf8NoBOM
-            }
-            Write-Host "Restored $($prior.Count) prior coverage-history snapshot(s)."
-          } catch {
-            Write-Host "::notice::Could not restore prior coverage history ($($_.Exception.Message)) - starting fresh."
+          $restoreDir = Join-Path $env:RUNNER_TEMP 'coverage-history'
+          if (Test-Path $restoreDir) {
+            Copy-Item -Path (Join-Path $restoreDir '*') -Destination $historyDir -Force
           }
 
           dotnet reportgenerator "-reports:$reports" "-targetdir:$outDir" "-reporttypes:Html;TextSummary" "-historydir:$historyDir"
