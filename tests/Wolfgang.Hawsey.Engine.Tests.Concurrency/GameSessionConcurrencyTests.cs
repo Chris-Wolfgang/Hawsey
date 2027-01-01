@@ -171,14 +171,13 @@ public class GameSessionConcurrencyTests
 
     /// <summary>
     /// Drives a fresh game until it is South's (the human's) turn to play a card and
-    /// South's card will not complete the trick, passing every human bid and naming
-    /// hearts if asked. The AI bids, so the leader varies: when South plays last and
-    /// wins, South leads again, and a second tap would be a legitimate move rather than
-    /// a stale one. Such turns are played (first legal card) and skipped.
+    /// South's card will not complete the trick, passing every human bid. South is never
+    /// asked to name trump, which is asserted. The AI bids, so the leader varies: when
+    /// South plays last and wins, South leads again, and a second tap would be a
+    /// legitimate move rather than a stale one. Such turns are played (first legal card)
+    /// and skipped. An assertion fails when the game never reaches such a turn within
+    /// the step limit.
     /// </summary>
-    /// <exception cref="InvalidOperationException">
-    /// Thrown when the game never reaches South's turn within the step limit.
-    /// </exception>
     private static async Task<GameSession> ReachHumanCardTurnAsync()
     {
         var service = NewSession();

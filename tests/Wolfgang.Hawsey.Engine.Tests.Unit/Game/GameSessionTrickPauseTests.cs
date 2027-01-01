@@ -41,7 +41,8 @@ public class GameSessionTrickPauseTests
             switch (waiting)
             {
                 case WaitingFor.HumanBid:
-                    // The stuck dealer may not pass.
+                    // A stuck dealer bids the minimum, as the UI offers. (The session
+                    // would also take a pass, and turn it into the stuck bid.)
                     session.PlaceHumanBid
                     (
                         state.IsNextBidderStuck ? new BidAction.NumberBid(state.MinimumLegalBid) : BidAction.PassBid.Instance
