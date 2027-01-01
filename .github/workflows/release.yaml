@@ -1475,6 +1475,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
           TAG_NAME: ${{ github.ref_name }}
           APPS_BUILT: ${{ needs.apps.outputs.built }}
+          PRERELEASE: ${{ needs.validate-release.outputs.prerelease }}
         run: |
           set -euo pipefail
           shopt -s nullglob
@@ -1493,8 +1494,15 @@ jobs:
             files+=("${apps[@]}")
           fi
 
+          # Prerelease or not is validate-release's decision (its `channel` step), the same
+          # one the docs and the web app follow. It is not worked out again here, and a
+          # reused draft's own "Set as a pre-release" box does not override it.
+          case "$PRERELEASE" in
+            true|false) ;;
+            *) echo "::error::validate-release reported prerelease='$PRERELEASE' (expected true or false) - refusing to touch the release."; exit 1 ;;
+          esac
           prerelease_flag=()
-          case "$TAG_NAME" in *-*) prerelease_flag=(--prerelease) ;; esac
+          if [ "$PRERELEASE" = "true" ]; then prerelease_flag=(--prerelease); fi
 
           # Only gh's own "release not found" means there is no release to reuse. Any other
           # failure must not reach `gh release create` below: a curated UI draft may exist,
@@ -1508,6 +1516,8 @@ jobs:
             fi
             echo "Reusing the draft release for $TAG_NAME; uploading ${#files[@]} asset(s)"
             gh release upload "$TAG_NAME" "${files[@]}" --clobber
+            # The draft was saved in the UI with whatever the box said; make it agree.
+            gh api "repos/$GH_REPO/releases/$(jq -r '.databaseId' release.json)" -X PATCH -F prerelease="$PRERELEASE" > /dev/null
 
             # Keep the maintainer's curated notes and append the generated ones after
             # them (softprops `append_body` semantics). The generated notes always end
@@ -1528,9 +1538,8 @@ jobs:
             gh release create "$TAG_NAME" "${files[@]}" --draft --title "$TAG_NAME" --generate-notes "${prerelease_flag[@]}"
           fi
 
-          gh release view "$TAG_NAME" --json databaseId,isPrerelease > release.json
+          gh release view "$TAG_NAME" --json databaseId > release.json
           echo "release-id=$(jq -r '.databaseId' release.json)" >> "$GITHUB_OUTPUT"
-          echo "prerelease=$(jq -r '.isPrerelease' release.json)" >> "$GITHUB_OUTPUT"
 
       # Immutability is a REPOSITORY setting (Settings > General > Releases, or
       # `PUT /repos/{owner}/{repo}/immutable-releases`), not a per-release field: the
@@ -1543,16 +1552,22 @@ jobs:
           GH_REPO: ${{ github.repository }}
           TAG_NAME: ${{ github.ref_name }}
           RELEASE_ID: ${{ steps.draft.outputs.release-id }}
-          PRERELEASE: ${{ steps.draft.outputs.prerelease }}
+          PRERELEASE: ${{ needs.validate-release.outputs.prerelease }}
           LATEST: ${{ needs.validate-release.outputs.latest }}
         run: |
           set -euo pipefail
           # Drafts and prereleases cannot be "latest", and an older stable tag (a servicing
           # patch pushed after a newer release) must not take the label from the newer one.
           # So ask for it only for the highest stable tag, as validate-release decided.
+          # Both values come from validate-release, never from the release itself: the
+          # prerelease flag is sent again here so what is published is what was decided.
+          case "$PRERELEASE" in
+            true|false) ;;
+            *) echo "::error::validate-release reported prerelease='$PRERELEASE' (expected true or false) - refusing to publish."; exit 1 ;;
+          esac
           make_latest=false
-          if [ "$PRERELEASE" != "true" ] && [ "$LATEST" = "true" ]; then make_latest=true; fi
-          gh api "repos/$GH_REPO/releases/$RELEASE_ID" -X PATCH -F draft=false -f make_latest="$make_latest" --jq '.html_url'
+          if [ "$PRERELEASE" = "false" ] && [ "$LATEST" = "true" ]; then make_latest=true; fi
+          gh api "repos/$GH_REPO/releases/$RELEASE_ID" -X PATCH -F draft=false -F prerelease="$PRERELEASE" -f make_latest="$make_latest" --jq '.html_url'
 
           if [ "$(gh release view "$TAG_NAME" --json isImmutable --jq '.isImmutable')" = "true" ]; then
             echo "::notice::Release $TAG_NAME is published and immutable."
