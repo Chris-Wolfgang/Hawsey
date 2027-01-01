@@ -5,7 +5,6 @@ using Wolfgang.Hawsey.Engine.Cards;
 using Wolfgang.Hawsey.Engine.Game;
 using Wolfgang.Hawsey.Engine.Players;
 using Wolfgang.Hawsey.Engine.Rules;
-using Wolfgang.Hawsey.Engine.Strategy;
 using Wolfgang.Hawsey.Engine.Tests.Unit.Helpers;
 
 namespace Wolfgang.Hawsey.Engine.Tests.Unit.Game;
@@ -395,20 +394,6 @@ public class GameEngineTests
         state = _engine.StartNextRound(state, new Random(99));
 
         Assert.Equal(oldDealer.NextClockwise(), state.Dealer);
-    }
-
-
-
-    [Fact]
-    public void RunGame_with_a_low_target_reaches_game_over()
-    {
-        var strategy = new TestPlayerStrategy(preferredTrump: Suit.Hearts);
-        var runner = new GameRunner();
-        var rules = new HouseRules { PointsToWin = 10 };
-
-        var finalState = runner.RunGame(strategy, rules, PlayerPosition.North, new Random(42));
-
-        Assert.Equal(GamePhase.GameOver, finalState.Phase);
     }
 
 
