@@ -57,6 +57,12 @@ public sealed class GameState
     /// <exception cref="ArgumentNullException">
     /// <paramref name="hands"/>, <paramref name="completedTricks"/> or <paramref name="rules"/> is <see langword="null"/>.
     /// </exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// <paramref name="phase"/>, <paramref name="dealer"/>, <paramref name="trumpSuit"/>,
+    /// <paramref name="trumpMode"/>, <paramref name="nextToAct"/>, <paramref name="hawseyBidder"/>
+    /// or <paramref name="highBidder"/> is not a defined value of its enum. The arguments
+    /// that accept <see langword="null"/> are checked only when they have a value.
+    /// </exception>
     public GameState
     (
         GamePhase phase,
@@ -79,6 +85,29 @@ public sealed class GameState
         RoundScore? roundScore = null
     )
     {
+        if (phase < GamePhase.Bidding || phase > GamePhase.GameOver)
+        {
+            throw new ArgumentOutOfRangeException(nameof(phase), phase, "Not a defined game phase.");
+        }
+
+        // Bidding ends when the turn comes back to the dealer, so a dealer who is not at
+        // the table would leave the auction with no end.
+        ValidateSeat(dealer, nameof(dealer));
+
+        if (trumpSuit is { } suit && (suit < Suit.Hearts || suit > Suit.Spades))
+        {
+            throw new ArgumentOutOfRangeException(nameof(trumpSuit), suit, "Not a defined suit.");
+        }
+
+        if (trumpMode < TrumpMode.Suited || trumpMode > TrumpMode.AceHigh)
+        {
+            throw new ArgumentOutOfRangeException(nameof(trumpMode), trumpMode, "Not a defined trump mode.");
+        }
+
+        ValidateSeat(nextToAct, nameof(nextToAct));
+        ValidateSeat(hawseyBidder, nameof(hawseyBidder));
+        ValidateSeat(highBidder, nameof(highBidder));
+
         Phase = phase;
         Dealer = dealer;
         Hands = hands ?? throw new ArgumentNullException(nameof(hands));
@@ -97,6 +126,16 @@ public sealed class GameState
         HighBid = highBid;
         HighBidder = highBidder;
         RoundScore = roundScore;
+    }
+
+
+
+    private static void ValidateSeat(PlayerPosition? seat, string paramName)
+    {
+        if (seat is { } position && (position < PlayerPosition.North || position > PlayerPosition.West))
+        {
+            throw new ArgumentOutOfRangeException(paramName, position, "Not a defined player position.");
+        }
     }
 
 
