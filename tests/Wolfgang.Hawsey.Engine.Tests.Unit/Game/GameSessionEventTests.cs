@@ -45,6 +45,15 @@ public class GameSessionEventTests
 
 
 
+    private static int CardsHeldByAiSeats(GameSession session) =>
+        session
+            .CurrentState!
+            .Hands
+            .Where(hand => hand.Key != GameSession.HumanPosition)
+            .Sum(hand => hand.Value.Count);
+
+
+
     [Fact]
     public void StartNewGame_when_no_rules_are_given_uses_the_default_rules()
     {
@@ -88,14 +97,16 @@ public class GameSessionEventTests
         // South leads.
         Assert.Equal(1, CountStateChanges(session, () => Assert.True(session.PlayHumanCard(session.CurrentState!.GetLegalPlays()[0]))));
 
-        // West, North and East complete the trick; the human leads the next one
-        // only if South won, so count the AI plays rather than assume who leads.
-        var aiPlays = 0;
-        EventHandler counter = (_, _) => aiPlays++;
-        session.StateChanged += counter;
-        await session.AdvanceAiPlaysAsync();
-        session.StateChanged -= counter;
-        Assert.InRange(aiPlays, 3, 6);
+        // West, North and East complete the trick, and the AI seats play on until it
+        // is South's turn again. Who leads the next trick depends on the deal, so the
+        // expected count is the number of cards that left the AI hands.
+        var cardsBefore = CardsHeldByAiSeats(session);
+        var (aiChanges, humanIsNext) = await CountStateChangesAsync(session, session.AdvanceAiPlaysAsync);
+        var aiCardsPlayed = cardsBefore - CardsHeldByAiSeats(session);
+
+        Assert.True(humanIsNext);
+        Assert.True(aiCardsPlayed >= 3, $"The AI seats played {aiCardsPlayed} cards; at least West, North and East must have.");
+        Assert.Equal(aiCardsPlayed, aiChanges);
     }
 
 
