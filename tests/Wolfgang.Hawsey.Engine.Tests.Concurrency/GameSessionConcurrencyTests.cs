@@ -86,6 +86,15 @@ public class GameSessionConcurrencyTests
     /// passes a <paramref name="costFactor"/> so it gets a proportionally smaller share
     /// of the iteration budget and stays quick on every PR run.
     /// </summary>
+    /// <param name="scenario">The scenario to run under each interleaving.</param>
+    /// <param name="costFactor">How many times longer than a short scenario this one runs.</param>
+    /// <param name="maxSchedulingSteps">
+    /// Coyote's bound on the scheduling steps of one iteration. These scenarios run under
+    /// the fair strategy, which gets ten times this many steps before Coyote cuts the
+    /// iteration off. A cut-off iteration never reaches the scenario's assertions and is no
+    /// bug to Coyote, so it fails the test here: a scenario that needs more steps passes a
+    /// higher bound.
+    /// </param>
     /// <remarks>
     /// The iterations run in batches, each in a new <see cref="TestingEngine"/>. An engine
     /// keeps data for every iteration it explores until it is disposed (about 0.5 MB per
@@ -93,7 +102,7 @@ public class GameSessionConcurrencyTests
     /// memory. Measured with a forced collection after each disposed engine, the live
     /// heap stays flat from batch to batch: the growth is the engine's, not a leak.
     /// </remarks>
-    private static void RunSystematicTest(Func<Task> scenario, uint costFactor = 1)
+    private static void RunSystematicTest(Func<Task> scenario, uint costFactor = 1, uint maxSchedulingSteps = 5000)
     {
         const uint IterationsPerEngine = 5000;
 
@@ -108,7 +117,7 @@ public class GameSessionConcurrencyTests
             var configuration = Configuration
                 .Create()
                 .WithTestingIterations(iterations)
-                .WithMaxSchedulingSteps(5000);
+                .WithMaxSchedulingSteps(maxSchedulingSteps);
             using var engine = TestingEngine.Create(configuration, scenario);
 
             engine.Run();
@@ -118,6 +127,13 @@ public class GameSessionConcurrencyTests
                 engine.TestReport.NumOfFoundBugs == 0,
                 string.Join(Environment.NewLine, engine.TestReport.BugReports)
                     + Environment.NewLine + "Reproducible trace:" + Environment.NewLine + engine.ReproducibleTrace
+            );
+            Assert.True
+            (
+                engine.TestReport.NumOfTruncatedPaths == 0,
+                $"Coyote cut off {engine.TestReport.NumOfTruncatedPaths} of {iterations} iterations at the scheduling-step bound"
+                    + $" ({maxSchedulingSteps}, ten times that for a fair path), so they never reached the scenario's assertions."
+                    + $" The longest path took {engine.TestReport.MaxExploredFairSteps} steps."
             );
         }
     }
@@ -554,6 +570,10 @@ public class GameSessionConcurrencyTests
             };
             service.GameOver += (_, e) => gameOverWinners.Add(e.Winner);
 
+            // A whole game is far longer than the other scenarios: the longest of some 450
+            // measured games took about 11,300 scheduling steps. The bound below allows a
+            // fair path 200,000, so a game is only cut off (which fails the test) if it
+            // runs many times longer than any seen.
             service.StartNewGame();
             await PlayToGameOverAsync(service);
 
@@ -562,7 +582,7 @@ public class GameSessionConcurrencyTests
             var winner = Assert.Single(gameOverWinners);
             var winnerScore = winner == Team.NorthSouth ? state.NorthSouthScore : state.EastWestScore;
             Assert.True(winnerScore >= state.Rules.PointsToWin, $"{winner} was announced with {winnerScore} points.");
-        }, costFactor: 20);
+        }, costFactor: 20, maxSchedulingSteps: 20_000);
     }
 
 
