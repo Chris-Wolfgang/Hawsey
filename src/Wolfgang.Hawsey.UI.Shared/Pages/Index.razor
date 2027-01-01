@@ -516,6 +516,10 @@
             for (var i = 0; i < kv.Value; i++) InsertWithItsSuit(newOrder, kv.Key);
         }
 
+        // A drag that began before the hand changed is cancelled: its index was taken from
+        // the old order, and now holds another card or none.
+        if (!newOrder.SequenceEqual(_customOrder)) _dragIndex = null;
+
         _customOrder = newOrder;
     }
 
@@ -579,6 +583,9 @@
         }
         _dragIndex = null;
         if (from == dropIndex) return;
+
+        // Both indexes come from the hand as it was drawn. Neither is used on a shorter one.
+        if (from >= _customOrder.Count || dropIndex >= _customOrder.Count) return;
 
         var card = _customOrder[from];
         _customOrder.RemoveAt(from);
