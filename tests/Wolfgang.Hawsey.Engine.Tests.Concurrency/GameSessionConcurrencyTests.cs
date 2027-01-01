@@ -105,6 +105,7 @@ public class GameSessionConcurrencyTests
     private static void RunSystematicTest(Func<Task> scenario, uint costFactor = 1, uint maxSchedulingSteps = 5000)
     {
         const uint IterationsPerEngine = 5000;
+        const uint DeadlockTimeoutMilliseconds = 10_000;
 
         var batch = Math.Max(1u, IterationsPerEngine / costFactor);
         var remaining = Math.Max(10u, Iterations / costFactor);
@@ -117,7 +118,11 @@ public class GameSessionConcurrencyTests
             var configuration = Configuration
                 .Create()
                 .WithTestingIterations(iterations)
-                .WithMaxSchedulingSteps(maxSchedulingSteps);
+                .WithMaxSchedulingSteps(maxSchedulingSteps)
+                // Coyote reports a potential deadlock when a test makes no progress for this
+                // long on the wall clock. The default, one second, is within reach of a single
+                // slow iteration on a busy runner (#1462); a real deadlock is still reported.
+                .WithDeadlockTimeout(DeadlockTimeoutMilliseconds);
             using var engine = TestingEngine.Create(configuration, scenario);
 
             engine.Run();
