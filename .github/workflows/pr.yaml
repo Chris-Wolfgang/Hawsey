@@ -218,18 +218,29 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
+      # Two steps on purpose: the token is in the environment of the fetch only, never of
+      # the step that runs the PR's own copy of scripts/changelog.ps1.
+      - name: Fetch the base commit
+        shell: pwsh
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          # The checkout uses persist-credentials:false (nothing in .git/config for
+          # PR-controlled build steps to read), so a bare `git fetch origin` has no
+          # auth and fails on a private repository. Pass the job token to this one
+          # git command as an http.extraheader rather than in the URL; it is never
+          # written to git config.
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          $auth = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("x-access-token:$($env:GITHUB_TOKEN)"))
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" fetch "https://github.com/$($env:GITHUB_REPOSITORY)" $env:BASE_SHA --depth=1
+          if ($LASTEXITCODE -ne 0) { Write-Host "::error::Failed to fetch the base commit $($env:BASE_SHA) - aborting before the changelog check."; exit 1 }
+
       - name: Check for a changelog fragment
         shell: pwsh
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
-          # The checkout uses persist-credentials:false (nothing in .git/config for
-          # PR-controlled build steps to read), so a bare `git fetch origin` has no
-          # auth and fails on a private repository. Pass the job token on this one
-          # command only; it is never written to git config.
-          TRUSTED_MAIN_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}
         run: |
-          git fetch "$env:TRUSTED_MAIN_URL" $env:BASE_SHA --depth=1
           pwsh ./scripts/changelog.ps1 check -BaseRef $env:BASE_SHA -Labels $env:PR_LABELS
 
   # ============================================================================
