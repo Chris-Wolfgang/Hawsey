@@ -8,13 +8,15 @@ This document describes the security measures in the GitHub Actions workflows fo
 
 ### 1. PR validation runs on `pull_request`
 
-`pr.yaml` runs on `pull_request` (and on push to `main`):
+`pr.yaml` runs on `pull_request` for PRs into `main`, `develop` and `dev/maui` (and on push to `main`):
 
 ```yaml
 on:
   pull_request:
     branches:
       - main
+      - develop
+      - dev/maui
   push:
     branches:
       - main
