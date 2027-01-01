@@ -133,6 +133,18 @@ jobs:
               $slnFile = Get-ChildItem -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -in '.sln','.slnx' } |
                          Select-Object -First 1
               if ($slnFile) {
+                # Same gated probe as pr.yaml and release.yaml verify-docs-build, in pwsh form
+                # (as codeql.yaml): workload-bearing TFMs (net10.0-android, ...) cannot restore
+                # without their workloads. Non-fatal, like the restore and build below.
+                $hasWorkloadTfm = @(Get-ChildItem -Recurse -Filter *.csproj |
+                                   Select-String -Pattern 'net\d+\.\d+-(android|ios|maccatalyst|maui|tvos|tizen|browser)' -List).Count -gt 0
+                if ($hasWorkloadTfm) {
+                  Write-Host "Workload-bearing TFMs detected — running dotnet workload restore"
+                  dotnet workload restore $slnFile.FullName 2>&1 | Out-Host
+                  if ($LASTEXITCODE -ne 0) {
+                    Write-Warning "⚠️  dotnet workload restore failed for $version – continuing."
+                  }
+                }
                 Write-Host "Restoring $($slnFile.Name)..."
                 dotnet restore $slnFile.FullName 2>&1 | Out-Host
                 Write-Host "Building $($slnFile.Name)..."
@@ -238,6 +250,18 @@ jobs:
             $slnFile = Get-ChildItem -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -in '.sln','.slnx' } |
                        Select-Object -First 1
             if ($slnFile) {
+              # Same gated probe as pr.yaml and release.yaml verify-docs-build, in pwsh form
+              # (as codeql.yaml): workload-bearing TFMs (net10.0-android, ...) cannot restore
+              # without their workloads. Non-fatal, like the restore and build below.
+              $hasWorkloadTfm = @(Get-ChildItem -Recurse -Filter *.csproj |
+                                 Select-String -Pattern 'net\d+\.\d+-(android|ios|maccatalyst|maui|tvos|tizen|browser)' -List).Count -gt 0
+              if ($hasWorkloadTfm) {
+                Write-Host "Workload-bearing TFMs detected — running dotnet workload restore"
+                dotnet workload restore $slnFile.FullName
+                if ($LASTEXITCODE -ne 0) {
+                  Write-Warning "⚠️  dotnet workload restore failed for latest – continuing."
+                }
+              }
               Write-Host "Restoring $($slnFile.Name)..."
               dotnet restore $slnFile.FullName
               if ($LASTEXITCODE -ne 0) {
