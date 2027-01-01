@@ -86,7 +86,7 @@ permissions:
   contents: read
 ```
 
-The only write scope in `pr.yaml` is `security-events: write` on the `inspectcode-upload` job, which never checks out PR code. `protected-files.yaml` has `contents: read` and `pull-requests: read`.
+The only write scope in `pr.yaml` is `security-events: write` on the `inspectcode-upload` job. That job checks out the analysed commit (the PR's merge commit) with `persist-credentials: false` and executes nothing from it; it runs only for pushes and same-repository, non-Dependabot PRs. `protected-files.yaml` has `contents: read` and `pull-requests: read`.
 
 ## Attack Scenarios
 
