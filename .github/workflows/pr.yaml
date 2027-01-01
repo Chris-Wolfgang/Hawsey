@@ -15,8 +15,9 @@
 #   .DotSettings, BannedSymbols.txt, coverlet.runsettings, .gitleaks.toml, global.json, stryker-config.json, the CI scripts it runs)
 #   with other changes. A PR therefore cannot weaken the checks it is subject to without either
 #   failing that guard or being a configuration-only PR that a maintainer reviews on its own.
-# - The only write scope in this file is `security-events: write` on inspectcode-upload, a job
-#   that never checks out PR code.
+# - The only write scope in this file is `security-events: write` on inspectcode-upload. That job
+#   checks out the analysed commit (the PR's merge commit) with persist-credentials: false and
+#   executes nothing from it; it runs only for pushes and same-repository, non-Dependabot PRs.
 # - persist-credentials: false prevents the checkout token from being written to git config for subsequent git commands
 #   (it does NOT, by itself, prevent steps from accessing github.token / GITHUB_TOKEN if you explicitly expose it)
 
@@ -249,8 +250,8 @@ jobs:
   #
   # Two jobs on purpose (Scorecard Dangerous-Workflow / CodeQL untrusted-checkout):
   # this one checks out and BUILDS the PR's code, so it holds no write scope at
-  # all — the SARIF leaves as an artifact. The upload job below never checks out
-  # PR code and is the only place `security-events: write` exists, so a PR's
+  # all — the SARIF leaves as an artifact. The upload job below executes nothing
+  # from the PR and is the only place `security-events: write` exists, so a PR's
   # MSBuild targets / tests / analyzers can neither forge nor dismiss Code
   # Scanning alerts. That is also why fork PRs may run this job like the test
   # stages do. .editorconfig / .DotSettings are protected files: a PR that tunes
@@ -412,9 +413,10 @@ jobs:
           echo "✅ No error-severity InspectCode findings."
 
   # ============================================================================
-  # INSPECTCODE UPLOAD: the only job with security-events: write. It never checks
-  # out PR code — the checkout below is the base branch, which upload-sarif needs
-  # only to resolve the workspace — and it uploads the SARIF the job above produced. Runs after a gate failure too (the
+  # INSPECTCODE UPLOAD: the only job with security-events: write. It checks out the
+  # analysed commit (the PR's merge commit, with persist-credentials: false) because
+  # upload-sarif files findings at the checked-out HEAD, executes nothing from that
+  # checkout, and uploads the SARIF the job above produced. Runs after a gate failure too (the
   # warnings are the point) but not when the analysis never ran.
   # ============================================================================
   inspectcode-upload:
