@@ -2,7 +2,7 @@
 
 ## Repository Summary
 
-Hawsey is a C# implementation of a four-player team trick-taking card game played with a pinochle deck. The repository contains a game-engine library, a Blazor WebAssembly app, their tests, benchmarks, and a Native AOT smoke example. The .NET MAUI app is developed on the `dev/maui` branch and is not on `main`. It was generated from `Chris-Wolfgang/repo-template` (`.template-version` records the template commit).
+Hawsey is a C# implementation of a four-player team trick-taking card game played with a pinochle deck. The repository contains a game-engine library, a Blazor WebAssembly app, their tests (one project runs the engine tests as a Native AOT binary), benchmarks, and an example that plays seeded games. The .NET MAUI app is developed on the `dev/maui` branch and is not on `main`. It was generated from `Chris-Wolfgang/repo-template` (`.template-version` records the template commit).
 
 **Primary Language**: C#
 **Solution**: `Hawsey.slnx`
@@ -16,8 +16,9 @@ Hawsey is a C# implementation of a four-player team trick-taking card game playe
 | `tests/Wolfgang.Hawsey.UI.Shared.Tests.Unit` | `net10.0` |
 | `tests/Wolfgang.Hawsey.UI.Blazor.Tests.Unit` | `net10.0` (bUnit tests for the Blazor host) |
 | `tests/Wolfgang.Hawsey.Engine.Tests.Concurrency` | `net10.0` (Coyote) |
+| `tests/Wolfgang.Hawsey.Engine.Tests.Aot` | `net10.0` (the engine unit tests, published and run as a Native AOT binary by `aot-smoke.yaml`; not a `dotnet test` project) |
 | `benchmarks/Wolfgang.Hawsey.Engine.Benchmarks` | `net10.0` |
-| `examples/Wolfgang.Hawsey.Engine.AotSmoke` | `net10.0` |
+| `examples/Wolfgang.Hawsey.Engine.SeededGames` | `net10.0` |
 
 ## Build and Validation Instructions
 

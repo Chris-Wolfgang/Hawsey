@@ -105,6 +105,10 @@ Trigger: a pushed v* tag
   │
   ├─ verify-docs-build (Windows)          needs: validate-release, pack-and-validate
   │
+  ├─ aot-smoke                            needs: validate-release
+  │    • Calls aot-smoke.yaml: publishes the engine tests as a Native AOT binary
+  │      on linux-x64 and linux-arm64 and runs it
+  │
   ├─ apps                                 needs: validate-release
   │    • Calls release-apps.yaml: builds the web app for /play/ or /play-preview/
   │      and uploads it as an artifact
@@ -112,7 +116,7 @@ Trigger: a pushed v* tag
   │    • Publishes nothing
   │
   ├─ publish-nuget (Windows)              needs: validate-release, pack-and-validate,
-  │    │                                         verify-docs-build, apps
+  │    │                                         verify-docs-build, aot-smoke, apps
   │    • Attest build provenance for each .nupkg
   │    • NuGet/login (OIDC), then push to NuGet.org
   │
@@ -132,7 +136,7 @@ Trigger: a pushed v* tag
        • Publish the release (as Latest only for the highest stable tag)
 ```
 
-`publish-nuget` and the three jobs after it state the results they need in an explicit `if:` instead of relying on the default. `publish-nuget` runs when `validate-release`, `pack-and-validate` and `verify-docs-build` succeeded and `apps` succeeded (or was skipped by a condition of its own). A failed or cancelled job, or a cancelled run, stops it.
+`publish-nuget` and the three jobs after it state the results they need in an explicit `if:` instead of relying on the default. `publish-nuget` runs when `validate-release`, `pack-and-validate`, `verify-docs-build` and `aot-smoke` succeeded and `apps` succeeded (or was skipped by a condition of its own). A failed or cancelled job, or a cancelled run, stops it.
 
 The docs deploy, the web deploy and the GitHub Release do not wait for each other. If one of them fails after the NuGet push, the other two still finish; re-run the failed job from the Actions tab.
 

@@ -3,7 +3,7 @@
     <Project Path="benchmarks/Wolfgang.Hawsey.Engine.Benchmarks/Wolfgang.Hawsey.Engine.Benchmarks.csproj" />
   </Folder>
   <Folder Name="/examples/">
-    <Project Path="examples/Wolfgang.Hawsey.Engine.AotSmoke/Wolfgang.Hawsey.Engine.AotSmoke.csproj" />
+    <Project Path="examples/Wolfgang.Hawsey.Engine.SeededGames/Wolfgang.Hawsey.Engine.SeededGames.csproj" />
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/Wolfgang.Hawsey.Engine/Wolfgang.Hawsey.Engine.csproj" />
@@ -11,6 +11,7 @@
     <Project Path="src/Wolfgang.Hawsey.UI.Shared/Wolfgang.Hawsey.UI.Shared.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Wolfgang.Hawsey.Engine.Tests.Aot/Wolfgang.Hawsey.Engine.Tests.Aot.csproj" />
     <Project Path="tests/Wolfgang.Hawsey.Engine.Tests.Unit/Wolfgang.Hawsey.Engine.Tests.Unit.csproj" />
     <Project Path="tests/Wolfgang.Hawsey.UI.Blazor.Tests.Unit/Wolfgang.Hawsey.UI.Blazor.Tests.Unit.csproj" />
     <Project Path="tests/Wolfgang.Hawsey.UI.Shared.Tests.Unit/Wolfgang.Hawsey.UI.Shared.Tests.Unit.csproj" />

@@ -1,15 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Native AOT consumer of the engine. `dotnet publish -r <rid>`
-       trims and AOT-compiles the engine with it; running the binary proves the
-       trimmed engine plays whole games. The aot-smoke workflow does both. -->
+  <!-- Plays 25 seeded games through the engine and prints one line per game.
+       cross-platform-differential.yaml runs it on every platform and diffs the output.
+       The Native AOT check is tests/Wolfgang.Hawsey.Engine.Tests.Aot, not this project. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <IsPackable>false</IsPackable>
-    <PublishAot>true</PublishAot>
-    <InvariantGlobalization>true</InvariantGlobalization>
   </PropertyGroup>
 
   <ItemGroup>
