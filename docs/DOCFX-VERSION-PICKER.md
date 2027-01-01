@@ -19,9 +19,12 @@ downstream `.NET` repo in the fleet.
 | `/<repo>/versions/latest/` (or any version) | Real DocFX docs render. The header shows a `<select>` between the app title and the theme toggle, populated from `versions.json` and pre-selecting whichever version the current URL is under. |
 | Pick a different version in the dropdown | Browser navigates to `/<repo>/versions/<picked>/` |
 
-The "latest" alias is filtered out of the dropdown (redundant — the
-highest-numbered `v*` row already represents latest); `versions.json`
-still includes it so external links / scripts can resolve it.
+The "latest" alias is hidden from the dropdown on every page except
+`/<repo>/versions/latest/`, where it is listed and pre-selected (without
+it the reader could not pick the top concrete version from there).
+`versions.json` always includes it so external links / scripts can
+resolve it. The top `v*` row is not always what "latest" serves:
+prerelease tags are listed too, and a prerelease never becomes latest.
 
 ---
 
@@ -29,7 +32,7 @@ still includes it so external links / scripts can resolve it.
 
 ### 1. `docfx_project/public/version-picker.js`
 
-Browser-side picker (~190 lines). On `DOMContentLoaded`:
+Browser-side picker (~200 lines). On `DOMContentLoaded`:
 
 - Detects whether the host is `*.github.io` and computes the repo
   prefix accordingly — same file works on github.io, on
