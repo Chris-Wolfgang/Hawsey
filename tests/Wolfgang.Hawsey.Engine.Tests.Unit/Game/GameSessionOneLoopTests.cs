@@ -48,16 +48,16 @@ public class GameSessionOneLoopTests
 
 
     /// <summary>
-    /// Makes the simplest legal move the session is waiting for. This deal never makes the human
-    /// the bidder, so there is no trump to pick.
+    /// Makes the simplest legal move the session is waiting for. The human always passes, and
+    /// in this deal is never the stuck dealer, so the human never wins the bid and there is
+    /// no trump to pick.
     /// </summary>
     private static void Answer(GameSession session, GameState state, WaitingFor waiting)
     {
         switch (waiting)
         {
             case WaitingFor.HumanBid:
-                // The stuck dealer may not pass.
-                session.PlaceHumanBid(state.IsNextBidderStuck ? new BidAction.NumberBid(state.MinimumLegalBid) : BidAction.PassBid.Instance);
+                session.PlaceHumanBid(BidAction.PassBid.Instance);
                 break;
 
             case WaitingFor.HumanCard:
