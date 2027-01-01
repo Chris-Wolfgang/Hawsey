@@ -27,7 +27,6 @@ Last full sync: template `e5e665a` (2026-09-26, Hawsey #24).
 | `.editorconfig` | Trimming, AOT and single-file analyzers at `warning` | The engine is AOT- and trim-compatible (#844). A candidate to feed back to the template. |
 | `docfx_project/docfx.json` | API metadata from the engine only, at `TargetFramework` net10.0; placeholders filled in | The engine is the only documented API (the apps are not packages), and it doesn't target the template's old net8.0. |
 | `docs/WORKFLOW_SECURITY.md`, `docs/RELEASE-WORKFLOW-SETUP.md`, `.github/copilot-instructions.md`, `README.md`, `CONTRIBUTING.md` | Hawsey's own text | These describe this repository, not the template (#37, #40, #41). |
-| `scripts/Setup-GitHubPages.ps1` | Kept, although the template marks it template-only | Added deliberately in #810 for this repository's Pages setup. |
 | `.gitignore`, and trailing whitespace in several workflows | Order and whitespace only | Cosmetic (#814, #822). No behavioural difference. |
 
 ## Kept only to match the template
@@ -66,6 +65,10 @@ fragments.
 
 `.github/workflows/semgrep-lock-refresh.yaml` is different: it is not template-only. The template
 added it after Hawsey's last full sync, and Hawsey has not taken it yet.
+
+`scripts/Setup-GitHubPages.ps1` was removed (#1439). It is the template's one-time Pages bootstrap,
+which deletes itself after a run; the `gh-pages` branch and Pages are already set up here. The
+template marks it template-only, so a sync does not bring it back.
 
 `scripts/Fix-BranchRuleset.ps1` was removed (#1359). It recreates the ruleset through
 `Setup-BranchRuleset.ps1`, which this repository does not have, so it could never succeed here.
