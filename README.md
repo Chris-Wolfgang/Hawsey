@@ -171,7 +171,7 @@ To drive a live game with one human seat and `SimpleAiStrategy` in the other thr
 | Live game | `GameSession` (one human seat, AI for the other three), `WaitingFor`, `SimpleAiStrategy`, `TrickCompletedEventArgs`, `GameOverEventArgs` |
 | Strategy hooks | `IPlayerStrategy`, `GameRunner` |
 
-The engine does no I/O. On `net10.0` and `net11.0` it is marked trim- and Native AOT-compatible (`IsTrimmable`, `IsAotCompatible`); `examples/Wolfgang.Hawsey.Engine.AotSmoke` plays complete games through a Native AOT build of it.
+The engine does no I/O. On `net10.0` and `net11.0` it is marked trim- and Native AOT-compatible (`IsTrimmable`, `IsAotCompatible`); the engine's unit tests are also compiled and run as a native binary (`tests/Wolfgang.Hawsey.Engine.Tests.Aot`). .NET 10 is the lowest version on which Native AOT is supported.
 
 ---
 
@@ -191,9 +191,10 @@ The rules are described for players in [How to Play](#-how-to-play) above. In co
 | `tests/Wolfgang.Hawsey.Engine.Tests.Unit` | Engine unit tests, run on every target framework from `net462` to `net11.0`. |
 | `tests/Wolfgang.Hawsey.UI.Shared.Tests.Unit` | bUnit tests for the Blazor app's game page, against a real `GameSession`. |
 | `tests/Wolfgang.Hawsey.UI.Blazor.Tests.Unit` | bUnit tests for the Blazor WebAssembly host (`App` and its routing). |
+| `tests/Wolfgang.Hawsey.Engine.Tests.Aot` | The engine unit tests again, linked and run as a Native AOT binary (`net10.0`). The FsCheck property tests are not included. |
 | `tests/Wolfgang.Hawsey.Engine.Tests.Concurrency` | Coyote concurrency tests for the engine's `GameSession`. |
 | `benchmarks/Wolfgang.Hawsey.Engine.Benchmarks` | BenchmarkDotNet benchmarks for the engine. |
-| `examples/Wolfgang.Hawsey.Engine.AotSmoke` | Native AOT smoke test that plays complete games through the engine. |
+| `examples/Wolfgang.Hawsey.Engine.SeededGames` | Plays 25 seeded games through the engine and prints one line per game; the cross-platform differential compares that output between platforms. |
 
 The .NET MAUI app (Android, Windows, iOS and Mac Catalyst) is in development on the [`dev/maui`](https://github.com/Chris-Wolfgang/Hawsey/tree/dev/maui) branch and isn't part of `main` until it's ready. It uses the same engine.
 
@@ -226,8 +227,9 @@ supports there:
 
 The .NET legs start at net8.0, the oldest runtime the test SDK (Microsoft.NET.Test.Sdk 18.x)
 supports; the library's netstandard2.0 build is still what they exercise below net10.0.
-.NET Framework runs on Windows x64 only. The Native AOT smoke test
-publishes and runs on linux-x64 and linux-arm64.
+.NET Framework runs on Windows x64 only. The Native AOT test run
+(`aot-smoke.yaml`) publishes and runs on linux-x64 and linux-arm64, on pull requests to `main` and `develop`
+and before a release is published.
 
 ---
 

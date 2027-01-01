@@ -2,6 +2,9 @@ using System.Runtime.CompilerServices;
 
 [assembly: InternalsVisibleTo("Wolfgang.Hawsey.Engine.Tests.Unit")]
 
+// The same unit tests, linked and run as a Native AOT binary, so they need the same internals.
+[assembly: InternalsVisibleTo("Wolfgang.Hawsey.Engine.Tests.Aot")]
+
 // The Coyote tests seed each deal from Coyote's own generator, so a failing schedule
 // replays with the same cards.
 [assembly: InternalsVisibleTo("Wolfgang.Hawsey.Engine.Tests.Concurrency")]

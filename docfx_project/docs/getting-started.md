@@ -90,7 +90,7 @@ The session pauses between AI moves so a person can follow them, and raises `Sta
 
 - Explore the [API Reference](../api/index.md) for detailed documentation
 - Read the [Introduction](introduction.md) for an overview of the engine
-- See `examples/Wolfgang.Hawsey.Engine.AotSmoke` in the [GitHub repository](https://github.com/Chris-Wolfgang/Hawsey) for a program that plays complete games
+- See `examples/Wolfgang.Hawsey.Engine.SeededGames` in the [GitHub repository](https://github.com/Chris-Wolfgang/Hawsey) for a program that plays complete games
 
 ## Additional Resources
 

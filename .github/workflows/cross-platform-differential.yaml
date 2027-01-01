@@ -83,7 +83,7 @@ jobs:
           fi
 
       - name: Seeded game transcript
-        run: dotnet run --project examples/Wolfgang.Hawsey.Engine.AotSmoke/Wolfgang.Hawsey.Engine.AotSmoke.csproj -c Release > results/game.txt
+        run: dotnet run --project examples/Wolfgang.Hawsey.Engine.SeededGames/Wolfgang.Hawsey.Engine.SeededGames.csproj -c Release > results/game.txt
 
       - name: Reduce to a comparable transcript
         run: |

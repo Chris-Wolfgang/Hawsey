@@ -11,7 +11,7 @@
 The engine is a pure, in-process .NET library. It does **no** I/O, networking,
 persistence, dynamic code generation or deserialization, and it is
 declared trim- and AOT-compatible (`IsAotCompatible` / `IsTrimmable` in the engine's
-`.csproj`, exercised by the Native AOT smoke consumer and `aot-smoke.yaml`, #79). Callers drive it by
+`.csproj`, exercised by the unit tests run as a Native AOT binary, `tests/Wolfgang.Hawsey.Engine.Tests.Aot`, in `aot-smoke.yaml`, #79). Callers drive it by
 passing a `GameState` and a move. Randomness comes only from a
 `System.Random` the caller supplies. Decisions come from the caller's own code,
 either directly or through `IPlayerStrategy` (`GameRunner`).

@@ -5,11 +5,11 @@ using Wolfgang.Hawsey.Engine.Players;
 using Wolfgang.Hawsey.Engine.Rules;
 using Wolfgang.Hawsey.Engine.Strategy;
 
-namespace Wolfgang.Hawsey.Engine.AotSmoke;
+namespace Wolfgang.Hawsey.Engine.SeededGames;
 
 /// <summary>
-/// Native AOT smoke consumer: plays complete games through the published,
-/// trimmed engine and exits non-zero if any game fails to finish properly.
+/// Plays complete seeded games through the engine, prints one line per game and
+/// exits non-zero if any game fails to finish properly.
 /// </summary>
 internal static class Program
 {
@@ -31,7 +31,7 @@ internal static class Program
                 aceHighEveryOtherRound: seed % 3 == 0,
                 northCallsHawsey: seed % 4 == 1
             );
-            // S2245: the seeded System.Random is the point - each smoke game must deal
+            // S2245: the seeded System.Random is the point - each game must deal
             // the same cards on every run and every platform (the cross-platform
             // differential diffs this output). Nothing here is security-sensitive.
 #pragma warning disable S2245
@@ -63,7 +63,7 @@ internal static class Program
             Console.Error.WriteLine("No game reached a Hawsey exchange; that path went unexercised.");
         }
 
-        Console.WriteLine($"AOT smoke: {GameCount - failures}/{GameCount} games completed, {hawseyExchanges} Hawsey exchanges.");
+        Console.WriteLine($"Seeded games: {GameCount - failures}/{GameCount} games completed, {hawseyExchanges} Hawsey exchanges.");
         return failures == 0 && !hawseyPathUnexercised ? 0 : 1;
     }
 
