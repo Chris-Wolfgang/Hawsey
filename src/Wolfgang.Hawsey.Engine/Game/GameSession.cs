@@ -296,7 +296,8 @@ public sealed class GameSession
     /// </summary>
     /// <returns>
     /// <see langword="true"/> when the human is next to bid; <see langword="false"/> when
-    /// bidding is over or not open, or a new game was started while it ran.
+    /// bidding is over or not open, or a new game was started or a newer
+    /// <see cref="AdvanceAsync"/> call took over while it ran.
     /// </returns>
     public Task<bool> AdvanceAiBiddingAsync() => AdvanceAiBiddingAsync(CurrentLoop());
 
@@ -416,7 +417,8 @@ public sealed class GameSession
     /// </summary>
     /// <returns>
     /// <see langword="true"/> when the human must name trump; <see langword="false"/> when
-    /// an AI named it, it is not the trump selection phase, or a new game was started.
+    /// an AI named it, it is not the trump selection phase, or a new game was started or
+    /// a newer <see cref="AdvanceAsync"/> call took over while it ran.
     /// </returns>
     public Task<bool> HandleTrumpSelectionAsync() => HandleTrumpSelectionAsync(CurrentLoop());
 
@@ -548,7 +550,8 @@ public sealed class GameSession
     /// <returns>
     /// <see langword="true"/> when the human is the Hawsey bidder and must make the
     /// exchange; <see langword="false"/> when an AI made it, it is not the exchange phase,
-    /// or a new game was started.
+    /// or a new game was started or a newer <see cref="AdvanceAsync"/> call took over
+    /// while it ran.
     /// </returns>
     public Task<bool> HandleHawseyExchangeAsync() => HandleHawseyExchangeAsync(CurrentLoop());
 
@@ -659,7 +662,8 @@ public sealed class GameSession
     /// </summary>
     /// <returns>
     /// <see langword="true"/> when the human is next to play; <see langword="false"/> when
-    /// the round or the game ended, it is not trick play, or a new game was started.
+    /// the round or the game ended, it is not trick play, or a new game was started or a
+    /// newer <see cref="AdvanceAsync"/> call took over while it ran.
     /// </returns>
     public Task<bool> AdvanceAiPlaysAsync() => AdvanceAiPlaysAsync(CurrentLoop());
 
