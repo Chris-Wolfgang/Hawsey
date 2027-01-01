@@ -239,16 +239,18 @@ function Invoke-Assemble
     if (-not $Version) { $Version = Get-DerivedVersion $current $fragments }
     if ($Version -notmatch '^\d+\.\d+\.\d+$') { throw "version '$Version' is not x.y.z" }
 
+    # Append("...`n"), not AppendLine: AppendLine ends the line with the platform newline
+    # (CRLF on Windows), and CHANGELOG.md is an LF file.
     $sb = [System.Text.StringBuilder]::new()
-    [void]$sb.AppendLine("## [$Version] - $(Get-Date -Format 'yyyy-MM-dd')")
+    [void]$sb.Append("## [$Version] - $(Get-Date -Format 'yyyy-MM-dd')`n")
     foreach ($kind in $kinds.Keys)
     {
         $group = @($fragments | Where-Object { $_.Type -eq $kind })
         if ($group.Count -eq 0) { continue }
-        [void]$sb.AppendLine()
-        [void]$sb.AppendLine("### $($kinds[$kind])")
-        [void]$sb.AppendLine()
-        foreach ($g in $group) { [void]$sb.AppendLine("- $($g.Description)$(Get-PrSuffix $g.RelPath)") }
+        [void]$sb.Append("`n")
+        [void]$sb.Append("### $($kinds[$kind])`n")
+        [void]$sb.Append("`n")
+        foreach ($g in $group) { [void]$sb.Append("- $($g.Description)$(Get-PrSuffix $g.RelPath)`n") }
     }
     $section = $sb.ToString().TrimEnd()
 
@@ -292,8 +294,9 @@ function Invoke-Assemble
             $lines.Insert($linkAt + 1, "$versionLink $repoUrl/compare/$previousTag...$tagPrefix$Version")
         }
     }
-    Set-Content -Path $ChangelogPath -Value ($lines -join "`n") -NoNewline
-    Add-Content -Path $ChangelogPath -Value ''
+    # The final newline is part of the value: Add-Content would end the file with the
+    # platform newline.
+    Set-Content -Path $ChangelogPath -Value (($lines -join "`n") + "`n") -NoNewline
 
     foreach ($f in $fragments) { Remove-Item $f.Path -Force }
     Write-Host "✅ Wrote [$Version] to $ChangelogPath from $($fragments.Count) fragment(s) (previous: $current) and removed them"
