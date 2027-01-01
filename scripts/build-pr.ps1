@@ -146,9 +146,17 @@ if (-not $SkipTests -and $failed.Count -eq 0) {
             # are seen; a regex over the raw csproj misses both.
             $tfmRaw = (dotnet msbuild $testProj.FullName -noLogo -p:Configuration=Release -getProperty:TargetFrameworks 2>$null |
                 Where-Object { $_ -and "$_".Trim() } | Select-Object -Last 1)
-            if (-not $tfmRaw) {
+            # A failed evaluation must fail, not read as "no frameworks" and skip the project.
+            $tfmEvalFailed = $LASTEXITCODE -ne 0
+            if (-not $tfmEvalFailed -and -not $tfmRaw) {
                 $tfmRaw = (dotnet msbuild $testProj.FullName -noLogo -p:Configuration=Release -getProperty:TargetFramework 2>$null |
                     Where-Object { $_ -and "$_".Trim() } | Select-Object -Last 1)
+                $tfmEvalFailed = $LASTEXITCODE -ne 0
+            }
+            if ($tfmEvalFailed) {
+                Write-Fail "  MSBuild could not evaluate the target frameworks"
+                $failed += "Tests ($($testProj.BaseName): MSBuild evaluation failed)"
+                continue
             }
             $tfmRaw = ("$tfmRaw" -replace '^TargetFrameworks?[=:]\s*', '') -replace '\s', ''
 
@@ -172,12 +180,20 @@ if (-not $SkipTests -and $failed.Count -eq 0) {
             # check it per framework and fall back to the PackageReference itself
             # (mirrors scripts/tfm-parity.ps1).
             $isTestProject = $false
+            $probeFailed = $false
             foreach ($fw in $frameworks) {
                 $isTest = (dotnet msbuild $testProj.FullName -noLogo -p:Configuration=Release "-p:TargetFramework=$fw" -getProperty:IsTestProject 2>$null |
                     Where-Object { $_ -and "$_".Trim() } | Select-Object -Last 1)
+                # A failed evaluation must fail, not read as "not a test project" and skip it.
+                if ($LASTEXITCODE -ne 0) { Write-Fail "  MSBuild could not evaluate IsTestProject for $fw"; $probeFailed = $true; break }
                 if (("$isTest" -replace '^IsTestProject[=:]\s*', '').Trim() -ieq 'true') { $isTestProject = $true; break }
                 $refs = (dotnet msbuild $testProj.FullName -noLogo -p:Configuration=Release "-p:TargetFramework=$fw" -getItem:PackageReference 2>$null | Out-String)
+                if ($LASTEXITCODE -ne 0) { Write-Fail "  MSBuild could not evaluate PackageReference for $fw"; Write-Host $refs; $probeFailed = $true; break }
                 if ($refs.Trim() -and ((ConvertFrom-Json $refs).Items.PackageReference | Where-Object { $_.Identity -ieq 'Microsoft.NET.Test.Sdk' })) { $isTestProject = $true; break }
+            }
+            if ($probeFailed) {
+                $failed += "Tests ($($testProj.BaseName): MSBuild evaluation failed)"
+                continue
             }
             if (-not $isTestProject) {
                 Write-Host "  Not a test project (no IsTestProject / Microsoft.NET.Test.Sdk) — skipping dotnet test" -ForegroundColor Yellow
