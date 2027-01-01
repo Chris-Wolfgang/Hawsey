@@ -25,11 +25,18 @@ public sealed class IndexTests : BunitContext
 
 
 
-    private GameSession UseSession(IPlayerStrategy? ai = null, int seed = 42, bool paced = false)
+    /// <summary>
+    /// Registers the page's session. It runs without AI pauses unless
+    /// <paramref name="pauses"/> is given: then the game stops in each pause until the
+    /// test releases it.
+    /// </summary>
+    private GameSession UseSession(IPlayerStrategy? ai = null, int seed = 42, HeldPauses? pauses = null)
     {
+        Func<int, Task> pause = pauses is null ? _ => Task.CompletedTask : pauses.PauseAsync;
+
         var session = new GameSession
         (
-            aiPacing: paced,
+            pause: pause,
             randomFactory: () => new Random(seed),
             aiStrategy: ai ?? new ScriptedAi()
         );
@@ -855,14 +862,34 @@ public sealed class IndexTests : BunitContext
 
 
 
-    [Fact]
-    public void NewGame_when_clicked_during_an_AI_pause_shows_only_the_new_games_turn()
+    /// <summary>
+    /// The status line once the game has stopped in its next AI pause. The page has drawn
+    /// everything the game did before that pause by the time it is read, and nothing
+    /// changes until the test releases the pause.
+    /// </summary>
+    private static async Task<string> StatusInNextPauseAsync(IRenderedComponent<IndexPage> page, HeldPauses pauses)
     {
-        UseSession(paced: true);
+        await pauses.NextAsync();
+
+        // The page redraws on its own thread, in the order the game changed. This read
+        // queues behind those redraws.
+        return await page.InvokeAsync(() => Status(page));
+    }
+
+
+
+    [Fact]
+    public async Task NewGame_when_clicked_during_an_AI_pause_shows_only_the_new_games_turn()
+    {
+        var pauses = new HeldPauses();
+        UseSession(pauses: pauses);
         var page = Render<IndexPage>();
 
         ClickButton(page, NewGame);
+        await pauses.NextAsync();
         ClickButton(page, NewGame);
+        await pauses.NextAsync();
+        pauses.Release();
 
         page.WaitForAssertion(() => Assert.Equal("Your turn to bid.", Status(page)), PacedTimeout);
 
@@ -874,43 +901,62 @@ public sealed class IndexTests : BunitContext
     [Fact]
     public async Task Status_says_what_the_other_players_are_doing_until_it_is_the_humans_turn()
     {
+        var pauses = new HeldPauses();
         UseSession
         (
             new ScriptedAi((_, player) => player == PlayerPosition.East ? new BidAction.NumberBid(7) : BidAction.PassBid.Instance),
-            paced: true
+            pauses: pauses
         );
         var page = Render<IndexPage>();
 
+        // East thinks about its bid.
         ClickButton(page, NewGame);
-        Assert.Equal("Bidding...", Status(page));
+        Assert.Equal("Bidding...", await StatusInNextPauseAsync(page, pauses));
+        pauses.Release();
         page.WaitForAssertion(() => Assert.Equal("Your turn to bid.", Status(page)), PacedTimeout);
 
         // On the page's own thread, so a redraw from an AI move can't land between
         // finding the button or card and clicking it.
         await page.InvokeAsync(() => ClickButton(page, "Pass"));
-        page.WaitForAssertion(() => Assert.Equal("Choosing trump...", Status(page)), PacedTimeout);
-        page.WaitForAssertion(() => Assert.Equal("Waiting for the other players...", Status(page)), PacedTimeout);
+
+        // West, then North, think about their bids.
+        Assert.Equal("Bidding...", await StatusInNextPauseAsync(page, pauses));
+        pauses.Release();
+        Assert.Equal("Bidding...", await StatusInNextPauseAsync(page, pauses));
+        pauses.Release();
+
+        // East won the bid: it picks trump, then leads.
+        Assert.Equal("Choosing trump...", await StatusInNextPauseAsync(page, pauses));
+        pauses.Release();
+        Assert.Equal("Waiting for the other players...", await StatusInNextPauseAsync(page, pauses));
+        pauses.Release();
         page.WaitForAssertion(() => Assert.Equal("Your turn. Play a card.", Status(page)), PacedTimeout);
 
         await page.InvokeAsync(() => page.FindAll(".hand .card.playable")[0].Click());
-        page.WaitForAssertion(() => Assert.Equal("Waiting for the other players...", Status(page)), PacedTimeout);
+        Assert.Equal("Waiting for the other players...", await StatusInNextPauseAsync(page, pauses));
     }
 
 
 
     [Fact]
-    public void Status_says_an_opponent_is_exchanging_cards_during_their_Hawsey()
+    public async Task Status_says_an_opponent_is_exchanging_cards_during_their_Hawsey()
     {
+        var pauses = new HeldPauses();
         UseSession
         (
             new ScriptedAi((_, player) => player == PlayerPosition.East ? BidAction.HawseyBid.Instance : BidAction.PassBid.Instance),
-            paced: true
+            pauses: pauses
         );
         var page = Render<IndexPage>();
 
+        // East calls Hawsey, picks trump, then exchanges cards with its partner.
         ClickButton(page, NewGame);
+        Assert.Equal("Bidding...", await StatusInNextPauseAsync(page, pauses));
+        pauses.Release();
+        Assert.Equal("Choosing trump...", await StatusInNextPauseAsync(page, pauses));
+        pauses.Release();
 
-        page.WaitForAssertion(() => Assert.Equal("Exchanging cards...", Status(page)), PacedTimeout);
+        Assert.Equal("Exchanging cards...", await StatusInNextPauseAsync(page, pauses));
     }
 
 
