@@ -722,6 +722,32 @@ public sealed class IndexTests : BunitContext
 
 
 
+    [Theory]
+    [InlineData(11, "the last card, whose index the shorter hand no longer has")]
+    [InlineData(9, "a card whose index the shorter hand gives to its neighbour")]
+    public void A_drag_that_began_before_the_hand_lost_a_card_moves_nothing_when_dropped(int dragged, string scenario)
+    {
+        UseSession();
+        var page = Render<IndexPage>();
+
+        StartGameAndWinBid(page, "Ace High (no trump)");
+
+        var before = HandText(page);
+
+        page.FindAll(".hand .card")[dragged].DragStart();
+        page.FindAll(".hand .card")[1].Click();
+
+        Assert.Empty(page.FindAll(".hand .card.dragging"));
+
+        page.FindAll(".hand .card")[0].Drop();
+
+        var expected = before.Where((_, i) => i != 1);
+
+        Assert.True(expected.SequenceEqual(HandText(page), StringComparer.Ordinal), "Dragged " + scenario);
+    }
+
+
+
     [Fact]
     public void GameLog_when_opened_lists_the_bids_and_tricks_and_closes_again()
     {
