@@ -74,6 +74,10 @@ public sealed class GameSession
     // trick, the loop shows it for the same time before the game moves on.
     private GameState? _trickToShow;
 
+    // The round or game end the human's card made, kept until that trick has had its pause.
+    // Set and cleared together with _trickToShow, under _sync.
+    private PlayOutcome? _endToAnnounce;
+
 
 
     /// <summary>
@@ -140,17 +144,29 @@ public sealed class GameSession
 
 
     /// <summary>
-    /// Raised when a round has been scored and the game goes on. Not raised when a
+    /// Raised when a round has been scored and the game goes on, after the pause that
+    /// shows the round's last trick, whoever played its last card. Not raised when a
     /// New Game has started since the round's last card was played.
     /// </summary>
+    /// <remarks>
+    /// When the human's card ends the round, the pause is made, and this event raised, by
+    /// the next <see cref="AdvanceAsync"/> or <see cref="AdvanceAiPlaysAsync()"/> call. A
+    /// caller that calls <see cref="StartNextRound"/> before either gets the event from
+    /// that call, without the pause.
+    /// </remarks>
     public event EventHandler? RoundCompleted;
 
 
 
     /// <summary>
-    /// Raised when a team reaches the points needed to win. Not raised when a
+    /// Raised when a team reaches the points needed to win, after the pause that shows
+    /// the game's last trick, whoever played its last card. Not raised when a
     /// New Game has started since the game's last card was played.
     /// </summary>
+    /// <remarks>
+    /// When the human's card ends the game, the pause is made, and this event raised, by
+    /// the next <see cref="AdvanceAsync"/> or <see cref="AdvanceAiPlaysAsync()"/> call.
+    /// </remarks>
     public event EventHandler<GameOverEventArgs>? GameOver;
 
 
@@ -607,10 +623,12 @@ public sealed class GameSession
     /// <summary>
     /// Plays the human's card. Returns false, and changes nothing, when it is
     /// not the human's turn or the card is not a legal play. When the card
-    /// completes a trick, a round or the game, the matching events are raised,
-    /// exactly as for an AI play: each one only while the game the card was played in
-    /// is still the current one. The pause that shows a finished trick is made by the
-    /// next <see cref="AdvanceAsync"/> or <see cref="AdvanceAiPlaysAsync()"/> call.
+    /// completes a trick, <see cref="TrickCompleted"/> is raised here. The pause that
+    /// shows the finished trick is made by the next <see cref="AdvanceAsync"/> or
+    /// <see cref="AdvanceAiPlaysAsync()"/> call. When the card also ends the round or
+    /// the game, that call raises <see cref="RoundCompleted"/> or <see cref="GameOver"/>
+    /// after the pause, in the same order as for an AI play. Each event is raised only
+    /// while the game the card was played in is still the current one.
     /// </summary>
     /// <param name="card">The card the human plays from their hand.</param>
     /// <returns><see langword="true"/> when the card was played.</returns>
@@ -630,26 +648,19 @@ public sealed class GameSession
             Volatile.Write(ref _state, state);
             outcome = OutcomeOf(state);
             _trickToShow = outcome.TrickCompleted != null ? state : null;
+            // A round or the game ends only on a card that completes a trick, so the end
+            // always has a trick pause to wait for. ShowFinishedTrickAsync announces it.
+            _endToAnnounce = outcome.RoundCompleted || outcome.GameOver != null ? outcome : null;
             generation = _generation;
         }
 
         StateChanged?.Invoke(this, EventArgs.Empty);
 
-        // A handler of any of these events may start a New Game, so each announcement
-        // checks again that it still belongs to the current game.
+        // A StateChanged handler may start a New Game, so the announcement checks again
+        // that it still belongs to the current game.
         if (outcome.TrickCompleted != null && IsCurrentGame(generation))
         {
             TrickCompleted?.Invoke(this, outcome.TrickCompleted);
-        }
-
-        if (outcome.RoundCompleted && IsCurrentGame(generation))
-        {
-            RoundCompleted?.Invoke(this, EventArgs.Empty);
-        }
-
-        if (outcome.GameOver != null && IsCurrentGame(generation))
-        {
-            GameOver?.Invoke(this, outcome.GameOver);
         }
 
         return true;
@@ -731,11 +742,10 @@ public sealed class GameSession
 
 
     /// <summary>
-    /// Raises <see cref="RoundCompleted"/> or <see cref="GameOver"/> for the AI's card that
-    /// ended the round or the game. Split from <see cref="AdvanceAiPlaysAsync()"/> to keep
-    /// that method within the analyzers' length limit.
+    /// Raises <see cref="RoundCompleted"/> or <see cref="GameOver"/> for the card that
+    /// ended the round or the game, after that trick's pause.
     /// </summary>
-    /// <param name="outcome">The outcome of the AI's card.</param>
+    /// <param name="outcome">The outcome of the card.</param>
     private void AnnounceRoundOrGameEnd(PlayOutcome outcome)
     {
         if (outcome.RoundCompleted)
@@ -754,8 +764,10 @@ public sealed class GameSession
     /// <summary>
     /// Pauses on the trick that was just finished, once, so the player can see who won it.
     /// The human's and the AI's tricks both show for this long, also the last of a round.
-    /// Returns at once when the trick has had its pause, the game has moved on since, or
-    /// <paramref name="loop"/> may no longer act.
+    /// When the human's card ended the round or the game, that end is announced after the
+    /// pause, once, unless a New Game has started since. Returns at once when the trick
+    /// has had its pause, the game has moved on since, or <paramref name="loop"/> may no
+    /// longer act.
     /// </summary>
     private async Task ShowFinishedTrickAsync(LoopId loop)
     {
@@ -774,12 +786,25 @@ public sealed class GameSession
         // Stryker disable once Boolean : equivalent, the engine and its tests run without a synchronization context, so ConfigureAwait(true) resumes the same way
         await PauseAsync(800).ConfigureAwait(false);
 
+        PlayOutcome? end = null;
+
         lock (_sync)
         {
+            // Only the call that closes the trick's pause takes the end, so two calls
+            // that paused on the same trick announce it once.
             if (ReferenceEquals(_trickToShow, finished))
             {
                 _trickToShow = null;
+                end = _endToAnnounce;
+                _endToAnnounce = null;
             }
+        }
+
+        // New Game during the pause: the finished game's round or game end must not be
+        // announced into the new game. A newer loop of the same game doesn't count.
+        if (end != null && IsCurrentGame(loop.Game))
+        {
+            AnnounceRoundOrGameEnd(end);
         }
     }
 
@@ -789,8 +814,33 @@ public sealed class GameSession
     /// Deals the next round after a round has been scored. Does nothing in any
     /// other phase.
     /// </summary>
+    /// <remarks>
+    /// When the human's card ended the round and no <see cref="AdvanceAsync"/> or
+    /// <see cref="AdvanceAiPlaysAsync()"/> call has shown its last trick yet,
+    /// <see cref="RoundCompleted"/> is raised here first, without the pause, so the
+    /// round is still announced once.
+    /// </remarks>
     public void StartNextRound()
     {
+        PlayOutcome? end = null;
+        int generation;
+
+        lock (_sync)
+        {
+            generation = _generation;
+
+            if (_state is { Phase: GamePhase.RoundScoring } && ReferenceEquals(_trickToShow, _state))
+            {
+                end = _endToAnnounce;
+                _endToAnnounce = null;
+            }
+        }
+
+        if (end != null && IsCurrentGame(generation))
+        {
+            AnnounceRoundOrGameEnd(end);
+        }
+
         lock (_sync)
         {
             if (_state is not { Phase: GamePhase.RoundScoring })
@@ -847,6 +897,8 @@ public sealed class GameSession
             Volatile.Write(ref _state, state);
             var outcome = OutcomeOf(state);
             _trickToShow = outcome.TrickCompleted != null ? state : null;
+            // The AI loop announces its own card's round or game end, after the pause.
+            _endToAnnounce = null;
             return outcome;
         }
     }

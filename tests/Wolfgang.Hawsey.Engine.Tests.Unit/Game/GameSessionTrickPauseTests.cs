@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using Wolfgang.Hawsey.Engine.Bidding;
 using Wolfgang.Hawsey.Engine.Cards;
@@ -171,5 +172,168 @@ public class GameSessionTrickPauseTests
         await session.AdvanceAiPlaysAsync();
 
         Assert.Equal(TrickPause, pausesSinceTheLastTrick[0]);
+    }
+
+
+
+    [Theory]
+    [InlineData(100, "round completed")]
+    [InlineData(1, "game over")]
+    public async Task The_round_or_game_end_is_announced_after_the_last_tricks_pause_when_the_human_finishes_it(int pointsToWin, string expectedEnd)
+    {
+        // The deal matters: with this seed the human plays the last card of the round.
+        var sinceTheLastTrick = new List<string>();
+        var session = TestGameSessions.RecordingPauses(milliseconds => sinceTheLastTrick.Add($"{milliseconds} ms pause"), seed: 3);
+        var finishedByHuman = false;
+        session.TrickCompleted += (_, _) =>
+        {
+            if (session.CurrentState!.Phase != GamePhase.TrickPlay)
+            {
+                finishedByHuman = TestGameSessions.HumanFinishedLastTrick(session);
+                sinceTheLastTrick.Clear();
+            }
+        };
+        session.RoundCompleted += (_, _) => sinceTheLastTrick.Add("round completed");
+        session.GameOver += (_, _) => sinceTheLastTrick.Add("game over");
+        session.StartNewGame(new HouseRules { PointsToWin = pointsToWin });
+
+        await PlayUntilTheRoundEndsAsync(session);
+
+        Assert.True(finishedByHuman, "The deal should let the human finish the last trick.");
+        Assert.Equal([$"{TrickPause} ms pause", expectedEnd], sinceTheLastTrick);
+    }
+
+
+
+    [Theory]
+    [InlineData(100)]
+    [InlineData(1)]
+    public async Task A_new_game_in_the_pause_after_the_humans_last_trick_is_not_told_the_old_round_or_game_ended(int pointsToWin)
+    {
+        // The deal matters: with this seed the human plays the last card of the round.
+        var running = new StrongBox<GameSession?>();
+        var lastTrickFinished = false;
+        var newGames = 0;
+        var session = TestGameSessions.RecordingPauses
+        (
+            milliseconds =>
+            {
+                if (lastTrickFinished && milliseconds == TrickPause && newGames == 0)
+                {
+                    newGames++;
+                    running.Value!.StartNewGame();
+                }
+            },
+            seed: 3
+        );
+        running.Value = session;
+        var announcements = 0;
+        session.TrickCompleted += (_, _) => lastTrickFinished = session.CurrentState!.Phase != GamePhase.TrickPlay;
+        session.RoundCompleted += (_, _) => announcements++;
+        session.GameOver += (_, _) => announcements++;
+        session.StartNewGame(new HouseRules { PointsToWin = pointsToWin });
+
+        var waiting = await PlayUntilTheRoundEndsAsync(session);
+
+        Assert.Equal(1, newGames);
+        Assert.Equal(WaitingFor.Nothing, waiting);
+        Assert.Equal(0, announcements);
+        Assert.Equal(GamePhase.Bidding, session.CurrentState!.Phase);
+    }
+
+
+
+    [Fact]
+    public async Task Two_calls_that_pause_on_the_humans_last_trick_announce_the_round_once()
+    {
+        // The deal matters: with this seed the human plays the last card of the round.
+        // A second AdvanceAsync call starts while the first one is in the trick's pause.
+        var running = new StrongBox<GameSession?>();
+        var lastTrickFinished = false;
+        var secondStarted = false;
+        Task<WaitingFor>? second = null;
+        var session = TestGameSessions.RecordingPauses
+        (
+            milliseconds =>
+            {
+                if (lastTrickFinished && milliseconds == TrickPause && !secondStarted)
+                {
+                    secondStarted = true;
+                    second = running.Value!.AdvanceAsync();
+                }
+            },
+            seed: 3
+        );
+        running.Value = session;
+        var rounds = 0;
+        session.TrickCompleted += (_, _) => lastTrickFinished = session.CurrentState!.Phase != GamePhase.TrickPlay;
+        session.RoundCompleted += (_, _) => rounds++;
+        session.StartNewGame(new HouseRules { PointsToWin = 100 });
+
+        var first = await PlayUntilTheRoundEndsAsync(session);
+
+        Assert.NotNull(second);
+        Assert.Equal(WaitingFor.NextRound, await second);
+        Assert.Equal(WaitingFor.Nothing, first);
+        Assert.Equal(1, rounds);
+    }
+
+
+
+    [Fact]
+    public async Task StartNextRound_before_the_humans_last_trick_was_shown_announces_the_round_once()
+    {
+        // The deal matters: with this seed the human plays the last card of the round.
+        // The caller drives the steps itself and deals on without another AdvanceAiPlaysAsync.
+        var session = TestGameSessions.Unpaced(seed: 3);
+        var rounds = 0;
+        session.RoundCompleted += (_, _) => rounds++;
+        session.StartNewGame(new HouseRules { PointsToWin = 100 });
+        Assert.True(await session.AdvanceAiBiddingAsync());
+        Assert.True(session.PlaceHumanBid(BidAction.PassBid.Instance));
+        Assert.False(await session.AdvanceAiBiddingAsync());
+        Assert.False(await session.HandleTrumpSelectionAsync());
+
+        while (session.CurrentState!.Phase == GamePhase.TrickPlay)
+        {
+            Assert.True(await session.AdvanceAiPlaysAsync(), "The deal should let the human finish the last trick.");
+            Assert.True(session.PlayHumanCard(session.CurrentState.GetLegalPlays()[0]));
+        }
+
+        Assert.Equal(GamePhase.RoundScoring, session.CurrentState.Phase);
+        Assert.True(TestGameSessions.HumanFinishedLastTrick(session), "The deal should let the human finish the last trick.");
+        Assert.Equal(0, rounds);
+
+        session.StartNextRound();
+
+        Assert.Equal(1, rounds);
+        Assert.Equal(GamePhase.Bidding, session.CurrentState.Phase);
+
+        session.StartNextRound();
+        Assert.False(await session.AdvanceAiPlaysAsync());
+
+        Assert.Equal(1, rounds);
+    }
+
+
+
+    /// <summary>
+    /// Runs the UI's loop, the human passing and playing its first legal card, until the
+    /// session waits for something other than a bid or a card.
+    /// </summary>
+    private static async Task<WaitingFor> PlayUntilTheRoundEndsAsync(GameSession session)
+    {
+        WaitingFor waiting;
+
+        while ((waiting = await session.AdvanceAsync()) is WaitingFor.HumanBid or WaitingFor.HumanCard)
+        {
+            var played = waiting == WaitingFor.HumanBid
+                ? session.PlaceHumanBid(BidAction.PassBid.Instance)
+                : session.PlayHumanCard(session.CurrentState!.GetLegalPlays()[0]);
+
+            Assert.True(played, $"The human's move was refused while waiting for {waiting}.");
+        }
+
+        return waiting;
     }
 }

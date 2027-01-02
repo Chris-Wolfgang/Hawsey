@@ -270,6 +270,9 @@ public class GameSessionTests
         _session.GameOver += (_, e) => gameOvers.Add(e);
 
         await PlayToGameOverAsync();
+        // When the human's card ended the game, this call shows the last trick and
+        // announces the end.
+        Assert.False(await _session.AdvanceAiPlaysAsync());
 
         var state = _session.CurrentState!;
         // The winner comes from GameState, and GameStateWinnerTests covers its rule.
