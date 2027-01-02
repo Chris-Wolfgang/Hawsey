@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using Wolfgang.Hawsey.Engine.Bidding;
 using Wolfgang.Hawsey.Engine.Cards;
@@ -210,21 +211,22 @@ public class GameSessionTrickPauseTests
     public async Task A_new_game_in_the_pause_after_the_humans_last_trick_is_not_told_the_old_round_or_game_ended(int pointsToWin)
     {
         // The deal matters: with this seed the human plays the last card of the round.
-        GameSession? session = null;
+        var running = new StrongBox<GameSession?>();
         var lastTrickFinished = false;
         var newGames = 0;
-        session = TestGameSessions.RecordingPauses
+        var session = TestGameSessions.RecordingPauses
         (
             milliseconds =>
             {
                 if (lastTrickFinished && milliseconds == TrickPause && newGames == 0)
                 {
                     newGames++;
-                    session!.StartNewGame();
+                    running.Value!.StartNewGame();
                 }
             },
             seed: 3
         );
+        running.Value = session;
         var announcements = 0;
         session.TrickCompleted += (_, _) => lastTrickFinished = session.CurrentState!.Phase != GamePhase.TrickPlay;
         session.RoundCompleted += (_, _) => announcements++;
@@ -246,22 +248,23 @@ public class GameSessionTrickPauseTests
     {
         // The deal matters: with this seed the human plays the last card of the round.
         // A second AdvanceAsync call starts while the first one is in the trick's pause.
-        GameSession? session = null;
+        var running = new StrongBox<GameSession?>();
         var lastTrickFinished = false;
         var secondStarted = false;
         Task<WaitingFor>? second = null;
-        session = TestGameSessions.RecordingPauses
+        var session = TestGameSessions.RecordingPauses
         (
             milliseconds =>
             {
                 if (lastTrickFinished && milliseconds == TrickPause && !secondStarted)
                 {
                     secondStarted = true;
-                    second = session!.AdvanceAsync();
+                    second = running.Value!.AdvanceAsync();
                 }
             },
             seed: 3
         );
+        running.Value = session;
         var rounds = 0;
         session.TrickCompleted += (_, _) => lastTrickFinished = session.CurrentState!.Phase != GamePhase.TrickPlay;
         session.RoundCompleted += (_, _) => rounds++;
