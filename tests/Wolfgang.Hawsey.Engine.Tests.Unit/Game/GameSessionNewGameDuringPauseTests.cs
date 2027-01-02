@@ -251,10 +251,11 @@ public class GameSessionNewGameDuringPauseTests
     [InlineData(1, GamePhase.GameOver)]
     public async Task A_new_game_started_when_the_human_wins_the_last_trick_is_not_told_the_old_round_or_game_ended(int pointsToWin, GamePhase oldGamePhase)
     {
-        // PlayHumanCard makes its announcements without a pause (the trick's pause comes
-        // with the next AdvanceAsync), so nothing but the check before each announcement
-        // keeps the old round or game out of the new one. The deal matters:
-        // with this seed the human completes the last trick.
+        // PlayHumanCard announces the trick without a pause; the round or game end waits
+        // for the trick's pause, which the next AdvanceAsync or AdvanceAiPlaysAsync call
+        // makes. A New Game started from the trick's announcement leaves nothing to show,
+        // so the old round or game is never announced. The deal matters: with this seed
+        // the human completes the last trick.
         var session = TestGameSessions.Unpaced(seed: 3);
         var humanIsPlaying = new StrongBox<bool>();
         var endedIn = new List<GamePhase>();

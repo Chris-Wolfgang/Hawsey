@@ -301,7 +301,8 @@ public class GameSessionEventTests
     public async Task A_game_can_end_on_the_humans_card_and_the_session_announces_it()
     {
         // Seed 3, a target of 12, the human passing and playing its first legal card:
-        // the game ends on the human's card, so PlayHumanCard raises GameOver.
+        // the game ends on the human's card, so the AdvanceAiPlaysAsync call after it
+        // raises GameOver, once the last trick has been shown.
         var session = TestGameSessions.Unpaced(seed: 3);
 
         var (byAi, byHuman) = await PlayToGameOverCountingAnnouncements(session);
@@ -314,8 +315,8 @@ public class GameSessionEventTests
 
     /// <summary>
     /// Plays a game to its end, the human passing every bid and playing its first legal
-    /// card, and counts the GameOver announcements raised by the AI's moves and by the
-    /// human's.
+    /// card, and counts the GameOver announcements for a game an AI's card ended and for
+    /// one the human's card ended.
     /// </summary>
     private static async Task<(int ByAi, int ByHuman)> PlayToGameOverCountingAnnouncements(GameSession session)
     {
@@ -357,7 +358,15 @@ public class GameSessionEventTests
                     {
                         var beforeHuman = gameOvers;
                         session.PlayHumanCard(session.CurrentState.GetLegalPlays()[0]);
-                        byHuman += gameOvers - beforeHuman;
+                        // PlayHumanCard itself announces no game end: the call that shows
+                        // the last trick does.
+                        Assert.Equal(beforeHuman, gameOvers);
+
+                        if (session.CurrentState.Phase == GamePhase.GameOver)
+                        {
+                            Assert.False(await session.AdvanceAiPlaysAsync());
+                            byHuman += gameOvers - beforeHuman;
+                        }
                     }
 
                     break;
